@@ -24,7 +24,7 @@ with `docker build --build-arg REVISION=<git-commit> -t gridironarr-preview:<git
 The image carries the upstream license and no credentials or fixture catalogue.
 
 The owner's authorized preview uses container `gridironarr-preview`, port
-`192.168.1.10:18989:8989`, and UID/GID `99:100`. Bind only these dedicated paths:
+`192.168.1.10:9191:9191`, and UID/GID `99:100`. Bind only these dedicated paths:
 
 - `/mnt/user/appdata/gridironarr-preview` → `/config`
 - `/mnt/cache/gridironarr-preview/library` → `/library`
@@ -32,7 +32,7 @@ The owner's authorized preview uses container `gridironarr-preview`, port
 
 Create them owned by `99:100`. Use `--restart unless-stopped`,
 `--cap-drop ALL`, `--security-opt no-new-privileges`, and `--init`.
-Set the Unraid `net.unraid.docker.webui` label to `http://[IP]:[PORT:8989]/`.
+Set the Unraid `net.unraid.docker.webui` label to `http://[IP]:[PORT:9191]/`.
 No production media paths, host networking, Docker socket, devices, or live
 indexer/download-client credentials are required. Updates and analytics are off.
 The app generates its own API key in appdata. Private LAN addresses bypass login;
@@ -43,7 +43,7 @@ Seed the native API with `/library` as a root and the unmonitored `nfl:2025`
 lookup result. The optional sample is generated five-second test video, not a
 football recording. Keep indexers, download clients, and Plex connections empty.
 
-Open `http://192.168.1.10:18989`. Stop with `docker stop gridironarr-preview`;
+Open `http://192.168.1.10:9191`. Stop with `docker stop gridironarr-preview`;
 start again with `docker start gridironarr-preview`. Removing the container alone
 preserves these dedicated appdata and sample directories.
 

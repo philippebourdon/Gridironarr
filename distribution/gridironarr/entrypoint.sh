@@ -5,7 +5,7 @@ if [ ! -f /config/config.xml ]; then
     api_key=$(tr -d '-' < /proc/sys/kernel/random/uuid)
     cat > /config/config.xml <<CONFIG
 <Config>
-  <BindAddress>*</BindAddress><Port>8989</Port><EnableSsl>False</EnableSsl>
+  <BindAddress>*</BindAddress><Port>9191</Port><EnableSsl>False</EnableSsl>
   <LaunchBrowser>False</LaunchBrowser><AuthenticationMethod>Forms</AuthenticationMethod>
   <AuthenticationRequired>DisabledForLocalAddresses</AuthenticationRequired>
   <ApiKey>$api_key</ApiKey><AnalyticsEnabled>False</AnalyticsEnabled>

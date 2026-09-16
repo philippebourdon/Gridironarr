@@ -12,7 +12,7 @@ COPY LICENSE.md /opt/gridironarr/LICENSE.md
 COPY entrypoint.sh /opt/gridironarr/entrypoint.sh
 ENV GRIDIRONARR_API_KEY_FILE=/config/nflmeta-api-key
 USER 99:100
-EXPOSE 8989
+EXPOSE 9191
 HEALTHCHECK --interval=30s --timeout=5s --start-period=240s \
-    CMD curl --fail --silent http://127.0.0.1:8989/ping || exit 1
+    CMD curl --fail --silent http://127.0.0.1:9191/ping || exit 1
 ENTRYPOINT ["/opt/gridironarr/entrypoint.sh"]
