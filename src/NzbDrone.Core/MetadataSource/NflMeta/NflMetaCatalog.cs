@@ -62,7 +62,9 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
             {
                 var words = Regex.Matches($"{g.Year} {g.Title} {g.Filename}".ToLowerInvariant(), @"[a-z0-9]+")
                     .Cast<Match>().Select(m => m.Value).ToHashSet();
-                return tokens.All(words.Contains);
+                return tokens.All(t => t.Length == 4 && int.TryParse(t, out var year) && year >= 1920 && year <= 2100
+                    ? g.Year == year
+                    : words.Contains(t));
             }).Select(g => g.Year).Distinct().OrderByDescending(y => y).Take(100);
             return years.Select(y => new NflMetaCatalog { Games = Games.Where(g => g.Year == y).ToList() }.CreateSeason(y).Item1).ToList();
         }

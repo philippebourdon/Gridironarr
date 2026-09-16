@@ -43,6 +43,20 @@ namespace NzbDrone.Core.Test.MetadataSource.NflMeta
         }
 
         [Test]
+        public void season_search_does_not_match_next_calendar_year_playoffs()
+        {
+            var january = Game();
+            january.Key = "game-post-477";
+            january.Year = 2024;
+            january.Date = "2025-01-11";
+            january.Filename = "NFL 2024/Season 90/NFL 2024 - S90E01 - 2025-01-11 - PIT at BAL.mkv";
+            var catalog = new NflMetaCatalog { Games = new List<NflMetaGame> { Game(), january } };
+            Assert.That(catalog.Search("PIT 2025").Count, Is.EqualTo(1));
+            Assert.That(catalog.Search("PIT 2025")[0].TvdbId, Is.EqualTo(-2025));
+            Assert.That(catalog.Search("PIT 2024")[0].TvdbId, Is.EqualTo(-2024));
+        }
+
+        [Test]
         public void team_search_keeps_other_games_in_the_season()
         {
             var other = Game();

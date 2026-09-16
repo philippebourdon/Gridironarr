@@ -15,14 +15,14 @@ function NflMetaSettings() {
   const statusRequest = useRef();
   const saveRequest = useRef();
 
-  function refreshStatus() {
+  const refreshStatus = useCallback(() => {
     statusRequest.current = createAjaxRequest({ url: '/nflmeta/status' });
     statusRequest.current.request.done(setStatus).fail((xhr) => {
       if (!xhr.aborted) {
         setStatus((previous) => ({ ...previous, connected: false, message: 'Unable to check NFLMeta connection.' }));
       }
     });
-  }
+  }, []);
 
   useEffect(() => {
     refreshStatus();
@@ -30,11 +30,11 @@ function NflMetaSettings() {
       statusRequest.current?.abortRequest();
       saveRequest.current?.abortRequest();
     };
-  }, []);
+  }, [refreshStatus]);
 
   const onApiKeyChange = useCallback(({ value }) => setApiKey(value), []);
 
-  function onSave() {
+  const onSave = useCallback(() => {
     setBusy(true);
     saveRequest.current = createAjaxRequest({
       url: '/nflmeta/connection',
@@ -52,7 +52,7 @@ function NflMetaSettings() {
         setStatus((previous) => ({ ...previous, connected: false, message: getErrorMessage(xhr) }));
       }
     });
-  }
+  }, [apiKey, refreshStatus]);
 
   return (
     <PageContent title="NFLMeta Settings">
@@ -60,15 +60,15 @@ function NflMetaSettings() {
         <h2>NFLMeta</h2>
         <Alert kind={status.connected ? kinds.SUCCESS : kinds.WARNING}>{status.message}</Alert>
         <p>Connect with your NFLMeta API key to search NFL seasons and teams.</p>
-        <label htmlFor="nflmeta-api-key">NFLMeta API Key</label>
-        <PasswordInput
-          id="nflmeta-api-key"
-          name="apiKey"
-          value={apiKey}
-          placeholder={status.hasApiKey ? 'Key saved — leave blank to test it, or enter a replacement' : 'Enter your NFLMeta API key'}
-          autoComplete="off"
-          onChange={onApiKeyChange}
-        />
+        <label>
+          NFLMeta API Key
+          <PasswordInput
+            name="apiKey"
+            value={apiKey}
+            placeholder={status.hasApiKey ? 'Key saved — leave blank to test it, or enter a replacement' : 'Enter your NFLMeta API key'}
+            onChange={onApiKeyChange}
+          />
+        </label>
         <p>Your key is stored privately on this server and is never displayed again.</p>
         <Button
           kind={kinds.PRIMARY}
