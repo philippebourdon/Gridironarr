@@ -26,10 +26,6 @@ const links = [
     alias: '/series',
     children: [
       {
-        title: () => translate('AddNew'),
-        to: '/add/new'
-      },
-      {
         title: () => translate('LibraryImport'),
         to: '/add/import'
       },

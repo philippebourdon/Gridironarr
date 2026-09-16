@@ -59,6 +59,12 @@ manual matching.
 
 ## Monitoring controls
 
+NFL seasons are catalog-backed. Opening the NFL season or team-follow views
+syncs every season available from NFLMeta into the local library, including
+historical seasons that have no recordings yet. The NFL **Add New** workflow is
+not needed; new seasons appear when NFLMeta publishes them. This does not
+monitor games or start downloads by itself.
+
 The season page displays the **effective monitored-game count**. Adding a single
 matchup still displays the full season schedule; only the selected game is
 monitored. The large bookmark next to the season title pauses or resumes the
