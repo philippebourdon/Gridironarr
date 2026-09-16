@@ -5,13 +5,12 @@ import Alert from 'Components/Alert';
 import Button from 'Components/Link/Button';
 import EpisodeDetailsModal from 'Episode/EpisodeDetailsModal';
 import { kinds } from 'Helpers/Props';
+import formatNflWeek from 'Season/formatNflWeek';
 import { updateItem } from 'Store/Actions/baseActions';
 import createAjaxRequest from 'Utilities/createAjaxRequest';
 import getErrorMessage from 'Utilities/Object/getErrorMessage';
 import AddNewSeriesModal from './AddNewSeriesModal';
 import styles from './AddNewSeries.css';
-
-const rounds = { 89: 'Tiebreaker', 90: 'Wild Card', 91: 'Divisional', 92: 'Conference Championship', 93: 'Super Bowl', 94: 'Championship' };
 
 function NflMetaGameSearchResult({ game, season }) {
   const existing = useSelector((state) => state.series.items.find((item) => item.tvdbId === season.tvdbId));
@@ -22,7 +21,7 @@ function NflMetaGameSearchResult({ game, season }) {
   const [loading, setLoading] = useState(false);
   const request = useRef();
   const week = Number(game.filename.match(/Season (\d+)/)[1]);
-  const round = rounds[week] || `Week ${week}`;
+  const round = formatNflWeek(week);
 
   useEffect(() => {
     if (existing) {

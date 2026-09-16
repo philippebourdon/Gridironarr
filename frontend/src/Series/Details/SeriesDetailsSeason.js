@@ -17,6 +17,7 @@ import Popover from 'Components/Tooltip/Popover';
 import { align, icons, sortDirections, tooltipPositions } from 'Helpers/Props';
 import InteractiveImportModal from 'InteractiveImport/InteractiveImportModal';
 import OrganizePreviewModalConnector from 'Organize/OrganizePreviewModalConnector';
+import formatNflWeek from 'Season/formatNflWeek';
 import SeriesHistoryModal from 'Series/History/SeriesHistoryModal';
 import SeasonInteractiveSearchModal from 'Series/Search/SeasonInteractiveSearchModal';
 import isAfter from 'Utilities/Date/isAfter';
@@ -203,6 +204,7 @@ class SeriesDetailsSeason extends Component {
       isExpanded,
       isSearching,
       seriesMonitored,
+      isNfl,
       isSmallScreen,
       onSortPress,
       onTableOptionChange,
@@ -229,7 +231,8 @@ class SeriesDetailsSeason extends Component {
       isInteractiveSearchModalOpen
     } = this.state;
 
-    const title = seasonNumber === 0 ? translate('Specials') : translate('SeasonNumberToken', { seasonNumber });
+    const defaultTitle = seasonNumber === 0 ? translate('Specials') : translate('SeasonNumberToken', { seasonNumber });
+    const title = isNfl ? formatNflWeek(seasonNumber) : defaultTitle;
 
     return (
       <div
@@ -517,6 +520,7 @@ class SeriesDetailsSeason extends Component {
 }
 
 SeriesDetailsSeason.propTypes = {
+  isNfl: PropTypes.bool,
   seriesId: PropTypes.number.isRequired,
   path: PropTypes.string.isRequired,
   monitored: PropTypes.bool.isRequired,

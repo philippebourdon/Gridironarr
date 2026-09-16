@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Tv;
 
@@ -12,6 +13,7 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
     public class NflMetaCatalog
     {
         public List<NflMetaGame> Games { get; set; }
+        public List<NflMetaSeasonArtwork> Seasons { get; set; } = new List<NflMetaSeasonArtwork>();
 
         public static bool IsSeason(int id) => id <= -1920 && id >= -2100;
 
@@ -24,6 +26,7 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
         {
             var episodes = ToEpisodes(year);
             var title = $"NFL {year}";
+            var artwork = Seasons?.SingleOrDefault(s => s.Year == year);
             var series = new Series
             {
                 TvdbId = -year,
@@ -34,13 +37,14 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
                 Year = year,
                 Overview = "NFL season. Powered by NFLMeta. Manual searches and approved imports only.",
                 Ratings = new Ratings(),
+                Images = artwork?.ToImages() ?? new List<MediaCover.MediaCover>(),
                 Runtime = 180,
                 SeriesType = SeriesTypes.Standard,
                 Status = SeriesStatusType.Continuing,
                 SeasonFolder = true,
                 Monitored = false,
                 Seasons = episodes.Select(e => e.SeasonNumber).Distinct().OrderBy(n => n)
-                    .Select(n => new Season { SeasonNumber = n, Monitored = false }).ToList()
+                    .Select(n => new Season { SeasonNumber = n, Monitored = false, Images = artwork?.Groups?.SingleOrDefault(g => g.Number == n)?.ToImages() ?? new List<MediaCover.MediaCover>() }).ToList()
             };
             return Tuple.Create(series, episodes);
         }
@@ -48,7 +52,7 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
         public List<Series> Search(string query)
         {
             var years = SearchGames(query).Select(g => g.Year).Distinct().OrderByDescending(y => y).Take(100);
-            return years.Select(y => new NflMetaCatalog { Games = Games.Where(g => g.Year == y).ToList() }.CreateSeason(y).Item1).ToList();
+            return years.Select(y => new NflMetaCatalog { Games = Games.Where(g => g.Year == y).ToList(), Seasons = Seasons }.CreateSeason(y).Item1).ToList();
         }
 
         public List<NflMetaGame> SearchGames(string query)
@@ -113,6 +117,46 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
 
             return selected;
         }
+    }
+
+    public class NflMetaArtwork
+    {
+        public string Poster { get; set; }
+        public string Background { get; set; }
+
+        public List<MediaCover.MediaCover> ToImages()
+        {
+            var images = new List<MediaCover.MediaCover>();
+            foreach (var pair in new[] { (Poster, MediaCoverTypes.Poster), (Background, MediaCoverTypes.Fanart) })
+            {
+                if (string.IsNullOrEmpty(pair.Item1))
+                {
+                    continue;
+                }
+
+                // Artwork has no customer credentials and only uses published NFLMeta assets.
+                if (!Regex.IsMatch(pair.Item1, @"\Ahttps://plex\.nflmeta\.org/api/artwork/[a-f0-9]{64}\.jpg\z"))
+                {
+                    throw new InvalidDataException("Invalid NFLMeta artwork URL.");
+                }
+
+                images.Add(new MediaCover.MediaCover(pair.Item2, pair.Item1));
+            }
+
+            return images;
+        }
+    }
+
+    public class NflMetaSeasonArtwork : NflMetaArtwork
+    {
+        public int Year { get; set; }
+        public List<NflMetaGroupArtwork> Groups { get; set; } = new List<NflMetaGroupArtwork>();
+    }
+
+    public class NflMetaGroupArtwork : NflMetaArtwork
+    {
+        public int Number { get; set; }
+        public string Title { get; set; }
     }
 
     public class NflMetaGame

@@ -47,7 +47,7 @@ function SeasonPassSeason(props: SeasonPassSeasonProps) {
           onPress={onSeasonMonitoredPress}
         />
 
-        <span>{formatSeason(seasonNumber, true)}</span>
+        <span>{formatSeason(seasonNumber)}</span>
       </div>
 
       <div

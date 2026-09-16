@@ -22,6 +22,36 @@ namespace NzbDrone.Core.Test.MetadataSource.NflMeta
             Filename = "NFL 2025/Season 14/NFL 2025 - S14E07 - 2025-12-07 - PIT at BAL.mkv"
         };
 
+        [Test]
+        public void carries_provider_artwork_through_search_without_changing_slots()
+        {
+            var url = "https://plex.nflmeta.org/api/artwork/" + new string('a', 64) + ".jpg";
+            var catalog = new NflMetaCatalog
+            {
+                Games = new List<NflMetaGame> { Game() },
+                Seasons = new List<NflMetaSeasonArtwork>
+                {
+                    new NflMetaSeasonArtwork
+                    {
+                        Year = 2025, Poster = url,
+                        Groups = new List<NflMetaGroupArtwork> { new NflMetaGroupArtwork { Number = 14, Poster = url } }
+                    }
+                }
+            };
+            var season = catalog.Search("PIT 2025")[0];
+            Assert.That(season.Images[0].RemoteUrl, Is.EqualTo(url));
+            Assert.That(season.Seasons[0].Images[0].RemoteUrl, Is.EqualTo(url));
+            Assert.That(catalog.CreateSeason(2025).Item2[0].SeasonNumber, Is.EqualTo(14));
+        }
+
+        [TestCase("http://127.0.0.1/secret")]
+        [TestCase("https://plex.nflmeta.org.evil.test/api/artwork/image.jpg")]
+        [TestCase("https://plex.nflmeta.org/api/artwork/../../config")]
+        public void refuses_untrusted_artwork_urls(string url)
+        {
+            Assert.Throws<InvalidDataException>(() => new NflMetaArtwork { Poster = url }.ToImages());
+        }
+
         [TestCase("2025", 1)]
         [TestCase("NFL 2025", 1)]
         [TestCase("nfl:2025", 1)]

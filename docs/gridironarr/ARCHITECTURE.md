@@ -64,3 +64,18 @@ replacements, production download clients, Plex notification, or bulk library mi
 Historical aliases, Roman-numeral release names, and additional editions need broader
 coverage before unattended use. The inherited UI still uses TV vocabulary. Fixtures
 emulate Newznab and SABnzbd and generate disposable media; they never download recordings.
+
+### NFLMeta artwork and football labels
+
+The authenticated catalogue includes optional `seasons` artwork records (year,
+poster/background URLs, and week/playoff `groups`). Gridironarr accepts only the
+provider's HTTPS `/api/artwork/<64-hex>.jpg` assets, retaining upstream media-cover
+caching in appdata. Missing artwork remains compatible with older/offline catalogues.
+These are NFLMeta's published Original posters; Plex account theme preferences
+are not read or changed. Generic published season/week artwork is served by hash;
+no API keys or private provider URLs appear in image URLs.
+
+UI week/round labels are presentation only. Published slots 89–94 retain their
+existing identities and filenames: Tiebreaker, Wild Card, Divisional Round,
+Conference Championships, Super Bowl, and Championship respectively. Regular
+slots display Week 1, Week 2, etc. NFL-year cards remain NFL <year>.

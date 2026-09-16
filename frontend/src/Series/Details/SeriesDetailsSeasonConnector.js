@@ -36,6 +36,7 @@ function createMapStateToProps() {
         sortDirection: episodes.sortDirection,
         isSearching,
         seriesMonitored: series.monitored,
+        isNfl: series.tvdbId <= -1920 && series.tvdbId >= -2100,
         path: series.path,
         isSmallScreen: dimensions.isSmallScreen
       };
