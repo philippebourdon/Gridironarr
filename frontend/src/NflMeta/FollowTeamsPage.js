@@ -103,7 +103,7 @@ function FollowTeamsPage() {
     if (!status || !status.games?.length || seasonTeams[season.id] || status.monitoredGames === status.totalGames) {
       return [];
     }
-    return status.games.map((game) => ({ ...game, year: season.year }));
+    return status.games.map((game) => ({ ...game, seasonId: season.id, year: season.year }));
   });
 
   const saveSeasonTeams = (seasonId, nextTeams) => {
@@ -207,6 +207,26 @@ function FollowTeamsPage() {
       setSelectedSeasons(nextSeasons);
       window.localStorage.setItem('gridironarr.followedSeasonsV2', JSON.stringify(nextSeasons));
     }
+  };
+
+  const removeIndividualGame = (game) => {
+    createAjaxRequest({
+      url: `/episode/${game.id}`, method: 'PUT',
+      data: JSON.stringify({ monitored: false }), dataType: 'json'
+    }).request.done(() => {
+      const current = monitoringStatuses[game.seasonId];
+      if (!current) {
+        return;
+      }
+      setMonitoringStatuses({
+        ...monitoringStatuses,
+        [game.seasonId]: {
+          ...current,
+          monitoredGames: current.monitoredGames - 1,
+          games: current.games.filter((item) => item.id !== game.id)
+        }
+      });
+    });
   };
 
   return (
@@ -319,8 +339,11 @@ function FollowTeamsPage() {
             {!fullSeasonMonitoring.length && !monitoredSeasons.length && <p>No season or team follows selected yet.</p>}
             <h4>Individual games</h4>
             {individualGames.length ? individualGames.map((game) => (
-              <div key={game.id} style={{ padding: '8px', marginBottom: '5px', background: 'var(--inputBackgroundColor)', border: '1px solid var(--borderColor)', borderRadius: '5px' }}>
-                {game.year} · Week {game.week} · {game.title}
+              <div key={game.id} style={{ display: 'flex', alignItems: 'center', gap: '7px', padding: '8px', marginBottom: '5px', background: 'var(--inputBackgroundColor)', border: '1px solid var(--borderColor)', borderRadius: '5px' }}>
+                <input type="checkbox" checked={true}
+                  onChange={() => removeIndividualGame(game)}
+                />
+                <span>{game.year} · Week {game.week} · {game.title}</span>
               </div>
             )) : <p>No individual games monitored.</p>}
           </aside>
