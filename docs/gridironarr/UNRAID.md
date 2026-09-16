@@ -70,3 +70,27 @@ reports non-secret connection state, saved-key presence, and catalogue counts.
 `GRIDIRONARR_CATALOG_FILE` remains an explicit offline development option.
 `GRIDIRONARR_TEST_CATALOG_ENDPOINT` is only used by the isolated HTTPS test; it
 must not be set in the Unraid deployment.
+
+## Read-only existing NFL library
+
+The owner authorized indexing the existing NFL recordings. Add this bind mount
+when recreating only `gridironarr-preview` (preserve all mounts above):
+
+```sh
+--mount 'type=bind,source=/mnt/user/TV Shows/NFL,target=/nfl-library,readonly'
+```
+
+Register each existing `NFL <year>` folder as an explicit series `path`, using
+NFLMeta lookup and monitoring/search options disabled, then refresh/scan it.
+This uses the native existing-file scanner, which indexes recordings in place.
+Do not register `/nfl-library` through the writable download-root wizard: native
+root creation requires write access. `/library` remains the writable preview root.
+The Docker bind mount enforces read-only access to the real recordings.
+
+Before changing configuration, stop the preview and privately back up its appdata.
+Replace the initial sample-only season database entry with the real season using
+`deleteFiles=false`; retain its generated sample on disk. Do not move files.
+Verify every expected recording is linked to its published NFLMeta identity,
+all seasons are unmonitored, and file paths/sizes/modification times are unchanged.
+No Plex connection or scan is needed. Completed download handling remains off;
+this library connection is for inventory, not importing new downloads into it.
