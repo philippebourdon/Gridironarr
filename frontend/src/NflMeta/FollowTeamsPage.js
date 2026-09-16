@@ -61,7 +61,12 @@ function FollowTeamsPage() {
   return (
     <PageContent title="Follow NFL Teams">
       <PageContentBody>
-        <p>Select one or more teams. Their games will be monitored across every NFL season in your library; clearing a team stops monitoring its games.</p>
+        <p>Choose seasons first, then choose the teams you want to follow in those seasons. Changes apply immediately.</p>
+        <p>
+          {selected.length ?
+            `Following ${selected.length} team${selected.length === 1 ? '' : 's'} in ${selectedSeasons.length} selected season${selectedSeasons.length === 1 ? '' : 's'}.` :
+            'No teams are currently selected.'}
+        </p>
         {saving && <p>Updating monitored games…</p>}
         <h3>Seasons</h3>
         <p>Choose which NFL seasons the selected teams should follow.</p>
