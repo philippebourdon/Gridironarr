@@ -63,8 +63,8 @@
   }
 
   .sidebarToggleContainer {
-    margin-right: 0;
     display: flex;
+    margin-right: 0;
   }
 
   .right {
