@@ -293,15 +293,6 @@ function Naming() {
 
       {hasSettings && !isFetching && !error ? (
         <Form>
-          <Alert kind={kinds.INFO}>
-            NFL games use the NFLMeta published filename so Plex can identify
-            the season, week, date, and matchup. Standard naming settings do not
-            override NFL files. Example:{' '}
-            <code>
-              NFL 2025 - S01E01 - 2025-09-04 - Dallas Cowboys at Philadelphia
-              Eagles.mkv
-            </code>
-          </Alert>
           <div
             style={{
               padding: '16px',
