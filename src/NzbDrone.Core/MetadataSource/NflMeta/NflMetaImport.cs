@@ -28,7 +28,21 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
                 {
                     if (File.ReadAllText(receiptPath) != expected)
                     {
-                        throw new IOException("NFL import receipt differs; review the source and destination before retrying.");
+                        var previous = JsonConvert.DeserializeObject<ImportReceipt>(File.ReadAllText(receiptPath));
+                        var destinationMatches = File.Exists(destination) && Checksum(destination) == hash;
+
+                        // SAB can create a suffixed folder (for example, `.1`) when a
+                        // completed job is retried. If the old source is gone, the
+                        // receipt is stale rather than evidence of a changed file.
+                        // Recover only when the current source is unchanged and any
+                        // published destination already matches its checksum.
+                        if (previous == null || File.Exists(previous.Source) || (!destinationMatches && File.Exists(destination)))
+                        {
+                            throw new IOException("NFL import receipt differs; review the source and destination before retrying.");
+                        }
+
+                        File.Delete(receiptPath);
+                        RemoveAbandonedPartials(destination);
                     }
                 }
                 else
@@ -111,6 +125,27 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
             using var stream = File.OpenRead(path);
             using var algorithm = SHA256.Create();
             return Convert.ToHexString(algorithm.ComputeHash(stream));
+        }
+
+        private static void RemoveAbandonedPartials(string destination)
+        {
+            var directory = Path.GetDirectoryName(destination);
+            var filename = Path.GetFileName(destination);
+
+            if (directory == null || !Directory.Exists(directory))
+            {
+                return;
+            }
+
+            foreach (var partial in Directory.GetFiles(directory, filename + ".gridironarr-*.partial"))
+            {
+                File.Delete(partial);
+            }
+        }
+
+        private sealed class ImportReceipt
+        {
+            public string Source { get; set; }
         }
 
         private static void RejectLinks(string path)
