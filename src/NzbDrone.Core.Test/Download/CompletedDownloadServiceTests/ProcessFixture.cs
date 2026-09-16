@@ -4,6 +4,7 @@ using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Disk;
+using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Download.TrackedDownloads;
 using NzbDrone.Core.History;
@@ -110,6 +111,15 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
             Subject.Check(_trackedDownload);
             _trackedDownload.State.Should().Be(TrackedDownloadState.ImportBlocked);
             Mocker.GetMock<IDownloadedEpisodesImportService>().VerifyNoOtherCalls();
+        }
+
+        [Test]
+        public void completed_nfl_download_should_import_when_completed_handling_is_enabled()
+        {
+            _trackedDownload.RemoteEpisode.Series.TvdbId = -2025;
+            Mocker.GetMock<IConfigService>().SetupGet(c => c.EnableCompletedDownloadHandling).Returns(true);
+            Subject.Check(_trackedDownload);
+            _trackedDownload.State.Should().Be(TrackedDownloadState.ImportPending);
         }
 
         [TestCase(DownloadItemStatus.Downloading)]

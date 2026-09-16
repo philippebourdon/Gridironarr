@@ -1,3 +1,16 @@
+# Current writable import deployment — September 16, 2026
+
+The owner explicitly requested completed files be renamed and moved. This
+supersedes the earlier browse-only/manual-copy preview below. Preserve the five
+mounts, but `/nfl-library` and the dedicated `/sab-downloads` category are now
+read-write. Remove `GRIDIRONARR_READ_ONLY_LIBRARY`. Enable Completed Download
+Handling in Gridironarr; keep RSS, automatic searches, failed-download retries and
+SAB-history removal disabled. Do not change production Plex/Sonarr/SAB settings.
+NFL canonical naming applies; existing recordings remain protected from replacement.
+
+The setup history below documents the prior read-only preview and should not be
+used to recreate the current import-capable container without these overrides.
+
 # Isolated Unraid preview
 
 This preview packages the tested Linux x64 Debug build with its self-contained

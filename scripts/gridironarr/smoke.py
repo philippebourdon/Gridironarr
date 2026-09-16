@@ -67,7 +67,7 @@ class Fixture(BaseHTTPRequestHandler):
             if mode == 'history':
                 slots = []
                 if state['submitted'] and state['complete']:
-                    slots = [{'nzo_id': 'GRIDIRONARR_FIXTURE_1', 'name': TITLE, 'nzb_name': TITLE + '.nzb', 'category': 'gridironarr', 'status': 'Completed', 'storage': str(state['downloads']), 'bytes': state['video'].stat().st_size, 'download_time': 1, 'fail_message': ''}]
+                    slots = [{'nzo_id': 'GRIDIRONARR_FIXTURE_1', 'name': TITLE, 'nzb_name': TITLE + '.nzb', 'category': 'gridironarr', 'status': 'Completed', 'storage': str(state['downloads']), 'bytes': state['video_size'], 'download_time': 1, 'fail_message': ''}]
                 return self.send({'history': {'slots': slots, 'paused': False}})
             raise AssertionError('Unexpected fixture SAB mode: ' + mode)
         action = args.get('t', [''])[0]
@@ -159,15 +159,18 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--keep-running', action='store_true', help='Keep the loopback lab open after validation, until interrupted')
     parser.add_argument('--reuse-baseline', action='store_true', help='Seed from the verified empty local baseline for faster reruns')
+    parser.add_argument('--automatic-import', action='store_true', help='Verify completed handling renames/moves the fixture without manual import')
     options = parser.parse_args()
     directory = ROOT / '_temp/gridironarr-lab' / ('smoke-' + time.strftime('%Y%m%d-%H%M%S'))
     directory.mkdir(parents=True)
     downloads = directory / 'downloads'
     downloads.mkdir()
     video = downloads / (TITLE + '.mkv')
-    subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'testsrc2=size=1280x720:rate=30', '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=48000', '-t', '5', '-c:v', 'libx264', '-preset', 'ultrafast', '-c:a', 'aac', str(video)], check=True)
+    duration = 610 if options.automatic_import else 5
+    video_input = 'color=c=blue:size=1280x720:rate=1' if options.automatic_import else 'testsrc2=size=1280x720:rate=30'
+    subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', video_input, '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=48000', '-t', str(duration), '-c:v', 'libx264', '-preset', 'ultrafast', '-c:a', 'aac', str(video)], check=True)
     fixture = ThreadingHTTPServer(('127.0.0.1', 0), Fixture)
-    fixture.state = dict(downloads=downloads, video=video, submitted=0, complete=False, calls=[], queries=[])
+    fixture.state = dict(downloads=downloads, video=video, video_size=video.stat().st_size, submitted=0, complete=False, calls=[], queries=[])
     threading.Thread(target=fixture.serve_forever, daemon=True).start()
     lab = Lab(directory, free_port(), options.reuse_baseline)
     print('Lab artifacts:', directory, flush=True)
@@ -231,11 +234,21 @@ def main():
         assert lab.api('config/downloadclient')['enableCompletedDownloadHandling'] is False
         print('Completed NFL fixture remains visible for manual review with automatic handling OFF', flush=True)
         request = dict(path=str(video), folderName=TITLE, seriesId=series['id'], episodeIds=[game['id']], quality=selected['quality'], languages=[{'id': 1, 'name': 'English'}], releaseGroup='LAB', downloadId='GRIDIRONARR_FIXTURE_1')
-        lab.command('ManualImport', files=[request], importMode='copy')
-        destination = library / json.loads(CATALOG.read_text())['games'][0]['filename']
-        assert destination.exists(), 'Import did not create canonical destination'
         digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
-        assert video.exists() and digest(video) == digest(destination)
+        source_hash = digest(video)
+        if options.automatic_import:
+            config['enableCompletedDownloadHandling'] = True
+            lab.api('config/downloadclient', config, 'PUT')
+            lab.command('RefreshMonitoredDownloads')
+            lab.command('ProcessMonitoredDownloads')
+        else:
+            lab.command('ManualImport', files=[request], importMode='copy')
+        destination = library / json.loads(CATALOG.read_text())['games'][0]['filename']
+        assert destination.exists(), 'Import did not create canonical destination: ' + str([{k: q.get(k) for k in ['trackedDownloadState', 'statusMessages']} for q in lab.api('queue?page=1&pageSize=100')['records']])
+        assert digest(destination) == source_hash
+        assert video.exists() is not options.automatic_import
+        if video.exists():
+            assert digest(video) == source_hash
         imported = lab.api('episode/' + str(game['id']))
         assert imported['hasFile']
         media = lab.api('episodefile/' + str(imported['episodeFileId']))
@@ -245,10 +258,12 @@ def main():
         lab.stop()
         lab.start()
         lab.command('RefreshMonitoredDownloads')
-        lab.command('ManualImport', files=[request], importMode='copy')
-        assert len(list(library.rglob('*.mkv'))) == 1 and digest(destination) == before and video.exists()
+        if not options.automatic_import:
+            lab.command('ManualImport', files=[request], importMode='copy')
+        assert len(list(library.rglob('*.mkv'))) == 1 and digest(destination) == before
+        assert video.exists() is not options.automatic_import
         assert len(lab.api('episodefile?seriesId=' + str(series['id']))) == 1
-        report = {'result': 'passed', 'gameKey': game['nflMetaGameKey'], 'canonicalFilename': str(destination.relative_to(library)), 'sha256': before, 'sourcePreserved': True, 'restartRepeatPreservedSingleFile': True, 'sabSubmissions': fixture.state['submitted'], 'resolution': media['mediaInfo']['resolution'], 'videoCodec': media['mediaInfo']['videoCodec'], 'videoFps': media['mediaInfo']['videoFps'], 'audioCodec': media['mediaInfo']['audioCodec'], 'durationSeconds': 5, 'note': 'Generated test video; not a complete football broadcast', 'appUrl': f'http://127.0.0.1:{lab.port}'}
+        report = {'result': 'passed', 'gameKey': game['nflMetaGameKey'], 'canonicalFilename': str(destination.relative_to(library)), 'sha256': before, 'sourcePreserved': video.exists(), 'automaticMove': options.automatic_import, 'restartRepeatPreservedSingleFile': True, 'sabSubmissions': fixture.state['submitted'], 'resolution': media['mediaInfo']['resolution'], 'videoCodec': media['mediaInfo']['videoCodec'], 'videoFps': media['mediaInfo']['videoFps'], 'audioCodec': media['mediaInfo']['audioCodec'], 'durationSeconds': duration, 'note': 'Generated test video; automatic fixture exceeds sample threshold without bypassing validation', 'appUrl': f'http://127.0.0.1:{lab.port}'}
         directory.joinpath('report.json').write_text(json.dumps(report, indent=2) + '\n')
         print(json.dumps(report, indent=2), flush=True)
         if options.keep_running:

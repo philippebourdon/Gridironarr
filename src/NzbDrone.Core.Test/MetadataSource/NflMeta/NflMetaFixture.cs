@@ -231,6 +231,30 @@ namespace NzbDrone.Core.Test.MetadataSource.NflMeta
         }
 
         [Test]
+        public void move_publishes_verified_recording_then_removes_source()
+        {
+            WithFiles((source, destination, journal) =>
+            {
+                NflMetaImport.Move(source, destination, "game-reg-476", journal);
+                Assert.That(File.Exists(source), Is.False);
+                Assert.That(File.ReadAllText(destination), Is.EqualTo("disposable recording"));
+            });
+        }
+
+        [Test]
+        public void move_refuses_collision_and_preserves_both_files()
+        {
+            WithFiles((source, destination, journal) =>
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(destination));
+                File.WriteAllText(destination, "existing recording");
+                Assert.Throws<IOException>(() => NflMetaImport.Move(source, destination, "game-reg-476", journal));
+                Assert.That(File.ReadAllText(source), Is.EqualTo("disposable recording"));
+                Assert.That(File.ReadAllText(destination), Is.EqualTo("existing recording"));
+            });
+        }
+
+        [Test]
         public void preserves_source_and_recovers_after_file_publish_before_database_commit()
         {
             WithFiles((source, destination, journal) =>

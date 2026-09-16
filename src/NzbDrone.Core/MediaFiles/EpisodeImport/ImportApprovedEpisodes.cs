@@ -5,6 +5,7 @@ using System.Linq;
 using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Extras;
 using NzbDrone.Core.History;
@@ -34,6 +35,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
         private readonly IEventAggregator _eventAggregator;
         private readonly IManageCommandQueue _commandQueueManager;
         private readonly Logger _logger;
+        private readonly IConfigService _configService;
 
         public ImportApprovedEpisodes(IUpgradeMediaFiles episodeFileUpgrader,
                                       IMediaFileService mediaFileService,
@@ -43,7 +45,8 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
                                       IHistoryService historyService,
                                       IEventAggregator eventAggregator,
                                       IManageCommandQueue commandQueueManager,
-                                      Logger logger)
+                                      Logger logger,
+                                      IConfigService configService)
         {
             _episodeFileUpgrader = episodeFileUpgrader;
             _mediaFileService = mediaFileService;
@@ -54,6 +57,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
             _eventAggregator = eventAggregator;
             _commandQueueManager = commandQueueManager;
             _logger = logger;
+            _configService = configService;
         }
 
         public List<ImportResult> Import(List<ImportDecision> decisions, bool newDownload, DownloadClientItem downloadClientItem = null, ImportMode importMode = ImportMode.Auto)
@@ -87,9 +91,9 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
                         throw new IOException("This NFL season is in a read-only library. Import cannot write there. The download has been preserved; configure a writable destination before importing.");
                     }
 
-                    if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(localEpisode.Series.TvdbId) && newDownload && !manualApproval)
+                    if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(localEpisode.Series.TvdbId) && newDownload && !manualApproval && !_configService.EnableCompletedDownloadHandling)
                     {
-                        throw new InvalidOperationException("NFL recordings require explicit manual import approval.");
+                        throw new InvalidOperationException("Automatic NFL import is disabled. Enable Completed Download Handling or approve a manual import.");
                     }
 
                     // check if already imported
@@ -166,11 +170,6 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
                         case ImportMode.Copy:
                             copyOnly = true;
                             break;
-                    }
-
-                    if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(localEpisode.Series.TvdbId))
-                    {
-                        copyOnly = true;
                     }
 
                     if (newDownload)

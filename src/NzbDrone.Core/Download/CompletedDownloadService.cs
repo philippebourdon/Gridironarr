@@ -6,6 +6,7 @@ using NLog;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation.Extensions;
+using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Download.TrackedDownloads;
 using NzbDrone.Core.History;
 using NzbDrone.Core.MediaFiles;
@@ -37,6 +38,7 @@ namespace NzbDrone.Core.Download
         private readonly IMediaFileService _mediaFileService;
         private readonly IRejectedImportService _rejectedImportService;
         private readonly Logger _logger;
+        private readonly IConfigService _configService;
 
         public CompletedDownloadService(IEventAggregator eventAggregator,
                                         IHistoryService historyService,
@@ -48,7 +50,8 @@ namespace NzbDrone.Core.Download
                                         IEpisodeService episodeService,
                                         IMediaFileService mediaFileService,
                                         IRejectedImportService rejectedImportService,
-                                        Logger logger)
+                                        Logger logger,
+                                        IConfigService configService)
         {
             _eventAggregator = eventAggregator;
             _historyService = historyService;
@@ -61,6 +64,7 @@ namespace NzbDrone.Core.Download
             _mediaFileService = mediaFileService;
             _rejectedImportService = rejectedImportService;
             _logger = logger;
+            _configService = configService;
         }
 
         public void Check(TrackedDownload trackedDownload)
@@ -122,9 +126,9 @@ namespace NzbDrone.Core.Download
                 }
             }
 
-            if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(series.TvdbId))
+            if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(series.TvdbId) && !_configService.EnableCompletedDownloadHandling)
             {
-                trackedDownload.Warn("NFL recording is ready for review. Use Manual Import to confirm the game and copy it to its season folder. The downloaded source is kept.");
+                trackedDownload.Warn("Automatic import is disabled. Enable Completed Download Handling to rename and import completed games, or use Manual Import to review this file.");
                 SetStateToImportBlocked(trackedDownload);
                 return;
             }
@@ -149,7 +153,7 @@ namespace NzbDrone.Core.Download
                 return;
             }
 
-            if (trackedDownload.RemoteEpisode.Series != null && MetadataSource.NflMeta.NflMetaCatalog.IsSeason(trackedDownload.RemoteEpisode.Series.TvdbId))
+            if (trackedDownload.RemoteEpisode.Series != null && MetadataSource.NflMeta.NflMetaCatalog.IsSeason(trackedDownload.RemoteEpisode.Series.TvdbId) && !_configService.EnableCompletedDownloadHandling)
             {
                 trackedDownload.Warn("NFL recording is ready for manual import review.");
                 SetStateToImportBlocked(trackedDownload);

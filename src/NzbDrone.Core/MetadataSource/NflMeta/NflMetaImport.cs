@@ -83,6 +83,29 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
             }
         }
 
+        public static void Move(string source, string destination, string gameKey, string journalDirectory)
+        {
+            lock (ImportLock)
+            {
+                // Copy validates the source and published destination and refuses replacements.
+                // Remove the source only after the destination is safely published.
+                Copy(source, destination, gameKey, journalDirectory);
+                if (Path.GetFullPath(source) == Path.GetFullPath(destination))
+                {
+                    throw new IOException("NFL source and destination must be different.");
+                }
+
+                RejectLinks(source);
+                RejectLinks(destination);
+                if (Checksum(source) != Checksum(destination))
+                {
+                    throw new IOException("NFL files changed before move completion; source retained.");
+                }
+
+                File.Delete(source);
+            }
+        }
+
         private static string Checksum(string path)
         {
             using var stream = File.OpenRead(path);

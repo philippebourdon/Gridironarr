@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Download;
+using NzbDrone.Core.MetadataSource.NflMeta;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Tv;
@@ -13,14 +15,35 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators
         public int Order => 1;
 
         private readonly IParsingService _parsingService;
+        private readonly IEpisodeService _episodeService;
 
-        public AggregateEpisodes(IParsingService parsingService)
+        public AggregateEpisodes(IParsingService parsingService, IEpisodeService episodeService)
         {
             _parsingService = parsingService;
+            _episodeService = episodeService;
         }
 
         public LocalEpisode Aggregate(LocalEpisode localEpisode, DownloadClientItem downloadClientItem)
         {
+            if (NflMetaCatalog.IsSeason(localEpisode.Series.TvdbId))
+            {
+                var games = _episodeService.GetEpisodeBySeries(localEpisode.Series.Id);
+                var parsed = NflMetaReleaseParser.Parse(Path.GetFileNameWithoutExtension(localEpisode.Path), localEpisode.Series, games);
+                var downloaded = downloadClientItem == null ? null : NflMetaReleaseParser.Parse(downloadClientItem.Title, localEpisode.Series, games);
+                localEpisode.Episodes = new List<Episode>();
+
+                // Football files must independently identify one game; never apply TV daily/scene mappings.
+                // A file that disagrees with the grabbed matchup requires explicit review.
+                if (parsed != null && (downloadClientItem == null || (downloaded != null &&
+                    parsed.SeasonNumber == downloaded.SeasonNumber && parsed.EpisodeNumbers.SequenceEqual(downloaded.EpisodeNumbers))))
+                {
+                    localEpisode.FileEpisodeInfo = parsed;
+                    localEpisode.Episodes = games.Where(g => g.SeasonNumber == parsed.SeasonNumber && parsed.EpisodeNumbers.Contains(g.EpisodeNumber)).ToList();
+                }
+
+                return localEpisode;
+            }
+
             localEpisode.Episodes = GetEpisodes(localEpisode);
 
             return localEpisode;

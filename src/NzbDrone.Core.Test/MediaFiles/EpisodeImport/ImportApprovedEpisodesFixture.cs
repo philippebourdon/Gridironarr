@@ -7,6 +7,7 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.History;
 using NzbDrone.Core.MediaFiles;
@@ -207,6 +208,18 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
         }
 
         [Test]
+        public void nfl_automatic_import_honors_completed_handling_and_sab_move_mode()
+        {
+            GivenNewDownload();
+            var decision = _approvedDecisions.First();
+            decision.LocalEpisode.Series.TvdbId = -2025;
+            _downloadClientItem.CanMoveFiles = true;
+            Mocker.GetMock<IConfigService>().SetupGet(c => c.EnableCompletedDownloadHandling).Returns(true);
+            Subject.Import(new List<ImportDecision> { decision }, true, _downloadClientItem);
+            Mocker.GetMock<IUpgradeMediaFiles>().Verify(v => v.UpgradeEpisodeFile(It.IsAny<EpisodeFile>(), decision.LocalEpisode, false), Times.Once());
+        }
+
+        [Test]
         public void nfl_read_only_destination_should_be_rejected_before_any_transfer()
         {
             var decision = _approvedDecisions.First();
@@ -222,13 +235,13 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
         }
 
         [Test]
-        public void nfl_manual_import_preserves_source_even_when_move_is_requested()
+        public void nfl_manual_import_honors_move_mode()
         {
             GivenNewDownload();
             var decision = _approvedDecisions.First();
             decision.LocalEpisode.Series.TvdbId = -2025;
             Subject.Import(new List<ImportDecision> { decision }, true, _downloadClientItem, ImportMode.Move, true);
-            Mocker.GetMock<IUpgradeMediaFiles>().Verify(v => v.UpgradeEpisodeFile(It.IsAny<EpisodeFile>(), decision.LocalEpisode, true), Times.Once());
+            Mocker.GetMock<IUpgradeMediaFiles>().Verify(v => v.UpgradeEpisodeFile(It.IsAny<EpisodeFile>(), decision.LocalEpisode, false), Times.Once());
         }
 
         [Test]

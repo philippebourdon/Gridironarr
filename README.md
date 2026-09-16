@@ -3,7 +3,7 @@
 Gridironarr is an NFL recording manager built as a Sonarr fork, powered by
 NFLMeta's schedules, game identities, artwork, and Plex-compatible filenames.
 It is currently a working Docker preview with manual release selection and
-approved imports.
+automatic completed-download imports.
 
 ### What works today
 
@@ -12,18 +12,17 @@ approved imports.
   Season pages show the effective monitored-game count; week-wide changes ask
   before replacing individual selections.
 - Search connected indexers interactively and send a chosen release to SABnzbd.
-- Review completed downloads, confirm the game and destination, and copy them
-  into a writable library while preserving sources and refusing replacements.
-- Browse existing recordings through a read-only library mount.
+- Rename and move completed SABnzbd downloads into the NFL library after a
+  verified transfer, refusing replacements. Review ambiguous matches manually.
+- Browse and index existing recordings.
 - See manual operation and designated read-only access under **Operating mode**,
   with real failures kept under **Needs attention**.
 - View NFLMeta posters, week/playoff labels, accurate game dates, and calendar
   subscriptions. Unknown kickoff times are labeled rather than invented.
 
-Automatic searching, RSS grabs, and automatic imports are disabled in the owner's
-preview. The generated-video workflow passes through download, approved import,
-and restart; a successful real-broadcast import remains to be verified. Existing
-read-only seasons cannot receive new recordings without an agreed writable setup.
+Automatic searching and RSS grabs remain disabled: choose releases yourself.
+Completed Download Handling controls automatic imports. The owner has authorized
+writable NFL-library and dedicated SAB-category mounts for rename-and-move imports.
 
 Start with the [user guide](docs/gridironarr/USER_GUIDE.md).
 See [TODO.md](TODO.md) for priorities and [HANDOFF.md](HANDOFF.md) for current
@@ -57,8 +56,9 @@ An isolated Docker preview is available; see [Unraid preview notes](docs/gridiro
 
 Read [HANDOFF.md](HANDOFF.md) and [AGENTS.md](AGENTS.md) before development.
 Develop with isolated configuration and disposable media. The preview has
-authorized indexer/SAB connections and read-only library access; those permissions
-do not authorize production Plex/Sonarr changes or writes to existing recordings.
+authorized indexer/SAB connections and writable NFL-library access for completed
+imports. Existing recordings cannot be replaced automatically. Production Plex,
+Sonarr, and SAB settings remain outside this application's modification scope.
 
 Sonarr's upstream README follows. Its links and feature descriptions refer to
 Sonarr. Upstream licensing and attribution remain in place.

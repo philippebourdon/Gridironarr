@@ -4,6 +4,7 @@ using FizzWare.NBuilder;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Download;
 using NzbDrone.Core.MediaFiles.EpisodeImport.Aggregation.Aggregators;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
@@ -33,6 +34,22 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators
                   .Returns(Builder<Episode>.CreateListOfSize(1).BuildList());
 
             Mocker.SetConstant(augmenters.Select(c => c.Object));
+        }
+
+        [TestCase("NFL.2025.12.07.Pittsburgh.Steelers.at.Baltimore.Ravens.720p.HDTV-LAB.mkv", true)]
+        [TestCase("NFL.2025.12.07.Pittsburgh.Steelers.at.Cleveland.Browns.720p.HDTV-LAB.mkv", false)]
+        [TestCase("NFL.2025.12.07.Pittsburgh.Steelers.at.Baltimore.Ravens.Highlights.mkv", false)]
+        public void nfl_import_requires_the_filename_to_match_the_downloaded_game(string filename, bool matches)
+        {
+            _series.TvdbId = -2025;
+            _series.Title = "NFL 2025";
+            var game = new Episode { Id = 1, SeasonNumber = 14, EpisodeNumber = 7, AirDate = "2025-12-07", Title = "Pittsburgh Steelers at Baltimore Ravens", NflMetaGameKey = "game-reg-476", NflMetaFilename = "NFL 2025/Season 14/NFL 2025 - S14E07 - 2025-12-07 - PIT at BAL.mkv" };
+            Mocker.GetMock<IEpisodeService>().Setup(s => s.GetEpisodeBySeries(_series.Id)).Returns(new List<Episode> { game });
+            var local = new LocalEpisode { Series = _series, Path = filename };
+            var download = new DownloadClientItem { Title = "NFL.2025.12.07.Pittsburgh.Steelers.at.Baltimore.Ravens.720p.HDTV-LAB" };
+            Subject.Aggregate(local, download);
+            Assert.That(local.Episodes.Count, Is.EqualTo(matches ? 1 : 0));
+            Mocker.GetMock<IParsingService>().Verify(s => s.GetEpisodes(It.IsAny<ParsedEpisodeInfo>(), It.IsAny<Series>(), It.IsAny<bool>(), null), Times.Never());
         }
 
         [Test]

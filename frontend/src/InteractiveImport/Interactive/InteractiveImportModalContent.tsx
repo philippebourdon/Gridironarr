@@ -278,8 +278,7 @@ function InteractiveImportModalContent(
   const nflDownloads = items.filter(
     (item) => item.series && item.series.tvdbId < 0 && !item.episodeFileId
   );
-  const onlyNflDownloads =
-    items.length > 0 && nflDownloads.length === items.length;
+
   const nflDestinations = [
     ...new Set(nflDownloads.map((item) => item.series!.path)),
   ];
@@ -506,10 +505,7 @@ function InteractiveImportModalContent(
   }, [setIsConfirmDeleteModalOpen]);
 
   const onImportSelectedPress = useCallback(() => {
-    let finalImportMode = downloadId || !showImportMode ? 'auto' : importMode;
-    if (onlyNflDownloads) {
-      finalImportMode = 'copy';
-    }
+    const finalImportMode = downloadId || !showImportMode ? 'auto' : importMode;
 
     const existingFiles: Partial<EpisodeFile>[] = [];
     const files: InteractiveImportCommandOptions[] = [];
@@ -638,7 +634,6 @@ function InteractiveImportModalContent(
   }, [
     downloadId,
     showImportMode,
-    onlyNflDownloads,
     importMode,
     items,
     originalItems,
@@ -860,8 +855,9 @@ function InteractiveImportModalContent(
             <strong>Review NFL import</strong>
             <p>
               Confirm each file's game and quality, then import selected files.
-              NFL imports copy the recording and keep the downloaded source.
-              Existing recordings will not be replaced.
+              Completed SABnzbd downloads are renamed and moved. Copy mode keeps
+              the source; seeding torrents also keep their source. Existing
+              recordings will not be replaced.
             </p>
             <p>
               Destination: {nflDestinations.join(', ')}. Read-only libraries
@@ -959,8 +955,7 @@ function InteractiveImportModalContent(
             </SpinnerButton>
           ) : null}
 
-          {onlyNflDownloads && <span>Copy files · keep source</span>}
-          {!onlyNflDownloads && !downloadId && showImportMode ? (
+          {!downloadId && showImportMode ? (
             <SelectInput
               className={styles.importMode}
               name="importMode"

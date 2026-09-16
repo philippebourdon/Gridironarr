@@ -137,7 +137,14 @@ namespace NzbDrone.Core.MediaFiles
 
             if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(series.TvdbId))
             {
-                MetadataSource.NflMeta.NflMetaImport.Copy(episodeFilePath, destinationFilePath, episodes.Single().NflMetaGameKey, Path.Combine(_appFolderInfo.AppDataFolder, "gridironarr-imports"));
+                if (mode == TransferMode.Move)
+                {
+                    MetadataSource.NflMeta.NflMetaImport.Move(episodeFilePath, destinationFilePath, episodes.Single().NflMetaGameKey, Path.Combine(_appFolderInfo.AppDataFolder, "gridironarr-imports"));
+                }
+                else
+                {
+                    MetadataSource.NflMeta.NflMetaImport.Copy(episodeFilePath, destinationFilePath, episodes.Single().NflMetaGameKey, Path.Combine(_appFolderInfo.AppDataFolder, "gridironarr-imports"));
+                }
             }
             else if (localEpisode is not null && _scriptImportDecider.TryImport(episodeFilePath, destinationFilePath, localEpisode, episodeFile, mode) is var scriptImportDecision && scriptImportDecision != ScriptImportDecision.DeferMove)
             {

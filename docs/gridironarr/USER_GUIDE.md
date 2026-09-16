@@ -17,43 +17,41 @@ it does not mean the game starts at midnight. Calendar subscriptions use all-day
 events for these games. The calendar does not infer that a game is on air from
 an unknown kickoff time.
 
-## Review a completed download
+## Completed downloads: rename and move
 
-1. Select a release through the game's interactive search. SABnzbd handles the
-   download and unpacking in the dedicated `gridironarr` category.
-2. Open **Activity → Queue** when it completes. NFL downloads remain visible for
-   manual review even with **Completed Download Handling disabled**. A failed or
-   incomplete SAB download is not ready to import.
-3. Choose **Manual Import**, then check the matched game, video quality, and
-   destination shown in the review dialog. If a match is blank, select the NFL
-   season, week, and game manually. Select only the files you intend to
-   import and press **Import**.
-4. Gridironarr copies the recording with NFLMeta's canonical filename, retains the
-   downloaded source, and checks that the copy matches. It refuses to overwrite
-   an existing recording. Repeating an already completed import does not create
-   another copy.
+Choose a release through interactive search. SABnzbd downloads and unpacks it in
+the dedicated `gridironarr` category. With **Settings → Download Clients → Completed
+Download Handling** enabled, Gridironarr matches the finished recording, renames it
+using NFLMeta's canonical filename, and moves it into the season's library folder.
+The move verifies the destination before deleting the downloaded source. It refuses
+to replace existing NFL recordings; ambiguous matches remain in Queue for review.
 
-No automatic import or Plex library scan is performed by this workflow. A manual
-import still requires a writable destination and enough space for a full copy.
+RSS and automatic searching are separate settings and remain disabled. You still
+choose releases yourself. There is no Gridironarr-triggered Plex scan.
+
+If completed handling is disabled, downloads wait in **Activity → Queue**. Use
+**Manual Import** to confirm the season, week, game and quality. Folder imports
+allow **Move** or **Copy**; Copy preserves the downloaded source. Completed SAB
+imports use Move, while seeding torrents keep their source.
 
 ## Which library receives the recording?
 
-Each NFL season has a single configured destination folder. The preview's new
-seasons use `/library/NFL <year>`, backed by its dedicated Unraid preview library.
-The `NFL <year>` folder name organizes games; it does not request every game.
+Each NFL season has one configured destination. Existing NFL seasons use
+`/nfl-library/NFL <year>`, backed by `/mnt/user/TV Shows/NFL`. The owner authorized
+writable access for completed imports on September 16, 2026; the earlier browse-only
+arrangement is superseded. Dedicated SAB category files are visible at `/sab-downloads`
+with write access so successful moves can remove their source.
 
-Existing recordings under `/nfl-library` are indexed read-only. They can be
-browsed and matched, but Gridironarr cannot import a new recording into that
-mount. A rejected read-only import preserves the download. Changing this needs
-an explicitly agreed writable-library arrangement; do not enable writes merely
-to dismiss a warning or move the existing season to an empty folder.
+New seasons may still use `/library/NFL <year>`, the separate preview destination.
+Choose the intended root when adding a season. The folder groups recordings; it
+does not select the entire season for download. Imports require a writable
+destination and enough space for a verified copy before source removal.
 
-## Current validation limits
+## Validation
 
-The manual download/import/restart workflow is exercised with a local fake
-indexer, fake SABnzbd, and a five-second generated video. This verifies matching,
-queue visibility, manual approval, copying, naming, and restart behavior. It does
-not prove that a real Usenet release is available or contains a complete broadcast.
+The isolated fixture suite covers manual Copy with completed handling off and
+automatic rename/Move when enabled, including checksums and restart behavior.
+This does not prove that any particular Usenet release is available or complete.
 
 ## Monitoring controls
 
@@ -81,7 +79,6 @@ Interactive search lets you choose a release explicitly.
 review are described as operating modes when the required connections are present.
 Missing or failed indexers and download clients remain actionable issues.
 
-The explicitly designated `/nfl-library` mount is browse-only. Existing files can
-be indexed, but imports, renames, and deletes cannot write there. An unexpected
-read-only destination elsewhere remains an error. A notice does not make a path
-writable; new downloads still require a writable destination and manual review.
+A read-only destination remains an import error unless explicitly designated for
+browse-only use with `GRIDIRONARR_READ_ONLY_LIBRARY`. The owner's current import
+library is writable and no longer uses that designation.

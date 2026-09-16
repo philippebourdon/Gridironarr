@@ -89,7 +89,7 @@ namespace NzbDrone.Core.HealthCheck.Checks
                 var seasons = _seriesService.GetAllSeries();
                 if (downloadClients.Any() && seasons?.Any() == true && seasons.All(s => NflMetaCatalog.IsSeason(s.TvdbId)))
                 {
-                    return new HealthCheck(GetType(), HealthCheckResult.Notice, "Manual import mode: Completed Download Handling is disabled. Completed NFL downloads remain in Activity → Queue for review. Manual Import copies approved files to a writable library destination.");
+                    return new HealthCheck(GetType(), HealthCheckResult.Notice, "Manual import mode: Completed Download Handling is disabled. Completed NFL downloads remain in Activity → Queue for review. Manual Import lets you review files and import them to a writable library destination.");
                 }
 
                 return new HealthCheck(GetType(),

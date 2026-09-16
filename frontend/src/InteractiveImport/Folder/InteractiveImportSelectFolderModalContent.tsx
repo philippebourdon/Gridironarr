@@ -121,7 +121,8 @@ function InteractiveImportSelectFolderModalContent(
         {isNflLibrary && (
           <p>
             Select a completed download folder, then review the game and
-            destination before copying. NFL recordings require manual approval.
+            destination before importing. Choose Move or Copy in the review
+            dialog.
           </p>
         )}
         <PathInput
