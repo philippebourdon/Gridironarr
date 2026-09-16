@@ -66,6 +66,18 @@ function FollowTeamsPage() {
       setSelectedSeasons(initial);
       setActiveSeasonId(initial[0] || nflSeasons[0]?.id || null);
       window.localStorage.setItem('gridironarr.followedSeasonsV2', JSON.stringify(initial));
+      Promise.all(nflSeasons.map((season) => createAjaxRequest({
+        url: `/nflmeta/series/${season.id}/follow-team`, method: 'GET', dataType: 'json'
+      }).request)).then((statuses) => {
+        const nextMap = {};
+        statuses.forEach((status, index) => {
+          if (status.Teams?.length) {
+            nextMap[nflSeasons[index].id] = status.Teams;
+          }
+        });
+        setSeasonTeams(nextMap);
+        window.localStorage.setItem('gridironarr.followedTeamsBySeason', JSON.stringify(nextMap));
+      });
     });
   }, []);
 

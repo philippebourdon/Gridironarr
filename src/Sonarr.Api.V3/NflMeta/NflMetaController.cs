@@ -117,6 +117,26 @@ namespace Sonarr.Api.V3.NflMeta
             return Ok(new { Teams = teams, MonitoredGames = selected.Count });
         }
 
+        [HttpGet("series/{seriesId}/follow-team")]
+        public IActionResult FollowTeamStatus(int seriesId)
+        {
+            var series = _seriesService.GetSeries(seriesId);
+            if (series == null || !NflMetaCatalog.IsSeason(series.TvdbId))
+            {
+                return BadRequest(new { Message = "Team following is available for NFL seasons only." });
+            }
+
+            var episodes = _episodeService.GetEpisodeBySeries(seriesId);
+            var teams = episodes.Where(e => e.Monitored)
+                .SelectMany(e => (e.Title ?? string.Empty).Split(new[] { " at " }, StringSplitOptions.None))
+                .Select(part => part.Trim())
+                .Where(part => !string.IsNullOrWhiteSpace(part))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            return Ok(new { Teams = teams, MonitoredGames = episodes.Count(e => e.Monitored), TotalGames = episodes.Count });
+        }
+
         private static bool IsTeamGame(string title, string team)
         {
             var parts = (title ?? string.Empty).Split(new[] { " at " }, StringSplitOptions.None);
