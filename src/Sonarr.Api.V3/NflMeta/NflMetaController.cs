@@ -13,11 +13,35 @@ namespace Sonarr.Api.V3.NflMeta
     {
         private readonly ISeriesService _seriesService;
         private readonly IEpisodeService _episodeService;
+        private readonly IAddSeriesService _addSeriesService;
 
-        public NflMetaController(ISeriesService seriesService, IEpisodeService episodeService)
+        public NflMetaController(ISeriesService seriesService, IEpisodeService episodeService, IAddSeriesService addSeriesService)
         {
             _seriesService = seriesService;
             _episodeService = episodeService;
+            _addSeriesService = addSeriesService;
+        }
+
+        [HttpPost("seasons/sync")]
+        public IActionResult SyncSeasons()
+        {
+            var catalog = NflMetaCatalogSource.Load();
+            var existing = _seriesService.AllSeriesTvdbIds().ToHashSet();
+            var root = _seriesService.GetAllSeries().FirstOrDefault(s => NflMetaCatalog.IsSeason(s.TvdbId))?.RootFolderPath;
+            if (string.IsNullOrWhiteSpace(root))
+            {
+                root = "/nfl-library";
+            }
+
+            var missing = catalog.Games.Select(g => g.Year).Distinct().Where(year => !existing.Contains(-year)).Select(year => new NzbDrone.Core.Tv.Series
+            {
+                TvdbId = -year,
+                RootFolderPath = root,
+                AddOptions = new AddSeriesOptions { Monitor = MonitorTypes.None }
+            }).ToList();
+
+            var added = missing.Count == 0 ? new List<NzbDrone.Core.Tv.Series>() : _addSeriesService.AddSeries(missing, true);
+            return Ok(new { Added = added.Select(s => s.Year).OrderBy(y => y).ToList(), Available = catalog.Games.Select(g => g.Year).Distinct().OrderBy(y => y).ToList() });
         }
 
         [HttpPost("connection")]

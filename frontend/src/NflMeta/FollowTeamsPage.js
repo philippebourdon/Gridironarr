@@ -60,7 +60,7 @@ function FollowTeamsPage() {
   const [expandedMonitoring, setExpandedMonitoring] = useState({});
 
   useEffect(() => {
-    createAjaxRequest({ url: '/series', method: 'GET', dataType: 'json' }).request.done((items) => {
+    const loadSeasons = () => createAjaxRequest({ url: '/series', method: 'GET', dataType: 'json' }).request.done((items) => {
       const nflSeasons = items
         .filter((series) => series.tvdbId <= -1920 && series.tvdbId >= -2100)
         .sort((a, b) => a.year - b.year);
@@ -87,6 +87,7 @@ function FollowTeamsPage() {
         setMonitoringStatuses(nextStatuses);
       });
     });
+    createAjaxRequest({ url: '/nflmeta/seasons/sync', method: 'POST', data: JSON.stringify({}), dataType: 'json' }).request.always(loadSeasons);
   }, []);
 
   const activeTeams = draftTeams;
