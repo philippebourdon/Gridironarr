@@ -21,6 +21,7 @@ import {
   setSeasonReleasesFilter,
 } from 'Store/Actions/releaseActions';
 import createClientSideCollectionSelector from 'Store/Selectors/createClientSideCollectionSelector';
+import { createSeriesSelectorForHook } from 'Store/Selectors/createSeriesSelector';
 import getErrorMessage from 'Utilities/Object/getErrorMessage';
 import translate from 'Utilities/String/translate';
 import InteractiveSearchFilterModal from './InteractiveSearchFilterModal';
@@ -135,6 +136,11 @@ function InteractiveSearch({ type, searchPayload }: InteractiveSearchProps) {
   );
 
   const dispatch = useDispatch();
+  const series = useSelector(
+    createSeriesSelectorForHook(
+      (searchPayload as { seriesId?: number }).seriesId
+    )
+  );
 
   const handleFilterSelect = useCallback(
     (selectedFilterKey: string) => {
@@ -162,6 +168,18 @@ function InteractiveSearch({ type, searchPayload }: InteractiveSearchProps) {
 
   useEffect(
     () => {
+      // The inherited TV season-pack default hides every individual NFL game.
+      // Migrate that saved/default filter when opening an NFL week, but preserve
+      // other filters and allow changes for the rest of this search session.
+      if (
+        type === 'season' &&
+        series?.tvdbId <= -1920 &&
+        series?.tvdbId >= -2100 &&
+        selectedFilterKey === 'season-pack'
+      ) {
+        dispatch(setSeasonReleasesFilter({ selectedFilterKey: 'all' }));
+      }
+
       // Only fetch releases if they are not already being fetched and not yet populated.
 
       if (!isFetching && !isPopulated) {

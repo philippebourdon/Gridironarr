@@ -98,3 +98,8 @@ Week and playoff searches use distinct broadcast dates (including adjacent dates
 for timezone-shifted uploads) through Newznab text search, never TV `season` or
 `ep` parameters. The provider's week/round slots remain mapping identifiers only.
 Repeated results are deduplicated; unattended NFL game/week selection is refused.
+
+Opening an NFL week search also migrates the inherited/saved `season-pack`
+filter to `all`: a week is a group of individual games, not a TV season pack.
+Other saved filters are preserved, and users may change filters in the open
+search. This does not bypass release rejection reasons or download approval.
