@@ -33,3 +33,17 @@ football recording. Keep indexers, download clients, and Plex connections empty.
 Open `http://192.168.1.10:18989`. Stop with `docker stop gridironarr-preview`;
 start again with `docker start gridironarr-preview`. Removing the container alone
 preserves these dedicated appdata and sample directories.
+
+## Authorized live connections
+
+The owner subsequently requested existing indexers and SABnzbd be connected.
+Reuse NZB.life and omgwtfnzbs credentials from Sonarr, with interactive search
+only (RSS and automatic search off). Use a dedicated SABnzbd `gridironarr`
+category, folder `/Complete/gridironarr`, repair/unpack enabled, no script, and
+no history removal. Add only `/mnt/user/Newsgroups/Complete/gridironarr` as a
+read-only `/sab-downloads` mount in Gridironarr and a remote path mapping from
+`/Complete/gridironarr/` to `/sab-downloads/` for host `192.168.1.10`.
+Keep the disposable `/library` root, existing seasons unmonitored, completed
+handling off, and failed automatic redownload off. No test downloads are submitted.
+Existing Sonarr settings and SAB TV/movie categories are preserved. Credentials
+remain in appdata, never source control. Plex integration is outside this request.
