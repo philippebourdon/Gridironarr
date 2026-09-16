@@ -51,6 +51,7 @@ function FollowTeamsPage() {
   const [activeSeasonId, setActiveSeasonId] = useState(null);
   const [draftTeams, setDraftTeams] = useState([]);
   const [saving, setSaving] = useState(false);
+  const [expandedMonitoring, setExpandedMonitoring] = useState({});
 
   useEffect(() => {
     createAjaxRequest({ url: '/series', method: 'GET', dataType: 'json' }).request.done((items) => {
@@ -69,9 +70,9 @@ function FollowTeamsPage() {
   }, []);
 
   const activeTeams = draftTeams;
-  const monitoringSelections = useMemo(() => seasons.flatMap((season) =>
-    (seasonTeams[season.id] || []).map((team) => ({ seasonId: season.id, year: season.year, team }))
-  ), [seasons, seasonTeams]);
+  const monitoredSeasons = useMemo(() => seasons
+    .filter((season) => (seasonTeams[season.id] || []).length)
+    .map((season) => ({ ...season, teams: seasonTeams[season.id] })), [seasons, seasonTeams]);
 
   const saveSeasonTeams = (seasonId, nextTeams) => {
     const nextMap = { ...seasonTeams, [seasonId]: nextTeams };
@@ -156,6 +157,16 @@ function FollowTeamsPage() {
     window.localStorage.setItem('gridironarr.followedTeamsBySeason', '{}');
   };
 
+  const clearSeasonMonitoring = (seasonId) => saveSeasonTeams(seasonId, []);
+
+  const setAllMonitoringExpanded = (expanded) => {
+    const next = {};
+    monitoredSeasons.forEach((season) => {
+      next[season.id] = expanded;
+    });
+    setExpandedMonitoring(next);
+  };
+
   const removeMonitoring = (seasonId, team) => {
     const remaining = (seasonTeams[seasonId] || []).filter((item) => item !== team);
     saveSeasonTeams(seasonId, remaining);
@@ -232,14 +243,41 @@ function FollowTeamsPage() {
             <button className="btn" style={{ background: '#9b3030', borderColor: '#e05a5a', color: '#fff', marginBottom: '10px' }}
               type="button" onClick={clearAllMonitoring}
             >Clear all monitoring</button>
-            {monitoringSelections.length ? monitoringSelections.map((selection) => (
-              <label key={`${selection.seasonId}-${selection.team}`} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '9px', marginBottom: '6px', background: teamColors[selection.team], border: `1px solid ${teamColors[selection.team]}`, borderRadius: '5px', color: teamTextColor(teamColors[selection.team]) }}>
-                <input type="checkbox" checked={true}
-                  onChange={() => removeMonitoring(selection.seasonId, selection.team)}
-                />
-                <span>{selection.team} ({selection.year})</span>
-              </label>
-            )) : <p>No team-season follows selected yet.</p>}
+            <div style={{ display: 'flex', gap: '6px', marginBottom: '10px' }}>
+              <button className="btn btn-default" type="button"
+                onClick={() => setAllMonitoringExpanded(true)}
+              >Expand all</button>
+              <button className="btn btn-default" type="button"
+                onClick={() => setAllMonitoringExpanded(false)}
+              >Collapse all</button>
+            </div>
+            {monitoredSeasons.length ? monitoredSeasons.map((season) => {
+              const expanded = expandedMonitoring[season.id];
+              return (
+                <div key={season.id} style={{ marginBottom: '8px', background: 'var(--inputBackgroundColor)', border: '1px solid var(--borderColor)', borderRadius: '5px', overflow: 'hidden' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '9px' }}>
+                    <button className="btn btn-link" type="button"
+                      onClick={() => setExpandedMonitoring({ ...expandedMonitoring, [season.id]: !expanded })}
+                    >
+                      {expanded ? '▾' : '▸'} {season.year} ({season.teams.length} teams)
+                    </button>
+                    <button className="btn btn-default" type="button"
+                      onClick={() => clearSeasonMonitoring(season.id)}
+                    >Clear season</button>
+                  </div>
+                  {expanded && <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', padding: '0 9px 9px' }}>
+                    {season.teams.map((team) => (
+                      <label key={`${season.id}-${team}`} style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '6px 8px', background: teamColors[team], border: `1px solid ${teamColors[team]}`, borderRadius: '4px', color: teamTextColor(teamColors[team]) }}>
+                        <input type="checkbox" checked={true}
+                          onChange={() => removeMonitoring(season.id, team)}
+                        />
+                        {team}
+                      </label>
+                    ))}
+                  </div>}
+                </div>
+              );
+            }) : <p>No team-season follows selected yet.</p>}
           </aside>
         </div>
       </PageContentBody>
