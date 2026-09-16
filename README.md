@@ -14,6 +14,19 @@ release searches, the existing SABnzbd adapter, and protected manual imports.
 This is a development prototype. Enter your NFLMeta API key in Settings → NFLMeta; ordinary search uses NFLMeta and never falls back to TVDB.
 Offline fixtures are available only for explicit development tests.
 
+### Adding a single game
+
+Search for a matchup and choose **Add game**. Gridironarr loads the full NFL
+season schedule from NFLMeta so games can be identified and organized by week.
+Seeing every game in the season is expected: those entries are schedule metadata,
+not downloaded recordings or a request to download the season.
+
+**Only the game you selected is monitored.** Other games and newly announced
+games remain unmonitored unless you explicitly change their monitoring settings.
+The `NFL <year>` folder groups recordings by season; it does not select the whole
+season for download. Adding a game starts no download or automatic search.
+Use **View game → Search** to choose a release yourself.
+
 See [development instructions](docs/gridironarr/DEVELOPMENT.md) and the
 [architecture note](docs/gridironarr/ARCHITECTURE.md). The Gridironarr repository is
 https://github.com/philippebourdon/Gridironarr (`origin`); `upstream` remains Sonarr.
