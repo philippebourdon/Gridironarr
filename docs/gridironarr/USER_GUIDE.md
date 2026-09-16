@@ -51,7 +51,10 @@ destination and enough space for a verified copy before source removal.
 
 The isolated fixture suite covers manual Copy with completed handling off and
 automatic rename/Move when enabled, including checksums and restart behavior.
-This does not prove that any particular Usenet release is available or complete.
+A real Patriots–Seahawks download (September 9, 2026) was also automatically
+renamed and moved into the NFL library, with matching before/after checksums and
+source removal verified. Other releases can still fail in Usenet or require
+manual matching.
 
 ## Monitoring controls
 
