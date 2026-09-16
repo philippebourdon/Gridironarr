@@ -552,6 +552,7 @@ export const actionHandlers = handleThunks({
 
     promise.done(() => {
       dispatch(fetchSeries());
+      dispatch(fetchEpisodes({ seriesId: payload.seriesId }));
     });
   },
 
