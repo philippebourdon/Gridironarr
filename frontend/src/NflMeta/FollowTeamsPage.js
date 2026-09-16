@@ -36,6 +36,10 @@ function teamTextColor(color) {
   return ((red * 299) + (green * 587) + (blue * 114)) / 1000 > 155 ? '#111' : '#fff';
 }
 
+function getTeamColor(team) {
+  return teamColors[team] || '#35c5f4';
+}
+
 function readJson(key, fallback) {
   try {
     return JSON.parse(window.localStorage.getItem(key) || JSON.stringify(fallback));
@@ -48,6 +52,7 @@ function FollowTeamsPage() {
   const [seasons, setSeasons] = useState([]);
   const [selectedSeasons, setSelectedSeasons] = useState(() => readJson('gridironarr.followedSeasonsV2', []));
   const [seasonTeams, setSeasonTeams] = useState(() => readJson('gridironarr.followedTeamsBySeason', {}));
+  const [availableTeamsBySeason, setAvailableTeamsBySeason] = useState({});
   const [activeSeasonId, setActiveSeasonId] = useState(null);
   const [draftTeams, setDraftTeams] = useState([]);
   const [saving, setSaving] = useState(false);
@@ -70,18 +75,24 @@ function FollowTeamsPage() {
         url: `/nflmeta/series/${season.id}/follow-team`, method: 'GET', dataType: 'json'
       }).request)).then((statuses) => {
         const nextMap = {};
+        const nextAvailable = {};
         statuses.forEach((status, index) => {
           if (status.teams?.length) {
             nextMap[nflSeasons[index].id] = status.teams;
           }
+          if (status.availableTeams?.length) {
+            nextAvailable[nflSeasons[index].id] = status.availableTeams;
+          }
         });
         setSeasonTeams(nextMap);
+        setAvailableTeamsBySeason(nextAvailable);
         window.localStorage.setItem('gridironarr.followedTeamsBySeason', JSON.stringify(nextMap));
       });
     });
   }, []);
 
   const activeTeams = draftTeams;
+  const availableTeams = availableTeamsBySeason[activeSeasonId] || teams;
   const monitoredSeasons = useMemo(() => seasons
     .filter((season) => (seasonTeams[season.id] || []).length)
     .map((season) => ({ ...season, teams: seasonTeams[season.id] })), [seasons, seasonTeams]);
@@ -159,7 +170,7 @@ function FollowTeamsPage() {
     window.localStorage.setItem('gridironarr.followedSeasonsV2', '[]');
   };
 
-  const selectAllTeams = () => setDraftTeams(teams);
+  const selectAllTeams = () => setDraftTeams(availableTeams);
 
   const clearAllTeams = () => setDraftTeams([]);
 
@@ -239,8 +250,8 @@ function FollowTeamsPage() {
               onClick={applyActiveToSelected} disabled={!selectedSeasons.length || !activeSeasonId}
             >Apply selection</button>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', maxWidth: '900px', marginTop: '12px' }}>
-              {teams.map((team) => (
-                <label key={team} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px', background: activeTeams.includes(team) ? teamColors[team] : 'var(--inputBackgroundColor)', border: `1px solid ${activeTeams.includes(team) ? teamColors[team] : 'var(--borderColor)'}`, borderRadius: '5px', color: activeTeams.includes(team) ? teamTextColor(teamColors[team]) : 'var(--defaultColor)' }}>
+              {availableTeams.map((team) => (
+                <label key={team} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px', background: activeTeams.includes(team) ? getTeamColor(team) : 'var(--inputBackgroundColor)', border: `1px solid ${activeTeams.includes(team) ? getTeamColor(team) : 'var(--borderColor)'}`, borderRadius: '5px', color: activeTeams.includes(team) ? teamTextColor(getTeamColor(team)) : 'var(--defaultColor)' }}>
                   <input type="checkbox" checked={activeTeams.includes(team)}
                     onChange={() => toggleTeam(team)}
                   />
@@ -279,7 +290,7 @@ function FollowTeamsPage() {
                   </div>
                   {expanded && <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', padding: '0 9px 9px' }}>
                     {season.teams.map((team) => (
-                      <label key={`${season.id}-${team}`} style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '6px 8px', background: teamColors[team], border: `1px solid ${teamColors[team]}`, borderRadius: '4px', color: teamTextColor(teamColors[team]) }}>
+                      <label key={`${season.id}-${team}`} style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '6px 8px', background: getTeamColor(team), border: `1px solid ${getTeamColor(team)}`, borderRadius: '4px', color: teamTextColor(getTeamColor(team)) }}>
                         <input type="checkbox" checked={true}
                           onChange={() => removeMonitoring(season.id, team)}
                         />

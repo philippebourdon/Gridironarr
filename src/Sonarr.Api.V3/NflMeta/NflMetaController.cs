@@ -127,6 +127,12 @@ namespace Sonarr.Api.V3.NflMeta
             }
 
             var episodes = _episodeService.GetEpisodeBySeries(seriesId);
+            var availableTeams = episodes
+                .SelectMany(e => (e.Title ?? string.Empty).Split(new[] { " at " }, StringSplitOptions.None))
+                .Select(part => part.Trim())
+                .Where(part => !string.IsNullOrWhiteSpace(part))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
             var teams = episodes.Where(e => e.Monitored)
                 .SelectMany(e => (e.Title ?? string.Empty).Split(new[] { " at " }, StringSplitOptions.None))
                 .Select(part => part.Trim())
@@ -134,7 +140,7 @@ namespace Sonarr.Api.V3.NflMeta
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();
 
-            return Ok(new { Teams = teams, MonitoredGames = episodes.Count(e => e.Monitored), TotalGames = episodes.Count });
+            return Ok(new { Teams = teams, AvailableTeams = availableTeams, MonitoredGames = episodes.Count(e => e.Monitored), TotalGames = episodes.Count });
         }
 
         private static bool IsTeamGame(string title, string team)
