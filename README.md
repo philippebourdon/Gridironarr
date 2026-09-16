@@ -17,6 +17,8 @@ See [development instructions](docs/gridironarr/DEVELOPMENT.md) and the
 [architecture note](docs/gridironarr/ARCHITECTURE.md). The Gridironarr repository is
 https://github.com/philippebourdon/Gridironarr (`origin`); `upstream` remains Sonarr.
 
+An isolated Docker preview is available; see [Unraid preview notes](docs/gridironarr/UNRAID.md).
+
 Read [HANDOFF.md](HANDOFF.md) and [AGENTS.md](AGENTS.md) before development.
 Use separate configuration, ports, and disposable media; production Plex,
 Sonarr, download clients, and recordings are outside development scope.
