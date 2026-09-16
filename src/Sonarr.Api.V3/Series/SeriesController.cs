@@ -11,6 +11,7 @@ using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
+using NzbDrone.Core.MetadataSource.NflMeta;
 using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.SeriesStats;
 using NzbDrone.Core.Tv;
@@ -44,6 +45,7 @@ namespace Sonarr.Api.V3.Series
         private readonly IMapCoversToLocal _coverMapper;
         private readonly IManageCommandQueue _commandQueueManager;
         private readonly IRootFolderService _rootFolderService;
+        private readonly IEpisodeService _episodeService;
 
         public SeriesController(IBroadcastSignalRMessage signalRBroadcaster,
                             ISeriesService seriesService,
@@ -53,6 +55,7 @@ namespace Sonarr.Api.V3.Series
                             IMapCoversToLocal coverMapper,
                             IManageCommandQueue commandQueueManager,
                             IRootFolderService rootFolderService,
+                            IEpisodeService episodeService,
                             RootFolderValidator rootFolderValidator,
                             MappedNetworkDriveValidator mappedNetworkDriveValidator,
                             SeriesPathValidator seriesPathValidator,
@@ -72,6 +75,7 @@ namespace Sonarr.Api.V3.Series
             _coverMapper = coverMapper;
             _commandQueueManager = commandQueueManager;
             _rootFolderService = rootFolderService;
+            _episodeService = episodeService;
 
             SharedValidator.RuleFor(s => s.Path).Cascade(CascadeMode.Stop)
                 .IsValidPath()
@@ -196,6 +200,13 @@ namespace Sonarr.Api.V3.Series
             }
 
             var model = seriesResource.ToModel(series);
+
+            // NFL season monitor toggles represent the whole season. Keep every
+            // game in sync with the season-level monitor icon.
+            if (NflMetaCatalog.IsSeason(model.TvdbId))
+            {
+                _episodeService.SetMonitored(_episodeService.GetEpisodeBySeries(model.Id).Select(e => e.Id), model.Monitored);
+            }
 
             _seriesService.UpdateSeries(model);
 
