@@ -8,7 +8,7 @@ import { executeCommand } from 'Store/Actions/commandActions';
 import { clearEpisodes, fetchEpisodes } from 'Store/Actions/episodeActions';
 import { clearEpisodeFiles, fetchEpisodeFiles } from 'Store/Actions/episodeFileActions';
 import { clearQueueDetails, fetchQueueDetails } from 'Store/Actions/queueActions';
-import { followNflTeam, toggleSeriesMonitored } from 'Store/Actions/seriesActions';
+import { toggleSeriesMonitored } from 'Store/Actions/seriesActions';
 import createAllSeriesSelector from 'Store/Selectors/createAllSeriesSelector';
 import createCommandsSelector from 'Store/Selectors/createCommandsSelector';
 import { findCommand, isCommandExecuting } from 'Utilities/Command';
@@ -28,13 +28,6 @@ const selectEpisodes = createSelector(
 
     const hasEpisodes = !!items.length;
     const hasMonitoredEpisodes = items.some((e) => e.monitored);
-    const teams = _.uniq(_.flatMap(items, (episode) => (episode.title || '').split(' at ')));
-    const nflMetaFollowedTeam = teams.find((team) => {
-      const gamesForTeam = items.filter((episode) => (episode.title || '').split(' at ').indexOf(team) > -1);
-      const monitoredForTeam = gamesForTeam.filter((episode) => episode.monitored);
-      return gamesForTeam.length === monitoredForTeam.length && monitoredForTeam.length > 0 &&
-        items.filter((episode) => episode.monitored).length === monitoredForTeam.length;
-    }) || null;
 
     return {
       isEpisodesFetching: isFetching,
@@ -42,8 +35,7 @@ const selectEpisodes = createSelector(
       episodesError: error,
       monitoredGameCount: items.filter((e) => e.monitored).length,
       hasEpisodes,
-      hasMonitoredEpisodes,
-      nflMetaFollowedTeam
+      hasMonitoredEpisodes
     };
   }
 );
@@ -91,7 +83,6 @@ function createMapStateToProps() {
         episodesError,
         hasEpisodes,
         hasMonitoredEpisodes,
-        nflMetaFollowedTeam,
         monitoredGameCount
       } = episodes;
 
@@ -138,7 +129,6 @@ function createMapStateToProps() {
         episodeFilesError,
         hasEpisodes,
         hasMonitoredEpisodes,
-        nflMetaFollowedTeam,
         monitoredGameCount,
         hasEpisodeFiles,
         previousSeries,
@@ -154,7 +144,6 @@ const mapDispatchToProps = {
   fetchEpisodeFiles,
   clearEpisodeFiles,
   toggleSeriesMonitored,
-  followNflTeam,
   fetchQueueDetails,
   clearQueueDetails,
   executeCommand

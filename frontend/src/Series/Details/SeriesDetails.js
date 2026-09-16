@@ -138,15 +138,6 @@ class SeriesDetails extends Component {
   onMonitorOptionsClose = () => {
     this.setState({ isMonitorOptionsModalOpen: false });
   };
-
-  onFollowTeamPress = () => {
-    // eslint-disable-next-line no-alert
-    const team = window.prompt('Follow which team for this season? Enter a team name such as Steelers. This will monitor only that team and unmonitor the other games.');
-    if (team && team.trim()) {
-      this.props.followNflTeam({ seriesId: this.props.id, team: team.trim() });
-    }
-  };
-
   onExpandAllPress = () => {
     const {
       allExpanded,
@@ -211,7 +202,6 @@ class SeriesDetails extends Component {
       episodeFilesError,
       hasEpisodes,
       hasMonitoredEpisodes,
-      nflMetaFollowedTeam,
       monitoredGameCount,
       hasEpisodeFiles,
       previousSeries,
@@ -325,16 +315,6 @@ class SeriesDetails extends Component {
               iconName={icons.MONITORED}
               onPress={this.onMonitorOptionsPress}
             />
-
-            {
-              isNflMeta &&
-                <PageToolbarButton
-                  label={nflMetaFollowedTeam ? `Following ${nflMetaFollowedTeam}` : 'Follow team'}
-                  iconName={icons.MONITORED}
-                  onPress={this.onFollowTeamPress}
-                />
-            }
-
             <PageToolbarButton
               label={translate('Edit')}
               iconName={icons.EDIT}
@@ -808,13 +788,11 @@ SeriesDetails.propTypes = {
   episodeFilesError: PropTypes.object,
   hasEpisodes: PropTypes.bool.isRequired,
   hasMonitoredEpisodes: PropTypes.bool.isRequired,
-  nflMetaFollowedTeam: PropTypes.string,
   monitoredGameCount: PropTypes.number,
   hasEpisodeFiles: PropTypes.bool.isRequired,
   previousSeries: PropTypes.object.isRequired,
   nextSeries: PropTypes.object.isRequired,
   onMonitorTogglePress: PropTypes.func.isRequired,
-  followNflTeam: PropTypes.func.isRequired,
   onRefreshPress: PropTypes.func.isRequired,
   onSearchPress: PropTypes.func.isRequired
 };

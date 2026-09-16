@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Core.MetadataSource.NflMeta;
@@ -95,17 +96,22 @@ namespace Sonarr.Api.V3.NflMeta
                 return BadRequest(new { Message = "Team following is available for NFL seasons only." });
             }
 
-            var team = request?.Team?.Trim();
-            if (string.IsNullOrWhiteSpace(team))
+            var teams = request?.Teams?.Where(t => !string.IsNullOrWhiteSpace(t)).Select(t => t.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).ToList() ?? new List<string>();
+            if (!string.IsNullOrWhiteSpace(request?.Team))
+            {
+                teams.Add(request.Team.Trim());
+            }
+
+            if (teams.Count == 0)
             {
                 return BadRequest(new { Message = "Select an NFL team to follow." });
             }
 
             var episodes = _episodeService.GetEpisodeBySeries(seriesId);
-            var selected = episodes.Where(e => IsTeamGame(e.Title, team)).ToList();
+            var selected = episodes.Where(e => teams.Any(team => IsTeamGame(e.Title, team))).ToList();
             if (selected.Count == 0)
             {
-                return BadRequest(new { Message = $"No games for {team} were found in this season." });
+                return BadRequest(new { Message = "No games for the selected teams were found in this season." });
             }
 
             _episodeService.SetMonitored(episodes.Select(e => e.Id), false);
@@ -113,7 +119,7 @@ namespace Sonarr.Api.V3.NflMeta
             series.Monitored = true;
             _seriesService.UpdateSeries(series, false);
 
-            return Ok(new { Team = team, MonitoredGames = selected.Count });
+            return Ok(new { Teams = teams, MonitoredGames = selected.Count });
         }
 
         private static bool IsTeamGame(string title, string team)
@@ -132,5 +138,6 @@ namespace Sonarr.Api.V3.NflMeta
     public class NflMetaTeamFollow
     {
         public string Team { get; set; }
+        public List<string> Teams { get; set; }
     }
 }

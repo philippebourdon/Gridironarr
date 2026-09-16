@@ -32,6 +32,10 @@ const links = [
       {
         title: () => translate('LibraryImport'),
         to: '/add/import'
+      },
+      {
+        title: () => 'Follow NFL Teams',
+        to: '/nflmeta/teams'
       }
     ]
   },

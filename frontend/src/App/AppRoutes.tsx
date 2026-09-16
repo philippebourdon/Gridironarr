@@ -8,6 +8,7 @@ import ImportSeries from 'AddSeries/ImportSeries/ImportSeries';
 import CalendarPage from 'Calendar/CalendarPage';
 import NotFound from 'Components/NotFound';
 import Switch from 'Components/Router/Switch';
+import FollowTeamsPage from 'NflMeta/FollowTeamsPage';
 import SeriesDetailsPageConnector from 'Series/Details/SeriesDetailsPageConnector';
 import SeriesIndex from 'Series/Index/SeriesIndex';
 import CustomFormatSettingsPage from 'Settings/CustomFormats/CustomFormatSettingsPage';
@@ -73,6 +74,8 @@ function AppRoutes() {
       */}
 
       <Route path="/calendar" component={CalendarPage} />
+
+      <Route path="/nflmeta/teams" component={FollowTeamsPage} />
 
       {/*
         Activity
