@@ -103,3 +103,8 @@ Opening an NFL week search also migrates the inherited/saved `season-pack`
 filter to `all`: a week is a group of individual games, not a TV season pack.
 Other saved filters are preserved, and users may change filters in the open
 search. This does not bypass release rejection reasons or download approval.
+
+NFL release mapping sets `EpisodeRequested` from the actual requested-game match.
+A matched game must not inherit the default false flag, which caused the UI to
+incorrectly say the mapped episode was not requested. Missing slots or games
+outside the requested week still have no match and remain unrequested.

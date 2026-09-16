@@ -120,11 +120,16 @@ namespace NzbDrone.Core.Parser
         {
             if (searchCriteria?.Series != null && MetadataSource.NflMeta.NflMetaCatalog.IsSeason(searchCriteria.Series.TvdbId))
             {
+                var episodes = searchCriteria.Episodes
+                    .Where(e => e.SeasonNumber == parsedEpisodeInfo.SeasonNumber && parsedEpisodeInfo.EpisodeNumbers.Contains(e.EpisodeNumber))
+                    .ToList();
+
                 return new RemoteEpisode
                 {
                     ParsedEpisodeInfo = parsedEpisodeInfo,
                     Series = searchCriteria.Series,
-                    Episodes = searchCriteria.Episodes.Where(e => e.SeasonNumber == parsedEpisodeInfo.SeasonNumber && parsedEpisodeInfo.EpisodeNumbers.Contains(e.EpisodeNumber)).ToList(),
+                    Episodes = episodes,
+                    EpisodeRequested = episodes.Count > 0,
                     Languages = parsedEpisodeInfo.Languages
                 };
             }
