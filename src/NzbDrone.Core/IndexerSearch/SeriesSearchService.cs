@@ -36,12 +36,6 @@ namespace NzbDrone.Core.IndexerSearch
             var downloadedCount = 0;
             var userInvokedSearch = message.Trigger == CommandTrigger.Manual;
 
-            if (!userInvokedSearch && MetadataSource.NflMeta.NflMetaCatalog.IsSeason(series.TvdbId))
-            {
-                _logger.Info("Skipping automatic NFL series search; use interactive search to choose a release.");
-                return;
-            }
-
             if (series.Seasons.None(s => s.Monitored))
             {
                 _logger.Debug("No seasons of {0} are monitored, searching for all monitored episodes", series.Title);

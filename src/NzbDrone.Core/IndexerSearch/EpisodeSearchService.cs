@@ -42,12 +42,6 @@ namespace NzbDrone.Core.IndexerSearch
 
         private async Task SearchForBulkEpisodes(List<Episode> episodes, bool monitoredOnly, bool userInvokedSearch)
         {
-            if (!userInvokedSearch && episodes.Any(e => MetadataSource.NflMeta.NflMetaCatalog.IsSeason(e.Series.TvdbId)))
-            {
-                _logger.Info("Skipping automatic NFL bulk search; use interactive search to choose a release.");
-                return;
-            }
-
             _logger.ProgressInfo("Performing search for {0} episodes", episodes.Count);
             var downloadedCount = 0;
             var groups = new List<EpisodeSearchGroup>();
@@ -115,15 +109,6 @@ namespace NzbDrone.Core.IndexerSearch
 
         public void Execute(EpisodeSearchCommand message)
         {
-            if (message.Trigger != CommandTrigger.Manual && message.EpisodeIds
-                .Select(id => _episodeService.GetEpisode(id))
-                .Where(e => e != null)
-                .Any(e => MetadataSource.NflMeta.NflMetaCatalog.IsSeason(e.Series.TvdbId)))
-            {
-                _logger.Info("Skipping automatic NFL game search; use interactive search to choose a release.");
-                return;
-            }
-
             foreach (var episodeId in message.EpisodeIds)
             {
                 var decisions = _releaseSearchService.EpisodeSearch(episodeId, message.Trigger == CommandTrigger.Manual, false).GetAwaiter().GetResult();
@@ -172,12 +157,6 @@ namespace NzbDrone.Core.IndexerSearch
             var queue = _queueService.GetQueue().Where(q => q.Episode != null).Select(q => q.Episode.Id);
             var missing = episodes.Where(e => !queue.Contains(e.Id)).ToList();
 
-            if (message.Trigger != CommandTrigger.Manual && missing.Any(e => MetadataSource.NflMeta.NflMetaCatalog.IsSeason(e.Series.TvdbId)))
-            {
-                _logger.Info("Skipping automatic NFL missing-game search; use interactive search to choose a release.");
-                return;
-            }
-
             SearchForBulkEpisodes(missing, monitored, message.Trigger == CommandTrigger.Manual).GetAwaiter().GetResult();
         }
 
@@ -211,12 +190,6 @@ namespace NzbDrone.Core.IndexerSearch
             var episodes = _episodeCutoffService.EpisodesWhereCutoffUnmet(pagingSpec).Records.ToList();
             var queue = _queueService.GetQueue().Where(q => q.Episode != null).Select(q => q.Episode.Id);
             var cutoffUnmet = episodes.Where(e => !queue.Contains(e.Id)).ToList();
-
-            if (message.Trigger != CommandTrigger.Manual && cutoffUnmet.Any(e => MetadataSource.NflMeta.NflMetaCatalog.IsSeason(e.Series.TvdbId)))
-            {
-                _logger.Info("Skipping automatic NFL cutoff search; use interactive search to choose a release.");
-                return;
-            }
 
             SearchForBulkEpisodes(cutoffUnmet, monitored, message.Trigger == CommandTrigger.Manual).GetAwaiter().GetResult();
         }

@@ -166,11 +166,6 @@ namespace NzbDrone.Core.IndexerSearch
 
         private async Task<List<DownloadDecision>> SearchNfl(Series series, List<Episode> episodes, string[] queries, bool interactiveSearch)
         {
-            if (!interactiveSearch)
-            {
-                throw new InvalidOperationException("NFL games require interactive release selection.");
-            }
-
             if (episodes.Count == 0)
             {
                 return new List<DownloadDecision>();
@@ -182,8 +177,8 @@ namespace NzbDrone.Core.IndexerSearch
                 Episodes = episodes,
                 SceneTitles = new List<string> { series.Title },
                 EpisodeQueryTitles = queries,
-                UserInvokedSearch = true,
-                InteractiveSearch = true
+                UserInvokedSearch = interactiveSearch,
+                InteractiveSearch = interactiveSearch
             };
             return DeDupeDecisions(await Dispatch(indexer => indexer.Fetch(search), search));
         }
