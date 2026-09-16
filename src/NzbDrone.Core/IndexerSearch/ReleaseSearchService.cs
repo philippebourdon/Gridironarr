@@ -62,21 +62,7 @@ namespace NzbDrone.Core.IndexerSearch
 
             if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(series.TvdbId))
             {
-                if (!interactiveSearch)
-                {
-                    throw new InvalidOperationException("NFL games require interactive release selection.");
-                }
-
-                var search = new SpecialEpisodeSearchCriteria
-                {
-                    Series = series,
-                    Episodes = new List<Episode> { episode },
-                    SceneTitles = new List<string> { series.Title },
-                    EpisodeQueryTitles = new[] { $"NFL {episode.AirDate} {episode.Title}" },
-                    UserInvokedSearch = true,
-                    InteractiveSearch = true
-                };
-                return DeDupeDecisions(await Dispatch(indexer => indexer.Fetch(search), search));
+                return await SearchNfl(series, new List<Episode> { episode }, MetadataSource.NflMeta.NflMetaSearchQueries.Game(episode), interactiveSearch);
             }
 
             if (series.SeriesType == SeriesTypes.Daily)
@@ -128,6 +114,11 @@ namespace NzbDrone.Core.IndexerSearch
         {
             var series = _seriesService.GetSeries(seriesId);
 
+            if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(series.TvdbId))
+            {
+                return await SearchNfl(series, episodes, MetadataSource.NflMeta.NflMetaSearchQueries.Week(episodes), interactiveSearch);
+            }
+
             if (series.SeriesType == SeriesTypes.Anime)
             {
                 return await SearchAnimeSeason(series, episodes, monitoredOnly, userInvokedSearch, interactiveSearch);
@@ -171,6 +162,30 @@ namespace NzbDrone.Core.IndexerSearch
             }
 
             return DeDupeDecisions(downloadDecisions);
+        }
+
+        private async Task<List<DownloadDecision>> SearchNfl(Series series, List<Episode> episodes, string[] queries, bool interactiveSearch)
+        {
+            if (!interactiveSearch)
+            {
+                throw new InvalidOperationException("NFL games require interactive release selection.");
+            }
+
+            if (episodes.Count == 0)
+            {
+                return new List<DownloadDecision>();
+            }
+
+            var search = new SpecialEpisodeSearchCriteria
+            {
+                Series = series,
+                Episodes = episodes,
+                SceneTitles = new List<string> { series.Title },
+                EpisodeQueryTitles = queries,
+                UserInvokedSearch = true,
+                InteractiveSearch = true
+            };
+            return DeDupeDecisions(await Dispatch(indexer => indexer.Fetch(search), search));
         }
 
         private List<SceneSeasonMapping> GetSceneSeasonMappings(Series series, List<Episode> episodes)

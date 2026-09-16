@@ -141,6 +141,30 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         }
 
         [Test]
+        public async Task nfl_week_search_dispatches_text_dates_instead_of_tv_season_requests()
+        {
+            _xemSeries.TvdbId = -2025;
+            WithEpisode(90, 1, null, null, "2026-01-12");
+            Mocker.GetMock<IIndexerFactory>().Setup(s => s.InteractiveSearchEnabled(true))
+                .Returns(new List<IIndexer> { _mockIndexer.Object });
+            var criteria = WatchForSearchCriteria();
+            await Subject.SeasonSearch(_xemSeries.Id, 90, false, false, true, true);
+            Assert.That(criteria.Count, Is.EqualTo(1));
+            Assert.That(criteria[0], Is.TypeOf<SpecialEpisodeSearchCriteria>());
+            Assert.That(((SpecialEpisodeSearchCriteria)criteria[0]).EpisodeQueryTitles,
+                Does.Contain("NFL 2026.01.12"));
+            Assert.That(criteria[0].Episodes, Is.EquivalentTo(_xemEpisodes));
+        }
+
+        [Test]
+        public void nfl_week_search_refuses_unattended_download_selection()
+        {
+            _xemSeries.TvdbId = -2025;
+            WithEpisode(90, 1, null, null, "2026-01-12");
+            Assert.ThrowsAsync<InvalidOperationException>(() => Subject.SeasonSearch(_xemSeries.Id, 90, false, false, true, false));
+        }
+
+        [Test]
         public async Task Tags_IndexerTags_SeriesNoTags_IndexerNotIncluded()
         {
             _mockIndexer.SetupGet(s => s.Definition).Returns(new IndexerDefinition

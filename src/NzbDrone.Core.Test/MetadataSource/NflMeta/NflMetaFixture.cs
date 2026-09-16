@@ -23,6 +23,40 @@ namespace NzbDrone.Core.Test.MetadataSource.NflMeta
         };
 
         [Test]
+        public void game_queries_accept_both_team_orders_without_literal_at_or_exact_date()
+        {
+            var queries = NflMetaSearchQueries.Game(Game().ToEpisode());
+            Assert.That(queries, Is.EquivalentTo(new[]
+            {
+                "NFL 2025 Steelers Ravens", "NFL 2025 Ravens Steelers", "NFL 2025 PIT BAL", "NFL 2025 BAL PIT"
+            }));
+        }
+
+        [Test]
+        public void playoff_queries_use_broadcast_year_and_dates_not_slot_90()
+        {
+            var game = Game().ToEpisode();
+            game.SeasonNumber = 90;
+            game.AirDate = "2026-01-12";
+            Assert.That(NflMetaSearchQueries.Game(game)[0], Is.EqualTo("NFL 2026 Steelers Ravens"));
+            Assert.That(NflMetaSearchQueries.Week(new[] { game, game }), Is.EqualTo(new[]
+            {
+                "NFL 2026.01.11", "NFL 2026.01.12", "NFL 2026.01.13"
+            }));
+        }
+
+        [TestCase("NFL.2025.12.07.Ravens.Vs.Steelers.720p.WEB.H264-GROUP")]
+        [TestCase("NFL.2025.12.08.PIT.v.BAL.1080p.HDTV-GROUP")]
+        public void maps_indexer_matchup_titles_to_published_game(string title)
+        {
+            var game = Game().ToEpisode();
+            var result = NflMetaReleaseParser.Parse(title, new Series { Title = "NFL 2025", Year = 2025 }, new[] { game });
+            Assert.That(result, Is.Not.Null);
+            Assert.That(result.SeasonNumber, Is.EqualTo(14));
+            Assert.That(result.EpisodeNumbers, Is.EqualTo(new[] { 7 }));
+        }
+
+        [Test]
         public void carries_provider_artwork_through_search_without_changing_slots()
         {
             var url = "https://plex.nflmeta.org/api/artwork/" + new string('a', 64) + ".jpg";

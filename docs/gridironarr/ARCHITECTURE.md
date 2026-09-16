@@ -85,3 +85,16 @@ including unmonitored and upcoming games. Monitoring does not reduce the schedul
 denominator. Partial NFL weeks use a yellow badge; a complete nonempty
 week is green. Active downloads retain their purple queue indicator. Compact
 round labels use `Divis. Round` and `Conf. Champ` without changing stored slots.
+
+### Interactive indexer queries
+
+NFL game searches use broadcast year plus both team nicknames, in both team
+orders, with canonical abbreviation alternatives. They do not require literal
+`at`, full city names, or exact date punctuation in the indexer query. Returned
+candidates still require an unambiguous match of both teams and a broadcast date
+within one day of NFLMeta; unsupported editions remain rejected.
+
+Week and playoff searches use distinct broadcast dates (including adjacent dates
+for timezone-shifted uploads) through Newznab text search, never TV `season` or
+`ep` parameters. The provider's week/round slots remain mapping identifiers only.
+Repeated results are deduplicated; unattended NFL game/week selection is refused.
