@@ -20,9 +20,11 @@ automatic completed-download imports.
 - View NFLMeta posters, week/playoff labels, accurate game dates, and calendar
   subscriptions. Unknown kickoff times are labeled rather than invented.
 
-Automatic searching and RSS grabs remain disabled: choose releases yourself.
-Completed Download Handling controls automatic imports. The owner has authorized
-writable NFL-library and dedicated SAB-category mounts for rename-and-move imports.
+Monitored NFL games are searched automatically after they air, and future games
+are picked up when releases become available. Unmonitored games are never
+searched. Completed Download Handling renames and moves successful imports into
+the NFL library. Interactive search remains available when you want to choose a
+specific release.
 
 Start with the [user guide](docs/gridironarr/USER_GUIDE.md).
 See [TODO.md](TODO.md) for priorities and [HANDOFF.md](HANDOFF.md) for current
