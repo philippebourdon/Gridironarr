@@ -65,15 +65,15 @@ const links = [
 
   {
     iconName: icons.WARNING,
-    title: () => translate('Wanted'),
+    title: () => 'Wanted Games',
     to: '/wanted/missing',
     children: [
       {
-        title: () => translate('Missing'),
+        title: () => 'Missing Games',
         to: '/wanted/missing'
       },
       {
-        title: () => translate('CutoffUnmet'),
+        title: () => 'Cutoff Unmet Games',
         to: '/wanted/cutoffunmet'
       }
     ]
