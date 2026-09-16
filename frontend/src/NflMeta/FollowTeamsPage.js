@@ -46,6 +46,9 @@ function FollowTeamsPage() {
   }, []);
 
   const activeTeams = useMemo(() => seasonTeams[activeSeasonId] || [], [seasonTeams, activeSeasonId]);
+  const monitoringSelections = useMemo(() => seasons.flatMap((season) =>
+    (seasonTeams[season.id] || []).map((team) => ({ seasonId: season.id, year: season.year, team }))
+  ), [seasons, seasonTeams]);
 
   const saveSeasonTeams = (seasonId, nextTeams) => {
     const nextMap = { ...seasonTeams, [seasonId]: nextTeams };
@@ -111,46 +114,72 @@ function FollowTeamsPage() {
     selectedSeasons.forEach((seasonId) => saveSeasonTeams(seasonId, activeTeams));
   };
 
+  const removeMonitoring = (seasonId, team) => {
+    const remaining = (seasonTeams[seasonId] || []).filter((item) => item !== team);
+    saveSeasonTeams(seasonId, remaining);
+    if (!remaining.length) {
+      const nextSeasons = selectedSeasons.filter((id) => id !== seasonId);
+      setSelectedSeasons(nextSeasons);
+      window.localStorage.setItem('gridironarr.followedSeasonsV2', JSON.stringify(nextSeasons));
+    }
+  };
+
   return (
     <PageContent title="Follow NFL Teams">
       <PageContentBody>
         <p>Each season has its own team selections. Select a season, choose its teams, then switch seasons to configure a different combination.</p>
         {saving && <p>Updating monitored games…</p>}
-        <h3>Seasons</h3>
-        <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
-          <button className="btn btn-default" type="button"
-            onClick={selectAllSeasons}
-          >Select all years</button>
-          <button className="btn btn-default" type="button"
-            onClick={clearAllSeasons}
-          >Clear all years</button>
-        </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', maxWidth: '900px', marginBottom: '24px' }}>
-          {seasons.map((season) => (
-            <label key={season.id} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 10px', border: '1px solid var(--borderColor)', borderRadius: '4px' }}>
-              <input type="checkbox" checked={selectedSeasons.includes(season.id)}
-                onChange={() => toggleSeason(season.id)}
-              />
-              <button type="button" className="btn-link"
-                onClick={() => setActiveSeasonId(season.id)}
-              >{season.year}</button>
-            </label>
-          ))}
-        </div>
-        <h3>Teams for {seasons.find((season) => season.id === activeSeasonId)?.year || 'selected season'}</h3>
-        <p>Unchecking the last team for a season also clears that season. To use the same teams in every checked season, select them here and choose “Apply to selected years.”</p>
-        <button className="btn btn-default" type="button"
-          onClick={applyActiveToSelected} disabled={!selectedSeasons.length || !activeSeasonId}
-        >Apply to selected years</button>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', maxWidth: '900px', marginTop: '12px' }}>
-          {teams.map((team) => (
-            <label key={team} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px', border: '1px solid var(--borderColor)', borderRadius: '4px' }}>
-              <input type="checkbox" checked={activeTeams.includes(team)}
-                onChange={() => toggleTeam(team)}
-              />
-              {team}
-            </label>
-          ))}
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '24px', flexWrap: 'wrap' }}>
+          <div style={{ flex: '1 1 650px' }}>
+            <h3>Seasons</h3>
+            <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
+              <button className="btn btn-default" type="button"
+                onClick={selectAllSeasons}
+              >Select all years</button>
+              <button className="btn btn-default" type="button"
+                onClick={clearAllSeasons}
+              >Clear all years</button>
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', maxWidth: '900px', marginBottom: '24px' }}>
+              {seasons.map((season) => (
+                <label key={season.id} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 10px', border: '1px solid var(--borderColor)', borderRadius: '4px' }}>
+                  <input type="checkbox" checked={selectedSeasons.includes(season.id)}
+                    onChange={() => toggleSeason(season.id)}
+                  />
+                  <button type="button" className="btn-link"
+                    onClick={() => setActiveSeasonId(season.id)}
+                  >{season.year}</button>
+                </label>
+              ))}
+            </div>
+            <h3>Teams for {seasons.find((season) => season.id === activeSeasonId)?.year || 'selected season'}</h3>
+            <p>Unchecking the last team for a season also clears that season. To use the same teams in every checked season, select them here and choose “Apply to selected years.”</p>
+            <button className="btn btn-default" type="button"
+              onClick={applyActiveToSelected} disabled={!selectedSeasons.length || !activeSeasonId}
+            >Apply to selected years</button>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', maxWidth: '900px', marginTop: '12px' }}>
+              {teams.map((team) => (
+                <label key={team} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px', border: '1px solid var(--borderColor)', borderRadius: '4px' }}>
+                  <input type="checkbox" checked={activeTeams.includes(team)}
+                    onChange={() => toggleTeam(team)}
+                  />
+                  {team}
+                </label>
+              ))}
+            </div>
+          </div>
+          <aside style={{ flex: '0 1 320px', border: '1px solid var(--borderColor)', borderRadius: '4px', padding: '16px' }}>
+            <h3>Currently monitoring</h3>
+            <p>Uncheck a card to stop following that team in that season.</p>
+            {monitoringSelections.length ? monitoringSelections.map((selection) => (
+              <label key={`${selection.seasonId}-${selection.team}`} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 0' }}>
+                <input type="checkbox" checked={true}
+                  onChange={() => removeMonitoring(selection.seasonId, selection.team)}
+                />
+                <span>{selection.team} ({selection.year})</span>
+              </label>
+            )) : <p>No team-season follows selected yet.</p>}
+          </aside>
         </div>
       </PageContentBody>
     </PageContent>
