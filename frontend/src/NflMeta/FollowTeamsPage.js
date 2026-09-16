@@ -146,6 +146,16 @@ function FollowTeamsPage() {
     window.localStorage.setItem('gridironarr.followedSeasonsV2', '[]');
   };
 
+  const selectAllTeams = () => setDraftTeams(teams);
+
+  const clearAllTeams = () => setDraftTeams([]);
+
+  const clearAllMonitoring = () => {
+    Object.keys(seasonTeams).forEach((seasonId) => saveSeasonTeams(Number(seasonId), []));
+    setSeasonTeams({});
+    window.localStorage.setItem('gridironarr.followedTeamsBySeason', '{}');
+  };
+
   const removeMonitoring = (seasonId, team) => {
     const remaining = (seasonTeams[seasonId] || []).filter((item) => item !== team);
     saveSeasonTeams(seasonId, remaining);
@@ -193,6 +203,14 @@ function FollowTeamsPage() {
             </div>
             <h3 style={{ color: 'var(--sonarrBlue)', borderBottom: '2px solid var(--themeAlternateBlue)', paddingBottom: '6px' }}>Teams for {seasons.find((season) => season.id === activeSeasonId)?.year || 'selected season'}</h3>
             <p>Choose a season and its teams. To use the same teams in several checked seasons, select them here and choose “Apply to selected years.”</p>
+            <div style={{ display: 'flex', gap: '8px', marginBottom: '10px' }}>
+              <button className="btn" style={{ background: '#7a43b6', borderColor: '#a77bd4', color: '#fff' }}
+                type="button" onClick={selectAllTeams}
+              >Select all teams</button>
+              <button className="btn btn-default" type="button"
+                onClick={clearAllTeams}
+              >Clear all teams</button>
+            </div>
             <button className="btn" style={{ background: '#238636', borderColor: '#3fb950', color: '#fff' }}
               type="button"
               onClick={applyActiveToSelected} disabled={!selectedSeasons.length || !activeSeasonId}
@@ -211,6 +229,9 @@ function FollowTeamsPage() {
           <aside style={{ flex: '0 1 320px', minWidth: '280px', background: 'var(--themeLightColor)', border: '1px solid var(--successColor)', borderRadius: '8px', padding: '16px', color: 'var(--defaultColor)' }}>
             <h3 style={{ color: 'var(--successColor)', borderBottom: '2px solid var(--successColor)', paddingBottom: '6px' }}>Currently monitoring</h3>
             <p>Uncheck a card to stop following that team in that season.</p>
+            <button className="btn" style={{ background: '#9b3030', borderColor: '#e05a5a', color: '#fff', marginBottom: '10px' }}
+              type="button" onClick={clearAllMonitoring}
+            >Clear all monitoring</button>
             {monitoringSelections.length ? monitoringSelections.map((selection) => (
               <label key={`${selection.seasonId}-${selection.team}`} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '9px', marginBottom: '6px', background: teamColors[selection.team], border: `1px solid ${teamColors[selection.team]}`, borderRadius: '5px', color: teamTextColor(teamColors[selection.team]) }}>
                 <input type="checkbox" checked={true}
