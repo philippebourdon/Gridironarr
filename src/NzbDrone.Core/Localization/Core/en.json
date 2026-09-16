@@ -1698,7 +1698,7 @@
   "RemotePathMappingRemotePathHelpText": "Root path to the directory that the Download Client accesses",
   "RemotePathMappingWrongOSPathHealthCheckMessage": "Remote download client {downloadClientName} places downloads in {path} but this is not a valid {osName} path. Review your remote path mappings and download client settings.",
   "RemotePathMappings": "Remote Path Mappings",
-  "RemotePathMappingsInfo": "Remote Path Mappings are very rarely required, if {appName} and your download client are on the same system it is better to match your paths. For more information see the [Gridironarr guide]({wikiLink})",
+  "RemotePathMappingsInfo": "Remote Path Mappings are very rarely required, if {appName} and your download client are on the same system it is better to match your paths. For more information see the [wiki]({wikiLink})",
   "RemotePathMappingsLoadError": "Unable to load Remote Path Mappings",
   "Remove": "Remove",
   "RemoveCompleted": "Remove Completed",
