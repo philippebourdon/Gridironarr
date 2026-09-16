@@ -89,9 +89,6 @@ class EpisodeRow extends Component {
     let monitorTitle = undefined;
     if (this.props.nflMetaGameKey) {
       monitorTitle = monitored ? 'Stop monitoring this game (Shift-click selects a range)' : 'Monitor this game (Shift-click selects a range)';
-      if (!seriesMonitored) {
-        monitorTitle = 'Resume season monitoring to change this game';
-      }
     }
 
     return (
@@ -116,7 +113,7 @@ class EpisodeRow extends Component {
                   <MonitorToggleButton
                     title={monitorTitle}
                     monitored={monitored}
-                    isDisabled={!seriesMonitored}
+                    isDisabled={this.props.nflMetaGameKey ? false : !seriesMonitored}
                     isSaving={isSaving}
                     onPress={this.onMonitorEpisodePress}
                   />
