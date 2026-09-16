@@ -302,219 +302,242 @@ function Naming() {
               Eagles.mkv
             </code>
           </Alert>
-          <FormGroup size={sizes.MEDIUM}>
-            <FormLabel>{translate('RenameEpisodes')}</FormLabel>
-
-            <FormInputGroup
-              type={inputTypes.CHECK}
-              name="renameEpisodes"
-              helpText={translate('RenameEpisodesHelpText')}
-              onChange={handleInputChange}
-              {...settings.renameEpisodes}
-            />
-          </FormGroup>
-
-          <FormGroup size={sizes.MEDIUM}>
-            <FormLabel>{translate('ReplaceIllegalCharacters')}</FormLabel>
-
-            <FormInputGroup
-              type={inputTypes.CHECK}
-              name="replaceIllegalCharacters"
-              helpText={translate('ReplaceIllegalCharactersHelpText')}
-              onChange={handleInputChange}
-              {...settings.replaceIllegalCharacters}
-            />
-          </FormGroup>
-
-          {replaceIllegalCharacters ? (
+          <div
+            style={{
+              padding: '16px',
+              marginBottom: '16px',
+              background: 'var(--themeDarkColor)',
+              border: '1px solid var(--themeAlternateBlue)',
+              borderRadius: '4px',
+            }}
+          >
+            <strong>NFL naming is fixed for Plex compatibility</strong>
+            <p>
+              Gridironarr uses the NFLMeta-published filename for every NFL
+              game. The generic TV naming controls are retained internally for
+              Sonarr compatibility but do not affect NFL files.
+            </p>
+            <code>
+              NFL 2025 - S01E01 - 2025-09-04 - Dallas Cowboys at Philadelphia
+              Eagles.mkv
+            </code>
+          </div>
+          <div style={{ display: 'none' }}>
             <FormGroup size={sizes.MEDIUM}>
-              <FormLabel>{translate('ColonReplacement')}</FormLabel>
+              <FormLabel>{translate('RenameEpisodes')}</FormLabel>
+
+              <FormInputGroup
+                type={inputTypes.CHECK}
+                name="renameEpisodes"
+                helpText={translate('RenameEpisodesHelpText')}
+                onChange={handleInputChange}
+                {...settings.renameEpisodes}
+              />
+            </FormGroup>
+
+            <FormGroup size={sizes.MEDIUM}>
+              <FormLabel>{translate('ReplaceIllegalCharacters')}</FormLabel>
+
+              <FormInputGroup
+                type={inputTypes.CHECK}
+                name="replaceIllegalCharacters"
+                helpText={translate('ReplaceIllegalCharactersHelpText')}
+                onChange={handleInputChange}
+                {...settings.replaceIllegalCharacters}
+              />
+            </FormGroup>
+
+            {replaceIllegalCharacters ? (
+              <FormGroup size={sizes.MEDIUM}>
+                <FormLabel>{translate('ColonReplacement')}</FormLabel>
+
+                <FormInputGroup
+                  type={inputTypes.SELECT}
+                  name="colonReplacementFormat"
+                  values={colonReplacementOptions}
+                  helpText={translate('ColonReplacementFormatHelpText')}
+                  onChange={handleInputChange}
+                  {...settings.colonReplacementFormat}
+                />
+              </FormGroup>
+            ) : null}
+
+            {replaceIllegalCharacters &&
+            settings.colonReplacementFormat.value === 5 ? (
+              <FormGroup size={sizes.MEDIUM}>
+                <FormLabel>{translate('CustomColonReplacement')}</FormLabel>
+
+                <FormInputGroup
+                  type={inputTypes.TEXT}
+                  name="customColonReplacementFormat"
+                  helpText={translate('CustomColonReplacementFormatHelpText')}
+                  onChange={handleInputChange}
+                  {...settings.customColonReplacementFormat}
+                />
+              </FormGroup>
+            ) : null}
+
+            {renameEpisodes ? (
+              <>
+                <FormGroup size={sizes.LARGE}>
+                  <FormLabel>{translate('StandardEpisodeFormat')}</FormLabel>
+
+                  <FormInputGroup
+                    inputClassName={styles.namingInput}
+                    type={inputTypes.TEXT}
+                    name="standardEpisodeFormat"
+                    buttons={
+                      <FormInputButton onPress={onStandardNamingModalOpenClick}>
+                        ?
+                      </FormInputButton>
+                    }
+                    onChange={handleInputChange}
+                    {...settings.standardEpisodeFormat}
+                    helpTexts={standardEpisodeFormatHelpTexts}
+                    errors={[
+                      ...standardEpisodeFormatErrors,
+                      ...settings.standardEpisodeFormat.errors,
+                    ]}
+                  />
+                </FormGroup>
+
+                <FormGroup size={sizes.LARGE}>
+                  <FormLabel>{translate('DailyEpisodeFormat')}</FormLabel>
+
+                  <FormInputGroup
+                    inputClassName={styles.namingInput}
+                    type={inputTypes.TEXT}
+                    name="dailyEpisodeFormat"
+                    buttons={
+                      <FormInputButton onPress={onDailyNamingModalOpenClick}>
+                        ?
+                      </FormInputButton>
+                    }
+                    onChange={handleInputChange}
+                    {...settings.dailyEpisodeFormat}
+                    helpTexts={dailyEpisodeFormatHelpTexts}
+                    errors={[
+                      ...dailyEpisodeFormatErrors,
+                      ...settings.dailyEpisodeFormat.errors,
+                    ]}
+                  />
+                </FormGroup>
+
+                <FormGroup size={sizes.LARGE}>
+                  <FormLabel>{translate('AnimeEpisodeFormat')}</FormLabel>
+
+                  <FormInputGroup
+                    inputClassName={styles.namingInput}
+                    type={inputTypes.TEXT}
+                    name="animeEpisodeFormat"
+                    buttons={
+                      <FormInputButton onPress={onAnimeNamingModalOpenClick}>
+                        ?
+                      </FormInputButton>
+                    }
+                    onChange={handleInputChange}
+                    {...settings.animeEpisodeFormat}
+                    helpTexts={animeEpisodeFormatHelpTexts}
+                    errors={[
+                      ...animeEpisodeFormatErrors,
+                      ...settings.animeEpisodeFormat.errors,
+                    ]}
+                  />
+                </FormGroup>
+              </>
+            ) : null}
+
+            <FormGroup
+              advancedSettings={advancedSettings}
+              isAdvanced={true}
+              size={sizes.MEDIUM}
+            >
+              <FormLabel>{translate('SeriesFolderFormat')}</FormLabel>
+
+              <FormInputGroup
+                inputClassName={styles.namingInput}
+                type={inputTypes.TEXT}
+                name="seriesFolderFormat"
+                buttons={
+                  <FormInputButton onPress={onSeriesFolderNamingModalOpenClick}>
+                    ?
+                  </FormInputButton>
+                }
+                onChange={handleInputChange}
+                {...settings.seriesFolderFormat}
+                helpTexts={[
+                  translate('SeriesFolderFormatHelpText'),
+                  ...seriesFolderFormatHelpTexts,
+                ]}
+                errors={[
+                  ...seriesFolderFormatErrors,
+                  ...settings.seriesFolderFormat.errors,
+                ]}
+              />
+            </FormGroup>
+
+            <FormGroup size={sizes.MEDIUM}>
+              <FormLabel>{translate('SeasonFolderFormat')}</FormLabel>
+
+              <FormInputGroup
+                inputClassName={styles.namingInput}
+                type={inputTypes.TEXT}
+                name="seasonFolderFormat"
+                buttons={
+                  <FormInputButton onPress={onSeasonFolderNamingModalOpenClick}>
+                    ?
+                  </FormInputButton>
+                }
+                onChange={handleInputChange}
+                {...settings.seasonFolderFormat}
+                helpTexts={seasonFolderFormatHelpTexts}
+                errors={[
+                  ...seasonFolderFormatErrors,
+                  ...settings.seasonFolderFormat.errors,
+                ]}
+              />
+            </FormGroup>
+
+            <FormGroup
+              advancedSettings={advancedSettings}
+              isAdvanced={true}
+              size={sizes.MEDIUM}
+            >
+              <FormLabel>{translate('SpecialsFolderFormat')}</FormLabel>
+
+              <FormInputGroup
+                inputClassName={styles.namingInput}
+                type={inputTypes.TEXT}
+                name="specialsFolderFormat"
+                buttons={
+                  <FormInputButton
+                    onPress={onSpecialsFolderNamingModalOpenClick}
+                  >
+                    ?
+                  </FormInputButton>
+                }
+                onChange={handleInputChange}
+                {...settings.specialsFolderFormat}
+                helpTexts={specialsFolderFormatHelpTexts}
+                errors={[
+                  ...specialsFolderFormatErrors,
+                  ...settings.specialsFolderFormat.errors,
+                ]}
+              />
+            </FormGroup>
+
+            <FormGroup size={sizes.MEDIUM}>
+              <FormLabel>{translate('MultiEpisodeStyle')}</FormLabel>
 
               <FormInputGroup
                 type={inputTypes.SELECT}
-                name="colonReplacementFormat"
-                values={colonReplacementOptions}
-                helpText={translate('ColonReplacementFormatHelpText')}
+                name="multiEpisodeStyle"
+                values={multiEpisodeStyleOptions}
                 onChange={handleInputChange}
-                {...settings.colonReplacementFormat}
+                {...settings.multiEpisodeStyle}
               />
             </FormGroup>
-          ) : null}
-
-          {replaceIllegalCharacters &&
-          settings.colonReplacementFormat.value === 5 ? (
-            <FormGroup size={sizes.MEDIUM}>
-              <FormLabel>{translate('CustomColonReplacement')}</FormLabel>
-
-              <FormInputGroup
-                type={inputTypes.TEXT}
-                name="customColonReplacementFormat"
-                helpText={translate('CustomColonReplacementFormatHelpText')}
-                onChange={handleInputChange}
-                {...settings.customColonReplacementFormat}
-              />
-            </FormGroup>
-          ) : null}
-
-          {renameEpisodes ? (
-            <>
-              <FormGroup size={sizes.LARGE}>
-                <FormLabel>{translate('StandardEpisodeFormat')}</FormLabel>
-
-                <FormInputGroup
-                  inputClassName={styles.namingInput}
-                  type={inputTypes.TEXT}
-                  name="standardEpisodeFormat"
-                  buttons={
-                    <FormInputButton onPress={onStandardNamingModalOpenClick}>
-                      ?
-                    </FormInputButton>
-                  }
-                  onChange={handleInputChange}
-                  {...settings.standardEpisodeFormat}
-                  helpTexts={standardEpisodeFormatHelpTexts}
-                  errors={[
-                    ...standardEpisodeFormatErrors,
-                    ...settings.standardEpisodeFormat.errors,
-                  ]}
-                />
-              </FormGroup>
-
-              <FormGroup size={sizes.LARGE}>
-                <FormLabel>{translate('DailyEpisodeFormat')}</FormLabel>
-
-                <FormInputGroup
-                  inputClassName={styles.namingInput}
-                  type={inputTypes.TEXT}
-                  name="dailyEpisodeFormat"
-                  buttons={
-                    <FormInputButton onPress={onDailyNamingModalOpenClick}>
-                      ?
-                    </FormInputButton>
-                  }
-                  onChange={handleInputChange}
-                  {...settings.dailyEpisodeFormat}
-                  helpTexts={dailyEpisodeFormatHelpTexts}
-                  errors={[
-                    ...dailyEpisodeFormatErrors,
-                    ...settings.dailyEpisodeFormat.errors,
-                  ]}
-                />
-              </FormGroup>
-
-              <FormGroup size={sizes.LARGE}>
-                <FormLabel>{translate('AnimeEpisodeFormat')}</FormLabel>
-
-                <FormInputGroup
-                  inputClassName={styles.namingInput}
-                  type={inputTypes.TEXT}
-                  name="animeEpisodeFormat"
-                  buttons={
-                    <FormInputButton onPress={onAnimeNamingModalOpenClick}>
-                      ?
-                    </FormInputButton>
-                  }
-                  onChange={handleInputChange}
-                  {...settings.animeEpisodeFormat}
-                  helpTexts={animeEpisodeFormatHelpTexts}
-                  errors={[
-                    ...animeEpisodeFormatErrors,
-                    ...settings.animeEpisodeFormat.errors,
-                  ]}
-                />
-              </FormGroup>
-            </>
-          ) : null}
-
-          <FormGroup
-            advancedSettings={advancedSettings}
-            isAdvanced={true}
-            size={sizes.MEDIUM}
-          >
-            <FormLabel>{translate('SeriesFolderFormat')}</FormLabel>
-
-            <FormInputGroup
-              inputClassName={styles.namingInput}
-              type={inputTypes.TEXT}
-              name="seriesFolderFormat"
-              buttons={
-                <FormInputButton onPress={onSeriesFolderNamingModalOpenClick}>
-                  ?
-                </FormInputButton>
-              }
-              onChange={handleInputChange}
-              {...settings.seriesFolderFormat}
-              helpTexts={[
-                translate('SeriesFolderFormatHelpText'),
-                ...seriesFolderFormatHelpTexts,
-              ]}
-              errors={[
-                ...seriesFolderFormatErrors,
-                ...settings.seriesFolderFormat.errors,
-              ]}
-            />
-          </FormGroup>
-
-          <FormGroup size={sizes.MEDIUM}>
-            <FormLabel>{translate('SeasonFolderFormat')}</FormLabel>
-
-            <FormInputGroup
-              inputClassName={styles.namingInput}
-              type={inputTypes.TEXT}
-              name="seasonFolderFormat"
-              buttons={
-                <FormInputButton onPress={onSeasonFolderNamingModalOpenClick}>
-                  ?
-                </FormInputButton>
-              }
-              onChange={handleInputChange}
-              {...settings.seasonFolderFormat}
-              helpTexts={seasonFolderFormatHelpTexts}
-              errors={[
-                ...seasonFolderFormatErrors,
-                ...settings.seasonFolderFormat.errors,
-              ]}
-            />
-          </FormGroup>
-
-          <FormGroup
-            advancedSettings={advancedSettings}
-            isAdvanced={true}
-            size={sizes.MEDIUM}
-          >
-            <FormLabel>{translate('SpecialsFolderFormat')}</FormLabel>
-
-            <FormInputGroup
-              inputClassName={styles.namingInput}
-              type={inputTypes.TEXT}
-              name="specialsFolderFormat"
-              buttons={
-                <FormInputButton onPress={onSpecialsFolderNamingModalOpenClick}>
-                  ?
-                </FormInputButton>
-              }
-              onChange={handleInputChange}
-              {...settings.specialsFolderFormat}
-              helpTexts={specialsFolderFormatHelpTexts}
-              errors={[
-                ...specialsFolderFormatErrors,
-                ...settings.specialsFolderFormat.errors,
-              ]}
-            />
-          </FormGroup>
-
-          <FormGroup size={sizes.MEDIUM}>
-            <FormLabel>{translate('MultiEpisodeStyle')}</FormLabel>
-
-            <FormInputGroup
-              type={inputTypes.SELECT}
-              name="multiEpisodeStyle"
-              values={multiEpisodeStyleOptions}
-              onChange={handleInputChange}
-              {...settings.multiEpisodeStyle}
-            />
-          </FormGroup>
-
+          </div>
           {namingModalOptions ? (
             <NamingModal
               isOpen={isNamingModalOpen}
