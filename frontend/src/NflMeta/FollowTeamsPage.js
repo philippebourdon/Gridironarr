@@ -71,8 +71,8 @@ function FollowTeamsPage() {
       }).request)).then((statuses) => {
         const nextMap = {};
         statuses.forEach((status, index) => {
-          if (status.Teams?.length) {
-            nextMap[nflSeasons[index].id] = status.Teams;
+          if (status.teams?.length) {
+            nextMap[nflSeasons[index].id] = status.teams;
           }
         });
         setSeasonTeams(nextMap);
