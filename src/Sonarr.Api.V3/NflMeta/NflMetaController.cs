@@ -102,21 +102,16 @@ namespace Sonarr.Api.V3.NflMeta
                 teams.Add(request.Team.Trim());
             }
 
-            if (teams.Count == 0)
-            {
-                return BadRequest(new { Message = "Select an NFL team to follow." });
-            }
-
             var episodes = _episodeService.GetEpisodeBySeries(seriesId);
             var selected = episodes.Where(e => teams.Any(team => IsTeamGame(e.Title, team))).ToList();
-            if (selected.Count == 0)
+            if (teams.Count > 0 && selected.Count == 0)
             {
                 return BadRequest(new { Message = "No games for the selected teams were found in this season." });
             }
 
             _episodeService.SetMonitored(episodes.Select(e => e.Id), false);
             _episodeService.SetMonitored(selected.Select(e => e.Id), true);
-            series.Monitored = true;
+            series.Monitored = teams.Count > 0;
             _seriesService.UpdateSeries(series, false);
 
             return Ok(new { Teams = teams, MonitoredGames = selected.Count });

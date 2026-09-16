@@ -71,9 +71,10 @@ selections are retained.
 - **Season monitoring options** applies a monitoring rule across the whole season
   and can replace individual selections. **All games in this season** is a bulk
   choice. Opening the dialog changes nothing; choose an option and apply it.
-- **Follow team** on an NFL season asks for a team name, monitors that team's
-  games across the season, and unmonitors the other games. This follows one team
-  without downloading the full schedule.
+- **Follow NFL Teams** in the left navigation opens a dedicated page with all 32
+  teams. Check one or more teams to monitor their games across every NFL season
+  in the library; clear a team to stop monitoring its games. The page explains
+  that unselected teams remain unmonitored.
 
 Changing monitoring defines which games are wanted. With automatic search/RSS
 enabled, already-aired monitored games can download and future monitored games
