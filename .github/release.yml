@@ -2,7 +2,7 @@
   exclude:
     authors:
       - Weblate
-      - SonarrBot
+      - github-actions[bot]
   categories:
     - title: Changes
       labels:
