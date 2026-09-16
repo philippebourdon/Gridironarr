@@ -140,7 +140,16 @@ namespace Sonarr.Api.V3.NflMeta
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();
 
-            return Ok(new { Teams = teams, AvailableTeams = availableTeams, MonitoredGames = episodes.Count(e => e.Monitored), TotalGames = episodes.Count });
+            var games = episodes.Where(e => e.Monitored).Select(e => new
+            {
+                e.Id,
+                Week = e.SeasonNumber,
+                e.EpisodeNumber,
+                e.Title,
+                e.AirDate
+            }).ToList();
+
+            return Ok(new { Teams = teams, AvailableTeams = availableTeams, MonitoredGames = games.Count, TotalGames = episodes.Count, Games = games });
         }
 
         private static bool IsTeamGame(string title, string team)

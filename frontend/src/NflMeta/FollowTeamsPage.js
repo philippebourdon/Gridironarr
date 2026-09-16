@@ -53,6 +53,7 @@ function FollowTeamsPage() {
   const [selectedSeasons, setSelectedSeasons] = useState(() => readJson('gridironarr.followedSeasonsV2', []));
   const [seasonTeams, setSeasonTeams] = useState(() => readJson('gridironarr.followedTeamsBySeason', {}));
   const [availableTeamsBySeason, setAvailableTeamsBySeason] = useState({});
+  const [monitoringStatuses, setMonitoringStatuses] = useState({});
   const [activeSeasonId, setActiveSeasonId] = useState(null);
   const [draftTeams, setDraftTeams] = useState([]);
   const [saving, setSaving] = useState(false);
@@ -74,19 +75,16 @@ function FollowTeamsPage() {
       Promise.all(nflSeasons.map((season) => createAjaxRequest({
         url: `/nflmeta/series/${season.id}/follow-team`, method: 'GET', dataType: 'json'
       }).request)).then((statuses) => {
-        const nextMap = {};
         const nextAvailable = {};
+        const nextStatuses = {};
         statuses.forEach((status, index) => {
-          if (status.teams?.length) {
-            nextMap[nflSeasons[index].id] = status.teams;
-          }
+          nextStatuses[nflSeasons[index].id] = status;
           if (status.availableTeams?.length) {
             nextAvailable[nflSeasons[index].id] = status.availableTeams;
           }
         });
-        setSeasonTeams(nextMap);
         setAvailableTeamsBySeason(nextAvailable);
-        window.localStorage.setItem('gridironarr.followedTeamsBySeason', JSON.stringify(nextMap));
+        setMonitoringStatuses(nextStatuses);
       });
     });
   }, []);
@@ -96,6 +94,17 @@ function FollowTeamsPage() {
   const monitoredSeasons = useMemo(() => seasons
     .filter((season) => (seasonTeams[season.id] || []).length)
     .map((season) => ({ ...season, teams: seasonTeams[season.id] })), [seasons, seasonTeams]);
+  const fullSeasonMonitoring = seasons.filter((season) => {
+    const status = monitoringStatuses[season.id];
+    return status && status.monitoredGames === status.totalGames && !seasonTeams[season.id];
+  });
+  const individualGames = seasons.flatMap((season) => {
+    const status = monitoringStatuses[season.id];
+    if (!status || !status.games?.length || seasonTeams[season.id] || status.monitoredGames === status.totalGames) {
+      return [];
+    }
+    return status.games.map((game) => ({ ...game, year: season.year }));
+  });
 
   const saveSeasonTeams = (seasonId, nextTeams) => {
     const nextMap = { ...seasonTeams, [seasonId]: nextTeams };
@@ -274,6 +283,12 @@ function FollowTeamsPage() {
                 onClick={() => setAllMonitoringExpanded(false)}
               >Collapse all</button>
             </div>
+            <h4>Season and team follows</h4>
+            {fullSeasonMonitoring.map((season) => (
+              <div key={`full-${season.id}`} style={{ padding: '9px', marginBottom: '6px', background: 'var(--inputBackgroundColor)', border: '1px solid var(--borderColor)', borderRadius: '5px' }}>
+                {season.year} — all games monitored
+              </div>
+            ))}
             {monitoredSeasons.length ? monitoredSeasons.map((season) => {
               const expanded = expandedMonitoring[season.id];
               return (
@@ -300,7 +315,14 @@ function FollowTeamsPage() {
                   </div>}
                 </div>
               );
-            }) : <p>No team-season follows selected yet.</p>}
+            }) : null}
+            {!fullSeasonMonitoring.length && !monitoredSeasons.length && <p>No season or team follows selected yet.</p>}
+            <h4>Individual games</h4>
+            {individualGames.length ? individualGames.map((game) => (
+              <div key={game.id} style={{ padding: '8px', marginBottom: '5px', background: 'var(--inputBackgroundColor)', border: '1px solid var(--borderColor)', borderRadius: '5px' }}>
+                {game.year} · Week {game.week} · {game.title}
+              </div>
+            )) : <p>No individual games monitored.</p>}
           </aside>
         </div>
       </PageContentBody>
