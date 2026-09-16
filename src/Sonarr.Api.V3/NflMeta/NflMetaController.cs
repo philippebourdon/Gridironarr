@@ -119,8 +119,8 @@ namespace Sonarr.Api.V3.NflMeta
         private static bool IsTeamGame(string title, string team)
         {
             var parts = (title ?? string.Empty).Split(new[] { " at " }, StringSplitOptions.None);
-            return parts.Length == 2 && (string.Equals(parts[0].Trim(), team, StringComparison.OrdinalIgnoreCase) ||
-                                         string.Equals(parts[1].Trim(), team, StringComparison.OrdinalIgnoreCase));
+            return parts.Length == 2 && parts.Any(part => string.Equals(part.Trim(), team, StringComparison.OrdinalIgnoreCase) ||
+                                                           part.Trim().EndsWith(" " + team, StringComparison.OrdinalIgnoreCase));
         }
     }
 

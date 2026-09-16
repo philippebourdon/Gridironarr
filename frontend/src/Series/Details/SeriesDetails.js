@@ -141,7 +141,7 @@ class SeriesDetails extends Component {
 
   onFollowTeamPress = () => {
     // eslint-disable-next-line no-alert
-    const team = window.prompt('Follow which team for this season? Use the full team name, for example Steelers.');
+    const team = window.prompt('Follow which team for this season? Enter a team name such as Steelers. This will monitor only that team and unmonitor the other games.');
     if (team && team.trim()) {
       this.props.followNflTeam({ seriesId: this.props.id, team: team.trim() });
     }
