@@ -54,21 +54,20 @@ namespace NzbDrone.Core.Test.MetadataSource.NflMeta
             Assert.That(catalog.CreateSeason(2025).Item2.Count, Is.EqualTo(2));
         }
 
-        [TestCase("http://example.com/p/private")]
-        [TestCase("https://user:secret@example.com/p/private")]
-        [TestCase("https://example.com/p/private?token=secret")]
-        [TestCase("https://example.com/p/private#secret")]
-        public void rejects_unsafe_provider_urls_without_echoing_secret(string url)
+        [TestCase("")]
+        [TestCase("   ")]
+        [TestCase("private-secret\r\nInjected: header")]
+        public void rejects_invalid_api_keys_without_echoing_secret(string apiKey)
         {
-            var error = Assert.Throws<InvalidOperationException>(() => NflMetaCatalogSource.CatalogUri(url));
-            Assert.That(error.Message, Does.Not.Contain(url));
+            var error = Assert.Throws<InvalidOperationException>(() => NflMetaCatalogSource.FetchApiKey(apiKey));
+            Assert.That(error.Message, Does.Not.Contain("private-secret"));
         }
 
         [Test]
-        public void uses_provider_catalogue_route()
+        public void uses_fixed_key_authenticated_catalogue_endpoint()
         {
-            Assert.That(NflMetaCatalogSource.CatalogUri("https://example.com/p/private/").AbsoluteUri,
-                Is.EqualTo("https://example.com/p/private/catalog"));
+            Assert.That(NflMetaCatalogSource.CatalogEndpoint().AbsoluteUri,
+                Is.EqualTo("https://plex.nflmeta.org/api/catalog"));
         }
 
         [Test]

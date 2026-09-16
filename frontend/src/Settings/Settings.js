@@ -115,13 +115,13 @@ function Settings() {
 
         <Link
           className={styles.link}
-          to="/settings/metadatasource"
+          to="/settings/nflmeta"
         >
-          {translate('MetadataSource')}
+          NFLMeta
         </Link>
 
         <div className={styles.summary}>
-          {translate('MetadataSourceSettingsSeriesSummary')}
+          Connect your NFLMeta API key
         </div>
 
         <Link

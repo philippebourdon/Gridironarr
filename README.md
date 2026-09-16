@@ -11,8 +11,7 @@ https://github.com/Sonarr/Sonarr.git, with upstream history and tags preserved.
 The unchanged baseline has been built and run in isolation. The first NFLMeta
 integration supports live NFLMeta provider catalogues, season/team search, stable game IDs, interactive
 release searches, the existing SABnzbd adapter, and protected manual imports.
-This is a development prototype. Connect your existing private NFLMeta provider URL
-from Add New; ordinary search uses NFLMeta and never falls back to TVDB.
+This is a development prototype. Enter your NFLMeta API key in Settings → NFLMeta; ordinary search uses NFLMeta and never falls back to TVDB.
 Offline fixtures are available only for explicit development tests.
 
 See [development instructions](docs/gridironarr/DEVELOPMENT.md) and the

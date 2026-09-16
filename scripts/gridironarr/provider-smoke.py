@@ -23,6 +23,8 @@ def main():
     other.update(key='game-reg-477', year=2024, date='2024-12-07', filename=other['filename'].replace('2025', '2024'))
     catalog['games'].append(other)
     requests = []
+    mode = ['valid']
+    api_key = 'private-api-test-secret'
 
     class Handler(http.server.BaseHTTPRequestHandler):
         def log_message(self, *args):
@@ -30,14 +32,14 @@ def main():
 
         def do_GET(self):
             requests.append(self.path)
-            if self.path == '/p/test-secret/catalog':
+            if self.path == '/api/catalog' and mode[0] == 'valid' and self.headers.get('X-NFLMeta-Key') == api_key:
                 self.send_response(200)
                 body = json.dumps(catalog).encode()
-            elif self.path == '/p/redirect/catalog':
+            elif mode[0] == 'redirect':
                 self.send_response(302)
                 self.send_header('Location', '/must-not-follow')
                 body = b''
-            elif self.path == '/p/invalid/catalog':
+            elif mode[0] == 'invalid':
                 self.send_response(200)
                 body = b'private-response-not-json'
             else:
@@ -53,35 +55,40 @@ def main():
     server.socket = tls.wrap_socket(server.socket, server_side=True)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     lab = Lab(directory, free_port(), reuse_baseline=True)
-    provider_file = lab.appdata / 'nflmeta-provider-url'
-    os.environ['GRIDIRONARR_PROVIDER_URL_FILE'] = str(provider_file)
+    provider_file = lab.appdata / 'nflmeta-api-key'
+    os.environ['GRIDIRONARR_API_KEY_FILE'] = str(provider_file)
     os.environ['SSL_CERT_FILE'] = str(cert)
-    provider = f'https://localhost:{server.server_port}/p/test-secret'
+    os.environ['GRIDIRONARR_TEST_CATALOG_ENDPOINT'] = f'https://localhost:{server.server_port}/api/catalog'
     try:
         lab.start()
         assert not lab.api('nflmeta/status')['connected'], 'Must not fall back to the bundled fixture'
-        lab.api('nflmeta/connection', {'providerUrl': provider})
-        assert provider_file.read_text() == provider
+        lab.api('nflmeta/connection', {'apiKey': api_key})
+        assert provider_file.read_text() == api_key
         status = lab.api('nflmeta/status')
         assert status['connected'] and status['gameCount'] == 2 and status['seasonCount'] == 2
+        assert api_key not in json.dumps(status)
+        assert status['hasApiKey']
         count = len(requests)
         for term, expected in [('2025', [-2025]), ('Steelers', [-2025, -2024]), ('PIT 2024', [-2024]), ('Breaking Bad', []), ('tvdb:75978', [])]:
             result = lab.api('series/lookup?term=' + urllib.parse.quote(term))
             assert [s['tvdbId'] for s in result] == expected, term
         assert len(requests) == count, 'Search did not reuse the short-lived validated cache'
         for suffix in ['redirect', 'invalid', 'denied']:
+            mode[0] = suffix
             try:
-                lab.api('nflmeta/connection', {'providerUrl': f'https://localhost:{server.server_port}/p/{suffix}'})
+                lab.api('nflmeta/connection', {'apiKey': 'invalid-api-key'})
                 raise AssertionError('Invalid provider was saved')
             except RuntimeError as exc:
                 assert 'HTTP 400' in str(exc)
                 assert 'private-response' not in str(exc)
-            assert provider_file.read_text() == provider
+            assert provider_file.read_text() == api_key
+        mode[0] = 'valid'
+        lab.api('nflmeta/connection', {'apiKey': ''})
         assert '/must-not-follow' not in requests
         lab.stop()
         lab.start()
         assert lab.api('nflmeta/status')['gameCount'] == 2
-        assert 'test-secret' not in directory.joinpath('application.log').read_text()
+        assert api_key not in directory.joinpath('application.log').read_text()
         print('HTTPS fixture passed: connection, season/team search, cache, redirect refusal, invalid/auth failure preservation, restart, secret-free logs.')
         print('This verifies transport against a local fixture, not access to the real NFLMeta service.')
     finally:

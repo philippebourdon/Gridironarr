@@ -26,6 +26,6 @@ if [[ "${1:-}" != "--backend" ]]; then
     yarn install --frozen-lockfile --network-timeout 120000
     yarn build --env production
 fi
-if [[ ! -e _output/net6.0/UI ]]; then
+if [[ ! -e _output/net6.0/UI && ! -L _output/net6.0/UI ]]; then
     ln -s ../UI _output/net6.0/UI
 fi

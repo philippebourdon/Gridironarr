@@ -17,7 +17,7 @@ import ImportListSettingsConnector from 'Settings/ImportLists/ImportListSettings
 import IndexerSettingsConnector from 'Settings/Indexers/IndexerSettingsConnector';
 import MediaManagementConnector from 'Settings/MediaManagement/MediaManagementConnector';
 import MetadataSettings from 'Settings/Metadata/MetadataSettings';
-import MetadataSourceSettings from 'Settings/MetadataSource/MetadataSourceSettings';
+import NflMetaSettings from 'Settings/NflMeta/NflMetaSettings';
 import NotificationSettings from 'Settings/Notifications/NotificationSettings';
 import Profiles from 'Settings/Profiles/Profiles';
 import QualityConnector from 'Settings/Quality/QualityConnector';
@@ -128,10 +128,9 @@ function AppRoutes() {
 
       <Route path="/settings/metadata" component={MetadataSettings} />
 
-      <Route
-        path="/settings/metadatasource"
-        component={MetadataSourceSettings}
-      />
+      <Route path="/settings/metadatasource" component={NflMetaSettings} />
+
+      <Route path="/settings/nflmeta" component={NflMetaSettings} />
 
       <Route path="/settings/tags" component={TagSettings} />
 

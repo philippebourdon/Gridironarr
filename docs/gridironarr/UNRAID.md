@@ -48,24 +48,25 @@ handling off, and failed automatic redownload off. No test downloads are submitt
 Existing Sonarr settings and SAB TV/movie categories are preserved. Credentials
 remain in appdata, never source control. Plex integration is outside this request.
 
-## Live NFLMeta search
+## NFLMeta API-key setup
 
-Open **Add New → NFLMeta connection**, paste the existing provider URL, and
-choose **Connect NFLMeta**. This validates the full catalogue before saving; it
-never issues or revokes a provider connection. The URL is masked and is never
-returned by the status API.
+Open **Settings → NFLMeta** (`/settings/nflmeta`), enter your NFLMeta API key,
+and select **Test and Save**. The key is verified against the NFLMeta catalogue
+API before saving. Leave the field blank to test an existing saved key. Failed
+verification preserves the previous key. No provider URL or Plex setup is needed.
 
-The container reads an existing private NFLMeta provider URL from
-`/config/nflmeta-provider-url` (host appdata, owned by UID 99, mode 600). Do not
-commit it or regenerate a URL that Plex already uses: issuing a replacement can
-revoke the existing connection. The client fetches that provider's `/catalog`
-over HTTPS, refuses redirects, validates all identities and published slots,
-and caches successful responses for five minutes. Expired fetch failures are
-shown as failures; they do not fall back to fixtures or TVDB.
+The container stores the key at `/config/nflmeta-api-key` (UID 99, mode 600),
+configured by `GRIDIRONARR_API_KEY_FILE`. It sends `X-NFLMeta-Key` over HTTPS to
+`https://plex.nflmeta.org/api/catalog`. That NFLMeta-hosted endpoint verifies the
+key with the main `/api/v1/usage` API and returns the existing published game
+identities and numbering; it does not issue or change Plex connections.
 
-Add New searches NFLMeta by season or team, e.g. `2025`, `Steelers`, `PIT 2025`.
-Team searches discover complete seasons, not team-only monitoring. The connection
-banner reports live/offline/unavailable and catalogue counts. Existing
-`nfl:2025` queries remain supported. `/api/v3/nflmeta/status` returns the same
-non-secret status. The dev smoke test can still explicitly set
-`GRIDIRONARR_CATALOG_FILE` outside the container; it is visibly offline.
+Validated responses are cached for five minutes. Redirects are refused, keys are
+not returned to the browser, and failures never fall back to TVDB or test data.
+Search by season or team, e.g. `2025`, `Steelers`, `PIT 2025`. Team searches discover
+complete seasons; team-only monitoring remains future work. `/api/v3/nflmeta/status`
+reports non-secret connection state, saved-key presence, and catalogue counts.
+
+`GRIDIRONARR_CATALOG_FILE` remains an explicit offline development option.
+`GRIDIRONARR_TEST_CATALOG_ENDPOINT` is only used by the isolated HTTPS test; it
+must not be set in the Unraid deployment.

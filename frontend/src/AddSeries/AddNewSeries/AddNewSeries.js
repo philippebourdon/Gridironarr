@@ -1,7 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import Alert from 'Components/Alert';
-import PasswordInput from 'Components/Form/PasswordInput';
 import TextInput from 'Components/Form/TextInput';
 import Icon from 'Components/Icon';
 import Button from 'Components/Link/Button';
@@ -28,9 +27,7 @@ class AddNewSeries extends Component {
       term: props.term || '',
       isFetching: false,
       providerStatus: 'Checking NFLMeta connection…',
-      providerConnected: false,
-      providerUrl: '',
-      isConnecting: false
+      providerConnected: false
     };
   }
 
@@ -64,7 +61,6 @@ class AddNewSeries extends Component {
 
   componentWillUnmount() {
     this.providerRequest.abortRequest();
-    this.connectionRequest?.abortRequest();
   }
 
   //
@@ -77,31 +73,6 @@ class AddNewSeries extends Component {
     }).fail((xhr) => {
       if (!xhr.aborted) {
         this.setState({ providerStatus: 'Unable to check the NFLMeta connection.' });
-      }
-    });
-  };
-
-  onProviderUrlChange = ({ value }) => {
-    this.setState({ providerUrl: value });
-  };
-
-  onConnectProvider = () => {
-    this.setState({ isConnecting: true });
-    this.connectionRequest = createAjaxRequest({
-      url: '/nflmeta/connection',
-      method: 'POST',
-      dataType: 'json',
-      data: JSON.stringify({ providerUrl: this.state.providerUrl })
-    });
-    this.connectionRequest.request.done(() => {
-      this.setState({ providerUrl: '', isConnecting: false });
-      this.onRefreshProviderStatus();
-      if (this.state.term) {
-        this.props.onSeriesLookupChange(this.state.term);
-      }
-    }).fail((xhr) => {
-      if (!xhr.aborted) {
-        this.setState({ isConnecting: false, providerStatus: getErrorMessage(xhr) });
       }
     });
   };
@@ -140,28 +111,7 @@ class AddNewSeries extends Component {
       <PageContent title="Add NFL Seasons">
         <PageContentBody>
           <Alert kind={this.state.providerConnected ? kinds.INFO : kinds.WARNING}>{this.state.providerStatus}</Alert>
-          <details open={!this.state.providerConnected}>
-            <summary>NFLMeta connection</summary>
-            <p>Use your existing private provider URL from NFLMeta setup. Generating a replacement can disconnect Plex.</p>
-            <label htmlFor="nflmeta-provider-url">Private NFLMeta provider URL</label>
-            <div className={styles.searchContainer}>
-              <PasswordInput
-                id="nflmeta-provider-url"
-                name="providerUrl"
-                value={this.state.providerUrl}
-                placeholder="Paste your existing HTTPS provider URL"
-                autoComplete="off"
-                onChange={this.onProviderUrlChange}
-              />
-              <Button
-                kind={kinds.PRIMARY}
-                isDisabled={this.state.isConnecting || !this.state.providerUrl.trim()}
-                onPress={this.onConnectProvider}
-              >
-                {this.state.isConnecting ? 'Verifying…' : 'Connect NFLMeta'}
-              </Button>
-            </div>
-          </details>
+          <p><Link to="/settings/nflmeta">Configure your NFLMeta API key in Settings → NFLMeta</Link></p>
           <div className={styles.searchContainer}>
             <div className={styles.searchIconContainer}>
               <Icon
@@ -228,7 +178,7 @@ class AddNewSeries extends Component {
                 <div className={styles.noResults}>{translate('CouldNotFindResults', { term })}</div>
                 <div>Search by NFL season, team name, or abbreviation.</div>
                 <div>
-                  <Link to="https://nflmeta.org/plex/setup">
+                  <Link to="/settings/nflmeta">
                     Manage NFLMeta access
                   </Link>
                 </div>

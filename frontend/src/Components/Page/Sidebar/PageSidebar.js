@@ -121,8 +121,8 @@ const links = [
         to: '/settings/metadata'
       },
       {
-        title: () => translate('MetadataSource'),
-        to: '/settings/metadatasource'
+        title: () => 'NFLMeta',
+        to: '/settings/nflmeta'
       },
       {
         title: () => translate('Tags'),

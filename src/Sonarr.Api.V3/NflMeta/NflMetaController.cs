@@ -12,7 +12,7 @@ namespace Sonarr.Api.V3.NflMeta
         [HttpPost("connection")]
         public IActionResult Connect([FromBody] NflMetaConnection request)
         {
-            var path = Environment.GetEnvironmentVariable("GRIDIRONARR_PROVIDER_URL_FILE");
+            var path = Environment.GetEnvironmentVariable("GRIDIRONARR_API_KEY_FILE");
             if (string.IsNullOrWhiteSpace(path))
             {
                 return BadRequest(new { Message = "Live connection storage is not configured on this instance." });
@@ -21,11 +21,17 @@ namespace Sonarr.Api.V3.NflMeta
             try
             {
                 // Validate the full response before replacing a working connection.
-                NflMetaCatalogSource.Fetch(request?.ProviderUrl);
+                var apiKey = request?.ApiKey;
+                if (string.IsNullOrWhiteSpace(apiKey) && global::System.IO.File.Exists(path))
+                {
+                    apiKey = global::System.IO.File.ReadAllText(path).Trim();
+                }
+
+                NflMetaCatalogSource.FetchApiKey(apiKey);
                 var temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
                 try
                 {
-                    global::System.IO.File.WriteAllText(temporary, request.ProviderUrl.Trim());
+                    global::System.IO.File.WriteAllText(temporary, apiKey.Trim());
                     global::System.IO.File.Move(temporary, path, true);
                 }
                 finally
@@ -36,11 +42,11 @@ namespace Sonarr.Api.V3.NflMeta
                     }
                 }
 
-                return Ok(new { Message = "NFLMeta connection verified and saved." });
+                return Ok(new { Message = "NFLMeta API key verified and saved." });
             }
             catch (Exception)
             {
-                return BadRequest(new { Message = "Could not verify and save the NFLMeta catalogue. Check your existing provider URL and access. The previous connection was preserved." });
+                return BadRequest(new { Message = "Could not verify and save the NFLMeta catalogue. Check your API key and account access. The previous connection was preserved." });
             }
         }
 
@@ -50,11 +56,12 @@ namespace Sonarr.Api.V3.NflMeta
             try
             {
                 var catalog = NflMetaCatalogSource.Load();
-                var live = !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("GRIDIRONARR_PROVIDER_URL_FILE"));
+                var live = !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("GRIDIRONARR_API_KEY_FILE"));
                 var seasons = catalog.Games.Select(g => g.Year).Distinct().Count();
                 return new
                 {
                     Connected = live,
+                    HasApiKey = live,
                     Source = live ? "live" : "offline",
                     GameCount = catalog.Games.Count,
                     SeasonCount = seasons,
@@ -64,14 +71,14 @@ namespace Sonarr.Api.V3.NflMeta
             }
             catch (Exception)
             {
-                // Never serialize the token-bearing URL or transport exception.
-                return new { Connected = false, Source = "unavailable", Message = "NFLMeta is not connected. Check the private provider URL and provider access. TVDB search is disabled." };
+                // Never serialize the API key or transport exception.
+                return new { Connected = false, HasApiKey = global::System.IO.File.Exists(Environment.GetEnvironmentVariable("GRIDIRONARR_API_KEY_FILE")), Source = "unavailable", Message = "NFLMeta is not connected. Enter or test your API key in Settings → NFLMeta." };
             }
         }
     }
 
     public class NflMetaConnection
     {
-        public string ProviderUrl { get; set; }
+        public string ApiKey { get; set; }
     }
 }

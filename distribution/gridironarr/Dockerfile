@@ -10,7 +10,7 @@ COPY app/ /opt/gridironarr/bin/
 COPY UI/ /opt/gridironarr/UI/
 COPY LICENSE.md /opt/gridironarr/LICENSE.md
 COPY entrypoint.sh /opt/gridironarr/entrypoint.sh
-ENV GRIDIRONARR_PROVIDER_URL_FILE=/config/nflmeta-provider-url
+ENV GRIDIRONARR_API_KEY_FILE=/config/nflmeta-api-key
 USER 99:100
 EXPOSE 8989
 HEALTHCHECK --interval=30s --timeout=5s --start-period=240s \

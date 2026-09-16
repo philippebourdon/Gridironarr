@@ -132,7 +132,7 @@ class Lab:
     def stop(self):
         if self.process and self.process.poll() is None:
             self.process.terminate()
-            self.process.wait(timeout=30)
+            self.process.wait(timeout=60)
 
     def command(self, name, **kwargs):
         command = self.api('command', dict(name=name, **kwargs))
