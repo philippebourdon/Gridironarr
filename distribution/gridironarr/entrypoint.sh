@@ -1,6 +1,8 @@
 #!/bin/sh
 set -eu
-umask 077
+# Media files are shared with Plex and other Unraid services. Keep group
+# readability and write access for files published into the library.
+umask 002
 if [ ! -f /config/config.xml ]; then
     api_key=$(tr -d '-' < /proc/sys/kernel/random/uuid)
     cat > /config/config.xml <<CONFIG
