@@ -47,26 +47,31 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
 
         public List<Series> Search(string query)
         {
+            var years = SearchGames(query).Select(g => g.Year).Distinct().OrderByDescending(y => y).Take(100);
+            return years.Select(y => new NflMetaCatalog { Games = Games.Where(g => g.Year == y).ToList() }.CreateSeason(y).Item1).ToList();
+        }
+
+        public List<NflMetaGame> SearchGames(string query)
+        {
             var tokens = Regex.Matches((query ?? string.Empty).ToLowerInvariant(), @"[a-z0-9]+")
                 .Cast<Match>().Select(m => m.Value).Where(t => t != "nfl" && t != "at" && t != "vs").ToArray();
             if (tokens.Length == 0 && string.IsNullOrWhiteSpace(query))
             {
-                return new List<Series>();
+                return new List<NflMetaGame>();
             }
 
             Validate();
 
             // A team query discovers complete NFL seasons; it must not publish a
             // partial season that would drop the other teams on the next refresh.
-            var years = Games.Where(g =>
+            return Games.Where(g =>
             {
                 var words = Regex.Matches($"{g.Year} {g.Title} {g.Filename}".ToLowerInvariant(), @"[a-z0-9]+")
                     .Cast<Match>().Select(m => m.Value).ToHashSet();
                 return tokens.All(t => t.Length == 4 && int.TryParse(t, out var year) && year >= 1920 && year <= 2100
                     ? g.Year == year
                     : words.Contains(t));
-            }).Select(g => g.Year).Distinct().OrderByDescending(y => y).Take(100);
-            return years.Select(y => new NflMetaCatalog { Games = Games.Where(g => g.Year == y).ToList() }.CreateSeason(y).Item1).ToList();
+            }).OrderByDescending(g => g.Year).ThenBy(g => g.Date).ThenBy(g => g.Filename).ToList();
         }
 
         public void Validate()

@@ -3,6 +3,7 @@ using System.Linq;
 using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.MetadataSource;
+using NzbDrone.Core.MetadataSource.NflMeta;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.SeriesStats;
 using Sonarr.Http;
@@ -26,8 +27,14 @@ namespace Sonarr.Api.V3.Series
         [HttpGet]
         public IEnumerable<SeriesResource> Search([FromQuery] string term)
         {
-            var tvDbResults = _searchProxy.SearchForNewSeries(term);
-            return MapToResource(tvDbResults);
+            var resources = MapToResource(_searchProxy.SearchForNewSeries(term)).ToList();
+            var games = NflMetaCatalogSource.Load().SearchGames(term);
+            foreach (var resource in resources)
+            {
+                resource.NflMetaGames = games.Where(g => g.Year == resource.Year).ToList();
+            }
+
+            return resources;
         }
 
         private IEnumerable<SeriesResource> MapToResource(IEnumerable<NzbDrone.Core.Tv.Series> series)

@@ -2,6 +2,8 @@
 // Please do not change this file!
 interface CssExports {
   'clearLookupButton': string;
+  'gameResult': string;
+  'gameTitle': string;
   'helpText': string;
   'message': string;
   'noResults': string;

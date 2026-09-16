@@ -57,6 +57,22 @@ namespace NzbDrone.Core.Test.MetadataSource.NflMeta
         }
 
         [Test]
+        public void matchup_search_returns_only_games_with_both_teams()
+        {
+            var other = Game();
+            other.Key = "game-reg-478";
+            other.Title = "Atlanta Falcons at Pittsburgh Steelers";
+            other.Filename = other.Filename.Replace("E07", "E08").Replace("PIT at BAL", "ATL at PIT");
+            var catalog = new NflMetaCatalog { Games = new List<NflMetaGame> { Game(), other } };
+            Assert.That(catalog.SearchGames("Steelers Atlanta 2025").Count, Is.EqualTo(1));
+            Assert.That(catalog.SearchGames("Steelers Atlanta 2025")[0].Key, Is.EqualTo("game-reg-478"));
+            Assert.That(catalog.SearchGames("PIT ATL 2025")[0].Key, Is.EqualTo("game-reg-478"));
+            Assert.That(catalog.SearchGames("Steelers 2025").Count, Is.EqualTo(2));
+            Assert.That(catalog.SearchGames("Steelers Atlanta 2024"), Is.Empty);
+            Assert.That(catalog.CreateSeason(2025).Item2.Count, Is.EqualTo(2));
+        }
+
+        [Test]
         public void team_search_keeps_other_games_in_the_season()
         {
             var other = Game();

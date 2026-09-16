@@ -12,7 +12,7 @@ import { icons, kinds } from 'Helpers/Props';
 import createAjaxRequest from 'Utilities/createAjaxRequest';
 import getErrorMessage from 'Utilities/Object/getErrorMessage';
 import translate from 'Utilities/String/translate';
-import AddNewSeriesSearchResultConnector from './AddNewSeriesSearchResultConnector';
+import NflMetaGameSearchResult from './NflMetaGameSearchResult';
 import styles from './AddNewSeries.css';
 
 class AddNewSeries extends Component {
@@ -106,9 +106,10 @@ class AddNewSeries extends Component {
 
     const term = this.state.term;
     const isFetching = this.state.isFetching;
+    const games = items.flatMap((season) => (season.nflMetaGames || []).map((game) => ({ game, season })));
 
     return (
-      <PageContent title="Add NFL Seasons">
+      <PageContent title="Find NFL Games">
         <PageContentBody>
           <Alert kind={this.state.providerConnected ? kinds.INFO : kinds.WARNING}>{this.state.providerStatus}</Alert>
           <p><Link to="/settings/nflmeta">Configure your NFLMeta API key in Settings → NFLMeta</Link></p>
@@ -124,7 +125,7 @@ class AddNewSeries extends Component {
               className={styles.searchInput}
               name="seriesLookup"
               value={term}
-              placeholder="Search NFLMeta: 2025, Steelers, PIT 2025"
+              placeholder="Search games: Steelers Atlanta 2026"
               autoFocus={true}
               onChange={this.onSearchInputChange}
             />
@@ -159,15 +160,13 @@ class AddNewSeries extends Component {
           {
             !isFetching && !error && !!items.length &&
               <div className={styles.searchResults}>
+                <p>{games.length} matching {games.length === 1 ? 'game' : 'games'}{games.length > 100 ? ' — showing the first 100. Add a season or opponent to narrow the search.' : ''}</p>
                 {
-                  items.map((item) => {
-                    return (
-                      <AddNewSeriesSearchResultConnector
-                        key={item.tvdbId}
-                        {...item}
-                      />
-                    );
-                  })
+                  games.slice(0, 100).map(({ game, season }) => (
+                    <NflMetaGameSearchResult key={game.key} game={game}
+                      season={season}
+                    />
+                  ))
                 }
               </div>
           }
@@ -176,7 +175,7 @@ class AddNewSeries extends Component {
             !isFetching && !error && !items.length && !!term &&
               <div className={styles.message}>
                 <div className={styles.noResults}>{translate('CouldNotFindResults', { term })}</div>
-                <div>Search by NFL season, team name, or abbreviation.</div>
+                <div>Try Steelers Atlanta 2026, PIT BAL 2025, or a season and team.</div>
                 <div>
                   <Link to="/settings/nflmeta">
                     Manage NFLMeta access
@@ -190,9 +189,9 @@ class AddNewSeries extends Component {
               null :
               <div className={styles.message}>
                 <div className={styles.helpText}>
-                  Find NFL seasons using NFLMeta. Team searches return full seasons containing that team.
+                  Find individual NFL games by team, opponent, and NFL season.
                 </div>
-                <div>Search by NFL season, team name, or abbreviation.</div>
+                <div>Try Steelers Atlanta 2026, PIT BAL 2025, or a season and team.</div>
               </div>
           }
 
