@@ -14,6 +14,28 @@ const teams = [
   'Seattle Seahawks', 'Tampa Bay Buccaneers', 'Tennessee Titans', 'Washington Commanders'
 ];
 
+const teamColors = {
+  'Arizona Cardinals': '#97233f', 'Atlanta Falcons': '#a71930', 'Baltimore Ravens': '#241773',
+  'Buffalo Bills': '#00338d', 'Carolina Panthers': '#0085ca', 'Chicago Bears': '#0b162a',
+  'Cincinnati Bengals': '#fb4f14', 'Cleveland Browns': '#311d00', 'Dallas Cowboys': '#003594',
+  'Denver Broncos': '#fb4f14', 'Detroit Lions': '#0076b6', 'Green Bay Packers': '#203731',
+  'Houston Texans': '#03202f', 'Indianapolis Colts': '#002c5f', 'Jacksonville Jaguars': '#006778',
+  'Kansas City Chiefs': '#e31837', 'Las Vegas Raiders': '#a5acaf', 'Los Angeles Chargers': '#0080c6',
+  'Los Angeles Rams': '#003594', 'Miami Dolphins': '#008e97', 'Minnesota Vikings': '#4f2683',
+  'New England Patriots': '#002244', 'New Orleans Saints': '#d3bc8d', 'New York Giants': '#0b2265',
+  'New York Jets': '#125740', 'Philadelphia Eagles': '#004c54', 'Pittsburgh Steelers': '#ffb612',
+  'San Francisco 49ers': '#aa0000', 'Seattle Seahawks': '#69be28', 'Tampa Bay Buccaneers': '#d50a0a',
+  'Tennessee Titans': '#4b92db', 'Washington Commanders': '#5a1414'
+};
+
+function teamTextColor(color) {
+  const value = color.replace('#', '');
+  const red = parseInt(value.substring(0, 2), 16);
+  const green = parseInt(value.substring(2, 4), 16);
+  const blue = parseInt(value.substring(4, 6), 16);
+  return ((red * 299) + (green * 587) + (blue * 114)) / 1000 > 155 ? '#111' : '#fff';
+}
+
 function readJson(key, fallback) {
   try {
     return JSON.parse(window.localStorage.getItem(key) || JSON.stringify(fallback));
@@ -143,10 +165,12 @@ function FollowTeamsPage() {
           <div style={{ flex: '1 1 650px', minWidth: '320px' }}>
             <h3 style={{ color: 'var(--sonarrBlue)', borderBottom: '2px solid var(--themeAlternateBlue)', paddingBottom: '6px' }}>Seasons</h3>
             <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
-              <button className="btn btn-primary" type="button"
+              <button className="btn" style={{ background: '#1f78b4', borderColor: '#35c5f4', color: '#fff' }}
+                type="button"
                 onClick={selectAllSeasons}
               >Select all years</button>
-              <button className="btn btn-default" type="button"
+              <button className="btn" style={{ background: '#9b3030', borderColor: '#e05a5a', color: '#fff' }}
+                type="button"
                 onClick={clearAllSeasons}
               >Clear all years</button>
             </div>
@@ -167,12 +191,13 @@ function FollowTeamsPage() {
             </div>
             <h3 style={{ color: 'var(--sonarrBlue)', borderBottom: '2px solid var(--themeAlternateBlue)', paddingBottom: '6px' }}>Teams for {seasons.find((season) => season.id === activeSeasonId)?.year || 'selected season'}</h3>
             <p>Choose a season and its teams. To use the same teams in several checked seasons, select them here and choose “Apply to selected years.”</p>
-            <button className="btn btn-default" type="button"
+            <button className="btn" style={{ background: '#238636', borderColor: '#3fb950', color: '#fff' }}
+              type="button"
               onClick={applyActiveToSelected} disabled={!selectedSeasons.length || !activeSeasonId}
             >Apply selection</button>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', maxWidth: '900px', marginTop: '12px' }}>
               {teams.map((team) => (
-                <label key={team} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px', background: activeTeams.includes(team) ? 'var(--selectedColor)' : 'var(--inputBackgroundColor)', border: `1px solid ${activeTeams.includes(team) ? 'var(--warningColor)' : 'var(--borderColor)'}`, borderRadius: '5px', color: 'var(--defaultColor)' }}>
+                <label key={team} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px', background: activeTeams.includes(team) ? teamColors[team] : 'var(--inputBackgroundColor)', border: `1px solid ${activeTeams.includes(team) ? teamColors[team] : 'var(--borderColor)'}`, borderRadius: '5px', color: activeTeams.includes(team) ? teamTextColor(teamColors[team]) : 'var(--defaultColor)' }}>
                   <input type="checkbox" checked={activeTeams.includes(team)}
                     onChange={() => toggleTeam(team)}
                   />
