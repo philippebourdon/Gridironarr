@@ -74,6 +74,7 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
                 // download first. A failed copy must never leave a partial
                 // recording in the user's library season folder.
                 var temporary = source + ".gridironarr-" + Guid.NewGuid().ToString("N") + ".partial";
+                var publishedTemporary = destination + ".gridironarr-" + Guid.NewGuid().ToString("N") + ".partial";
                 try
                 {
                     using (var input = File.OpenRead(source))
@@ -83,23 +84,44 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
                         output.Flush(true);
                     }
 
-                    if (Checksum(temporary) != hash || Checksum(source) != hash)
+                    // The source checksum was captured before copying. Re-reading
+                    // the completed source here adds another full pass over the
+                    // Unraid share and can leave imports appearing stuck. Verify
+                    // the staged copy against the saved source checksum instead.
+                    if (Checksum(temporary) != hash)
                     {
                         throw new IOException("NFL source changed while copying; import was not published.");
                     }
 
-                    // Source and library are expected to be on the same
-                    // filesystem (the normal Unraid user-share layout), so
-                    // this publishes the verified file atomically. If they
-                    // are different filesystems, fail safely without creating
-                    // a destination-side partial.
-                    File.Move(temporary, destination, false);
+                    // The source and library are separate container mounts,
+                    // even when they map to the same Unraid share. A direct
+                    // File.Move can therefore fall back to a non-atomic copy
+                    // into the final filename. Copy to a destination-side
+                    // partial first, then rename within the library mount.
+                    using (var input = File.OpenRead(temporary))
+                    using (var output = new FileStream(publishedTemporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                    {
+                        input.CopyTo(output);
+                        output.Flush(true);
+                    }
+
+                    if (Checksum(publishedTemporary) != hash)
+                    {
+                        throw new IOException("NFL destination changed while publishing; import was not published.");
+                    }
+
+                    File.Move(publishedTemporary, destination, false);
                 }
                 finally
                 {
                     if (File.Exists(temporary))
                     {
                         File.Delete(temporary);
+                    }
+
+                    if (File.Exists(publishedTemporary))
+                    {
+                        File.Delete(publishedTemporary);
                     }
                 }
             }
