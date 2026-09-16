@@ -27,6 +27,7 @@ function FollowTeamsPage() {
   const [selectedSeasons, setSelectedSeasons] = useState(() => readJson('gridironarr.followedSeasonsV2', []));
   const [seasonTeams, setSeasonTeams] = useState(() => readJson('gridironarr.followedTeamsBySeason', {}));
   const [activeSeasonId, setActiveSeasonId] = useState(null);
+  const [draftTeams, setDraftTeams] = useState([]);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -45,7 +46,7 @@ function FollowTeamsPage() {
     });
   }, []);
 
-  const activeTeams = useMemo(() => seasonTeams[activeSeasonId] || [], [seasonTeams, activeSeasonId]);
+  const activeTeams = draftTeams;
   const monitoringSelections = useMemo(() => seasons.flatMap((season) =>
     (seasonTeams[season.id] || []).map((team) => ({ seasonId: season.id, year: season.year, team }))
   ), [seasons, seasonTeams]);
@@ -70,10 +71,9 @@ function FollowTeamsPage() {
       [...selectedSeasons, seasonId];
     setSelectedSeasons(next);
     window.localStorage.setItem('gridironarr.followedSeasonsV2', JSON.stringify(next));
-    if (!next.includes(seasonId)) {
-      saveSeasonTeams(seasonId, []);
-    } else {
+    if (next.includes(seasonId)) {
       setActiveSeasonId(seasonId);
+      setDraftTeams(seasonTeams[seasonId] || []);
     }
   };
 
@@ -82,6 +82,7 @@ function FollowTeamsPage() {
     setSelectedSeasons(next);
     window.localStorage.setItem('gridironarr.followedSeasonsV2', JSON.stringify(next));
     setActiveSeasonId(next[0] || null);
+    setDraftTeams(seasonTeams[next[0]] || []);
   };
 
   const clearAllSeasons = () => {
@@ -89,29 +90,38 @@ function FollowTeamsPage() {
     setSelectedSeasons([]);
     window.localStorage.setItem('gridironarr.followedSeasonsV2', '[]');
     setActiveSeasonId(null);
+    setDraftTeams([]);
   };
 
   const toggleTeam = (team) => {
     if (!activeSeasonId) {
       return;
     }
-    const next = activeTeams.includes(team) ?
-      activeTeams.filter((item) => item !== team) :
-      [...activeTeams, team];
-    saveSeasonTeams(activeSeasonId, next);
-    if (!next.length) {
-      const nextSeasons = selectedSeasons.filter((id) => id !== activeSeasonId);
-      setSelectedSeasons(nextSeasons);
-      window.localStorage.setItem('gridironarr.followedSeasonsV2', JSON.stringify(nextSeasons));
-    } else if (!selectedSeasons.includes(activeSeasonId)) {
-      const nextSeasons = [...selectedSeasons, activeSeasonId];
-      setSelectedSeasons(nextSeasons);
-      window.localStorage.setItem('gridironarr.followedSeasonsV2', JSON.stringify(nextSeasons));
-    }
+    const next = draftTeams.includes(team) ?
+      draftTeams.filter((item) => item !== team) :
+      [...draftTeams, team];
+    setDraftTeams(next);
   };
 
   const applyActiveToSelected = () => {
-    selectedSeasons.forEach((seasonId) => saveSeasonTeams(seasonId, activeTeams));
+    if (!selectedSeasons.length || !activeSeasonId || !draftTeams.length) {
+      return;
+    }
+    const nextMap = { ...seasonTeams };
+    selectedSeasons.forEach((seasonId) => {
+      nextMap[seasonId] = draftTeams;
+    });
+    setSeasonTeams(nextMap);
+    window.localStorage.setItem('gridironarr.followedTeamsBySeason', JSON.stringify(nextMap));
+    setSaving(true);
+    Promise.all(selectedSeasons.map((seasonId) => createAjaxRequest({
+      url: `/nflmeta/series/${seasonId}/follow-team`, method: 'POST',
+      data: JSON.stringify({ teams: draftTeams }), dataType: 'json'
+    }).request)).finally(() => setSaving(false));
+    setSelectedSeasons([]);
+    setActiveSeasonId(null);
+    setDraftTeams([]);
+    window.localStorage.setItem('gridironarr.followedSeasonsV2', '[]');
   };
 
   const removeMonitoring = (seasonId, team) => {
@@ -127,7 +137,7 @@ function FollowTeamsPage() {
   return (
     <PageContent title="Follow NFL Teams">
       <PageContentBody>
-        <p>Each season has its own team selections. Select a season, choose its teams, then switch seasons to configure a different combination.</p>
+        <p>Build one selection on the left, then click Apply. The selection controls clear and the saved team-season follow appears on the right.</p>
         {saving && <p>Updating monitored games…</p>}
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: '24px', flexWrap: 'wrap' }}>
           <div style={{ flex: '1 1 650px' }}>
@@ -147,16 +157,19 @@ function FollowTeamsPage() {
                     onChange={() => toggleSeason(season.id)}
                   />
                   <button type="button" className="btn-link"
-                    onClick={() => setActiveSeasonId(season.id)}
+                    onClick={() => {
+                      setActiveSeasonId(season.id);
+                      setDraftTeams(seasonTeams[season.id] || []);
+                    }}
                   >{season.year}</button>
                 </label>
               ))}
             </div>
             <h3>Teams for {seasons.find((season) => season.id === activeSeasonId)?.year || 'selected season'}</h3>
-            <p>Unchecking the last team for a season also clears that season. To use the same teams in every checked season, select them here and choose “Apply to selected years.”</p>
+            <p>Choose a season and its teams. To use the same teams in several checked seasons, select them here and choose “Apply to selected years.”</p>
             <button className="btn btn-default" type="button"
               onClick={applyActiveToSelected} disabled={!selectedSeasons.length || !activeSeasonId}
-            >Apply to selected years</button>
+            >Apply selection</button>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', maxWidth: '900px', marginTop: '12px' }}>
               {teams.map((team) => (
                 <label key={team} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px', border: '1px solid var(--borderColor)', borderRadius: '4px' }}>
