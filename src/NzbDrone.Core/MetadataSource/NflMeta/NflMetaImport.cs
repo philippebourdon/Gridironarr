@@ -42,7 +42,7 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
                         }
 
                         File.Delete(receiptPath);
-                        RemoveAbandonedPartials(destination);
+                        RemoveAbandonedPartials(source, destination);
                     }
                 }
                 else
@@ -69,7 +69,11 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
                 }
 
                 Directory.CreateDirectory(Path.GetDirectoryName(destination));
-                var temporary = destination + ".gridironarr-" + Guid.NewGuid().ToString("N") + ".partial";
+
+                // Build and verify the renamed recording beside the completed
+                // download first. A failed copy must never leave a partial
+                // recording in the user's library season folder.
+                var temporary = source + ".gridironarr-" + Guid.NewGuid().ToString("N") + ".partial";
                 try
                 {
                     using (var input = File.OpenRead(source))
@@ -84,7 +88,11 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
                         throw new IOException("NFL source changed while copying; import was not published.");
                     }
 
-                    // Never replace an existing file, including a file created concurrently.
+                    // Source and library are expected to be on the same
+                    // filesystem (the normal Unraid user-share layout), so
+                    // this publishes the verified file atomically. If they
+                    // are different filesystems, fail safely without creating
+                    // a destination-side partial.
                     File.Move(temporary, destination, false);
                 }
                 finally
@@ -127,12 +135,18 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
             return Convert.ToHexString(algorithm.ComputeHash(stream));
         }
 
-        private static void RemoveAbandonedPartials(string destination)
+        private static void RemoveAbandonedPartials(string source, string destination)
         {
-            var directory = Path.GetDirectoryName(destination);
-            var filename = Path.GetFileName(destination);
+            RemoveAbandonedPartialsInDirectory(Path.GetDirectoryName(source), Path.GetFileName(source));
 
-            if (directory == null || !Directory.Exists(directory))
+            // Clean up partials created by older builds that staged directly
+            // in the destination directory.
+            RemoveAbandonedPartialsInDirectory(Path.GetDirectoryName(destination), Path.GetFileName(destination));
+        }
+
+        private static void RemoveAbandonedPartialsInDirectory(string directory, string filename)
+        {
+            if (directory == null || filename == null || !Directory.Exists(directory))
             {
                 return;
             }
