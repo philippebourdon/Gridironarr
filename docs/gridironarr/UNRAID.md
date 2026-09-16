@@ -17,6 +17,10 @@ This preview packages the tested Linux x64 Debug build with its self-contained
 .NET 6 runtime. It retains Sonarr's current UI. This is a development preview,
 not a production release; the inherited runtime needs upgrading before release.
 
+For published versions, use the image tag from [RELEASING.md](RELEASING.md) and
+recreate the container with the same `/config` mount. Do not enable the
+inherited built-in updater for Docker installations.
+
 Run `scripts/gridironarr/build.sh`, then `scripts/gridironarr/package-preview.sh`.
 The latter prints a disposable Docker build context under `_temp`. Commit and
 push changes before deploying. Transfer only that context to Unraid, then build

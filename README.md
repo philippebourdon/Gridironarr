@@ -27,6 +27,8 @@ the NFL library. Interactive search remains available when you want to choose a
 specific release.
 
 Start with the [user guide](docs/gridironarr/USER_GUIDE.md).
+Release builds and Docker updates are described in the
+[release guide](docs/gridironarr/RELEASING.md).
 See [TODO.md](TODO.md) for priorities and [HANDOFF.md](HANDOFF.md) for current
 implementation, validation, deployment, and production boundaries.
 
