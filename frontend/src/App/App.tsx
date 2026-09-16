@@ -5,6 +5,7 @@ import DocumentTitle from 'react-document-title';
 import { Provider } from 'react-redux';
 import { Store } from 'redux';
 import PageConnector from 'Components/Page/PageConnector';
+import getInstanceName from 'Utilities/getInstanceName';
 import ApplyTheme from './ApplyTheme';
 import AppRoutes from './AppRoutes';
 
@@ -17,7 +18,7 @@ const queryClient = new QueryClient();
 
 function App({ store, history }: AppProps) {
   return (
-    <DocumentTitle title={window.Sonarr.instanceName}>
+    <DocumentTitle title={getInstanceName()}>
       <QueryClientProvider client={queryClient}>
         <Provider store={store}>
           <ConnectedRouter history={history}>

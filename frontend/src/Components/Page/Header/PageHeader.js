@@ -58,8 +58,8 @@ class PageHeader extends Component {
           >
             <img
               className={styles.logo}
-              src={`${window.Sonarr.urlBase}/Content/Images/logo.svg`}
-              alt="Sonarr Logo"
+              src={`${window.Sonarr.urlBase}/Content/Images/gridironarr-white.png`}
+              alt="Gridironarr"
             />
           </Link>
         </div>

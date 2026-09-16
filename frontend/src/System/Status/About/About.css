@@ -3,3 +3,22 @@
 
   margin-bottom: 10px;
 }
+
+.brand {
+  margin-bottom: 20px;
+}
+
+.lightLogo,
+.darkLogo {
+  width: 300px;
+  max-width: 100%;
+  height: auto;
+}
+
+.lightLogo {
+  display: var(--brandLightDisplay);
+}
+
+.darkLogo {
+  display: var(--brandDarkDisplay);
+}

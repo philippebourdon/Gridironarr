@@ -4,7 +4,7 @@
   align-items: center;
   flex: 0 0 auto;
   height: $headerHeight;
-  background-color: var(--pageHeaderBackgroundColor);
+  background-color: #101c19;
   color: var(--white);
 }
 
@@ -20,8 +20,9 @@
 }
 
 .logo {
-  width: 32px;
-  height: 32px;
+  width: 174px;
+  height: 58px;
+  object-fit: contain;
 }
 
 .sidebarToggleContainer {
@@ -52,11 +53,22 @@
 
 @media only screen and (max-width: $breakpointSmall) {
   .logoContainer {
-    flex: 0 0 60px;
+    flex: 0 0 126px;
+    padding-left: 8px;
+  }
+
+  .logo {
+    width: 118px;
+    height: 40px;
   }
 
   .sidebarToggleContainer {
+    margin-right: 0;
     display: flex;
+  }
+
+  .right {
+    flex: 0 0 auto;
   }
 
   .donate {

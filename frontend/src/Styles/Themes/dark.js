@@ -10,6 +10,8 @@ const pink = '#ff69b4';
 const lightGray = '#ddd';
 
 module.exports = {
+  brandLightDisplay: 'none',
+  brandDarkDisplay: 'block',
   textColor: '#ccc',
   defaultColor: '#ccc',
   disabledColor: '#999',

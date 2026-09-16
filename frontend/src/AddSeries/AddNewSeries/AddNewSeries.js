@@ -111,6 +111,13 @@ class AddNewSeries extends Component {
     return (
       <PageContent title="Find NFL Games">
         <PageContentBody>
+          {!term && (
+            <img
+              className={styles.brandBanner}
+              src={`${window.Sonarr.urlBase}/Content/Images/gridironarr-banner.png`}
+              alt="Gridironarr — Automate your NFL games"
+            />
+          )}
           <Alert kind={this.state.providerConnected ? kinds.INFO : kinds.WARNING}>{this.state.providerStatus}</Alert>
           <p><Link to="/settings/nflmeta">Configure your NFLMeta API key in Settings → NFLMeta</Link></p>
           <div className={styles.searchContainer}>

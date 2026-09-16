@@ -12,6 +12,8 @@ const lightGray = '#ddd';
 const defaultColor = '#333';
 
 module.exports = {
+  brandLightDisplay: 'block',
+  brandDarkDisplay: 'none',
   textColor: '#515253',
   defaultColor,
   disabledColor: '#999',

@@ -37,6 +37,19 @@ function About() {
 
   return (
     <FieldSet legend={translate('About')}>
+      <div className={styles.brand}>
+        <img
+          className={styles.lightLogo}
+          src={`${window.Sonarr.urlBase}/Content/Images/gridironarr-black.png`}
+          alt="Gridironarr"
+        />
+        <img
+          className={styles.darkLogo}
+          src={`${window.Sonarr.urlBase}/Content/Images/gridironarr-white.png`}
+          alt="Gridironarr"
+        />
+        <p>Powered by NFLMeta · Built on Sonarr</p>
+      </div>
       <DescriptionList className={styles.descriptionList}>
         <DescriptionListItem title={translate('Version')} data={version} />
 
