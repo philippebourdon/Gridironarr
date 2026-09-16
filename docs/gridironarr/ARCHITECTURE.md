@@ -79,3 +79,9 @@ UI week/round labels are presentation only. Published slots 89–94 retain their
 existing identities and filenames: Tiebreaker, Wild Card, Divisional Round,
 Conference Championships, Super Bowl, and Championship respectively. Regular
 slots display Week 1, Week 2, etc. NFL-year cards remain NFL <year>.
+
+Week headers count owned games against **all games in the NFLMeta week/round**,
+including unmonitored and upcoming games. Monitoring does not reduce the schedule
+denominator. Partial NFL weeks use the warning (yellow) badge; a complete nonempty
+week is green. Active downloads retain their purple queue indicator. Compact
+round labels use `Divis. Round` and `Conf. Champ` without changing stored slots.

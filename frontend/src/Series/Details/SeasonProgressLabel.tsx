@@ -10,7 +10,8 @@ function getEpisodeCountKind(
   monitored: boolean,
   episodeFileCount: number,
   episodeCount: number,
-  isDownloading: boolean
+  isDownloading: boolean,
+  isNfl: boolean
 ) {
   if (isDownloading) {
     return kinds.PURPLE;
@@ -20,7 +21,7 @@ function getEpisodeCountKind(
     return kinds.SUCCESS;
   }
 
-  if (!monitored) {
+  if (!monitored || (isNfl && episodeFileCount > 0)) {
     return kinds.WARNING;
   }
 
@@ -31,6 +32,7 @@ interface SeasonProgressLabelProps {
   seriesId: number;
   seasonNumber: number;
   monitored: boolean;
+  isNfl?: boolean;
   episodeCount: number;
   episodeFileCount: number;
 }
@@ -39,6 +41,7 @@ function SeasonProgressLabel({
   seriesId,
   seasonNumber,
   monitored,
+  isNfl = false,
   episodeCount,
   episodeFileCount,
 }: SeasonProgressLabelProps) {
@@ -57,7 +60,8 @@ function SeasonProgressLabel({
         monitored,
         episodeFileCount,
         episodeCount,
-        queueDetails.count > 0
+        queueDetails.count > 0,
+        isNfl
       )}
       size={sizes.LARGE}
     >

@@ -260,7 +260,8 @@ class SeriesDetailsSeason extends Component {
                   seriesId={seriesId}
                   seasonNumber={seasonNumber}
                   monitored={monitored}
-                  episodeCount={episodeCount}
+                  episodeCount={isNfl ? totalEpisodeCount : episodeCount}
+                  isNfl={isNfl}
                   episodeFileCount={episodeFileCount}
                 />
               }
