@@ -63,6 +63,18 @@ function SeasonProgressLabel({
         queueDetails.count > 0,
         isNfl
       )}
+      style={
+        isNfl &&
+        !queueDetails.count &&
+        episodeFileCount > 0 &&
+        episodeFileCount < episodeCount
+          ? {
+              backgroundColor: '#f4c542',
+              borderColor: '#f4c542',
+              color: '#202020',
+            }
+          : undefined
+      }
       size={sizes.LARGE}
     >
       <span>{text}</span>
