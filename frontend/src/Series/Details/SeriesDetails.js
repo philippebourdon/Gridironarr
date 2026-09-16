@@ -211,6 +211,7 @@ class SeriesDetails extends Component {
       episodeFilesError,
       hasEpisodes,
       hasMonitoredEpisodes,
+      nflMetaFollowedTeam,
       monitoredGameCount,
       hasEpisodeFiles,
       previousSeries,
@@ -328,7 +329,7 @@ class SeriesDetails extends Component {
             {
               isNflMeta &&
                 <PageToolbarButton
-                  label="Follow team"
+                  label={nflMetaFollowedTeam ? `Following ${nflMetaFollowedTeam}` : 'Follow team'}
                   iconName={icons.MONITORED}
                   onPress={this.onFollowTeamPress}
                 />
@@ -807,6 +808,7 @@ SeriesDetails.propTypes = {
   episodeFilesError: PropTypes.object,
   hasEpisodes: PropTypes.bool.isRequired,
   hasMonitoredEpisodes: PropTypes.bool.isRequired,
+  nflMetaFollowedTeam: PropTypes.string,
   monitoredGameCount: PropTypes.number,
   hasEpisodeFiles: PropTypes.bool.isRequired,
   previousSeries: PropTypes.object.isRequired,
