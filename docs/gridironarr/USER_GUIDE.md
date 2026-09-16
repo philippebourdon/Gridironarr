@@ -26,8 +26,9 @@ using NFLMeta's canonical filename, and moves it into the season's library folde
 The move verifies the destination before deleting the downloaded source. It refuses
 to replace existing NFL recordings; ambiguous matches remain in Queue for review.
 
-RSS and automatic searching are separate settings and remain disabled. You still
-choose releases yourself. There is no Gridironarr-triggered Plex scan.
+RSS and automatic searching are separate settings. In the preview, connected
+indexers have both enabled, so monitored NFL games are searched after airing;
+unmonitored games remain excluded. There is no Gridironarr-triggered Plex scan.
 
 If completed handling is disabled, downloads wait in **Activity → Queue**. Use
 **Manual Import** to confirm the season, week, game and quality. Folder imports
@@ -70,16 +71,21 @@ selections are retained.
 - **Season monitoring options** applies a monitoring rule across the whole season
   and can replace individual selections. **All games in this season** is a bulk
   choice. Opening the dialog changes nothing; choose an option and apply it.
+- **Follow team** on an NFL season asks for a team name, monitors that team's
+  games across the season, and unmonitors the other games. This follows one team
+  without downloading the full schedule.
 
-Changing monitoring does not itself start a download. Automatic searches and RSS
-must be enabled separately for automation; this preview keeps them disabled.
-Interactive search lets you choose a release explicitly.
+Changing monitoring defines which games are wanted. With automatic search/RSS
+enabled, already-aired monitored games can download and future monitored games
+are picked up when releases appear. Interactive search remains available when
+you want to choose a specific release.
 
 ## Operating mode and health
 
 **System → Status** separates informational **Operating mode** notices from
-**Needs attention**. Manual search, disabled RSS grabs, and manual completed-download
-review are described as operating modes when the required connections are present.
+**Needs attention**. Automatic monitored-game searching, interactive search, and
+completed-download review are described as operating modes when the required
+connections are present.
 Missing or failed indexers and download clients remain actionable issues.
 
 A read-only destination remains an import error unless explicitly designated for
