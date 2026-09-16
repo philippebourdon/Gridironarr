@@ -1,3 +1,26 @@
+# Gridironarr — Powered by NFLMeta
+
+Gridironarr is an NFL recording manager being developed as a Sonarr fork.
+NFLMeta supplies football schedules, game identities, and Plex-compatible
+numbering. The initial milestone is one manually selected game downloaded through
+test fixtures and safely imported into a disposable library.
+
+The local `gridironarr` branch starts from Sonarr `v4.0.19.2979`, commit
+`4ff1b780010d3d9ec76a4864dce96b6494e9caea`. The `upstream` remote points to
+https://github.com/Sonarr/Sonarr.git, with upstream history and tags preserved.
+This is the unchanged application baseline; NFLMeta integration and an isolated
+build have not been implemented or verified yet. No hosted Gridironarr repository
+has been created.
+
+Read [HANDOFF.md](HANDOFF.md) and [AGENTS.md](AGENTS.md) before development.
+Use separate configuration, ports, and disposable media; production Plex,
+Sonarr, download clients, and recordings are outside development scope.
+
+Sonarr's upstream README follows. Its links and feature descriptions refer to
+Sonarr. Upstream licensing and attribution remain in place.
+
+---
+
 # <img width="24px" src="./Logo/256.png" alt="Sonarr"></img> Sonarr
 
 [![Translated](https://translate.servarr.com/widget/servarr/sonarr/svg-badge.svg)](https://translate.servarr.com/engage/servarr/)
