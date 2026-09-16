@@ -1,18 +1,34 @@
 # Gridironarr — Powered by NFLMeta
 
-Gridironarr is an NFL recording manager being developed as a Sonarr fork.
-NFLMeta supplies football schedules, game identities, and Plex-compatible
-numbering. The initial milestone is one manually selected game downloaded through
-test fixtures and safely imported into a disposable library.
+Gridironarr is an NFL recording manager built as a Sonarr fork, powered by
+NFLMeta's schedules, game identities, artwork, and Plex-compatible filenames.
+It is currently a working Docker preview with manual release selection and
+approved imports.
 
-The local `gridironarr` branch starts from Sonarr `v4.0.19.2979`, commit
-`4ff1b780010d3d9ec76a4864dce96b6494e9caea`. The `upstream` remote points to
-https://github.com/Sonarr/Sonarr.git, with upstream history and tags preserved.
-The unchanged baseline has been built and run in isolation. The first NFLMeta
-integration supports live NFLMeta provider catalogues, season/team search, stable game IDs, interactive
-release searches, the existing SABnzbd adapter, and protected manual imports.
-This is a development prototype. Enter your NFLMeta API key in Settings → NFLMeta; ordinary search uses NFLMeta and never falls back to TVDB.
-Offline fixtures are available only for explicit development tests.
+### What works today
+
+- Connect NFLMeta through **Settings → NFLMeta** and search individual matchups.
+- Add one game, browse the full season schedule, and monitor only your selection.
+- Search connected indexers interactively and send a chosen release to SABnzbd.
+- Review completed downloads, confirm the game and destination, and copy them
+  into a writable library while preserving sources and refusing replacements.
+- Browse existing recordings through a read-only library mount.
+- View NFLMeta posters, week/playoff labels, accurate game dates, and calendar
+  subscriptions. Unknown kickoff times are labeled rather than invented.
+
+Automatic searching, RSS grabs, and automatic imports are disabled in the owner's
+preview. The generated-video workflow passes through download, approved import,
+and restart; a successful real-broadcast import remains to be verified. Existing
+read-only seasons cannot receive new recordings without an agreed writable setup.
+
+Start with the [user guide](docs/gridironarr/USER_GUIDE.md).
+See [TODO.md](TODO.md) for priorities and [HANDOFF.md](HANDOFF.md) for current
+implementation, validation, deployment, and production boundaries.
+
+The fork starts from Sonarr `v4.0.19.2979`, commit
+`4ff1b780010d3d9ec76a4864dce96b6494e9caea`. Upstream history, licensing, and
+attribution are preserved. Normal catalogue searches use NFLMeta exclusively;
+local fixture data is used only in explicit development tests.
 
 ### Adding a single game
 
@@ -36,8 +52,9 @@ https://github.com/philippebourdon/Gridironarr (`origin`); `upstream` remains So
 An isolated Docker preview is available; see [Unraid preview notes](docs/gridironarr/UNRAID.md).
 
 Read [HANDOFF.md](HANDOFF.md) and [AGENTS.md](AGENTS.md) before development.
-Use separate configuration, ports, and disposable media; production Plex,
-Sonarr, download clients, and recordings are outside development scope.
+Develop with isolated configuration and disposable media. The preview has
+authorized indexer/SAB connections and read-only library access; those permissions
+do not authorize production Plex/Sonarr changes or writes to existing recordings.
 
 Sonarr's upstream README follows. Its links and feature descriptions refer to
 Sonarr. Upstream licensing and attribution remain in place.
