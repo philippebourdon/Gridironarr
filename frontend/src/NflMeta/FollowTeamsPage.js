@@ -176,11 +176,12 @@ function FollowTeamsPage() {
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', maxWidth: '900px', marginBottom: '24px' }}>
               {seasons.map((season) => (
-                <label key={season.id} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 10px', background: selectedSeasons.includes(season.id) ? 'var(--themeAlternateBlue)' : 'var(--inputBackgroundColor)', border: `1px solid ${selectedSeasons.includes(season.id) ? 'var(--sonarrBlue)' : 'var(--borderColor)'}`, borderRadius: '5px', color: 'var(--defaultColor)' }}>
+                <label key={season.id} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 10px', background: selectedSeasons.includes(season.id) ? 'var(--themeAlternateBlue)' : 'var(--themeLightColor)', border: `1px solid ${selectedSeasons.includes(season.id) ? 'var(--sonarrBlue)' : 'var(--dimColor)'}`, borderRadius: '5px', color: 'var(--defaultColor)' }}>
                   <input type="checkbox" checked={selectedSeasons.includes(season.id)}
                     onChange={() => toggleSeason(season.id)}
                   />
                   <button type="button" className="btn-link"
+                    style={{ color: 'var(--defaultColor)' }}
                     onClick={() => {
                       setActiveSeasonId(season.id);
                       setDraftTeams(seasonTeams[season.id] || []);
