@@ -23,7 +23,7 @@ module.exports = {
   selectedColor: '#f9be03',
   successColor: '#00853d',
   dangerColor: '#f05050',
-  warningColor: '#ffa500',
+  warningColor: '#3fb950',
   infoColor: '#5d9cec',
   purple,
   pink,

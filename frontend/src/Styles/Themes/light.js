@@ -25,7 +25,7 @@ module.exports = {
   selectedColor: '#f9be03',
   successColor: '#27c24c',
   dangerColor: '#f05050',
-  warningColor: '#ffa500',
+  warningColor: '#238636',
   infoColor: sonarrBlue,
   purple,
   pink,
