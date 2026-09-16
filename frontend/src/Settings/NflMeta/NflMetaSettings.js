@@ -77,6 +77,13 @@ function NflMetaSettings() {
         >
           {busy ? 'Verifying…' : 'Test and Save'}
         </Button>
+        <h2>NFL episode naming</h2>
+        <Alert kind={kinds.INFO}>
+          NFL games use the NFLMeta published filename so Plex can identify the
+          season, week, date, and matchup. The standard Sonarr episode naming
+          settings do not override NFL files.
+        </Alert>
+        <p>Example: <code>NFL 2025 - S01E01 - 2025-09-04 - Dallas Cowboys at Philadelphia Eagles.mkv</code></p>
       </PageContentBody>
     </PageContent>
   );
