@@ -1,0 +1,73 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using NzbDrone.Core.Parser;
+using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Tv;
+
+namespace NzbDrone.Core.MetadataSource.NflMeta
+{
+    public static class NflMetaReleaseParser
+    {
+        public static ParsedEpisodeInfo Parse(string title, Series series, IEnumerable<Episode> games)
+        {
+            var normalized = Normalize(title);
+
+            // Distinct editions must not be silently imported as the full broadcast.
+            if (Regex.IsMatch(normalized, @"\b(highlights?|condensed|documentary|recap|alternate|commentary)\b"))
+            {
+                return null;
+            }
+
+            var dates = Regex.Matches(title, @"(?<!\d)(\d{4})[. _-](\d{2})[. _-](\d{2})(?!\d)")
+                .Select(m => DateTime.TryParseExact($"{m.Groups[1]}-{m.Groups[2]}-{m.Groups[3]}", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ? (DateTime?)date : null)
+                .Where(d => d.HasValue).Select(d => d.Value).Distinct().ToList();
+            if (dates.Count != 1)
+            {
+                return null;
+            }
+
+            var matches = games.Where(e => e.NflMetaGameKey != null &&
+                DateTime.TryParseExact(e.AirDate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day) &&
+                Math.Abs((day - dates[0]).TotalDays) <= 1 && TeamsMatch(normalized, e)).ToList();
+            if (matches.Count != 1)
+            {
+                return null;
+            }
+
+            var game = matches[0];
+            return new ParsedEpisodeInfo
+            {
+                SeriesTitle = series.Title,
+                SeriesTitleInfo = new SeriesTitleInfo { TitleWithoutYear = series.Title, Year = series.Year },
+                ReleaseTitle = title,
+                SeasonNumber = game.SeasonNumber,
+                EpisodeNumbers = new[] { game.EpisodeNumber },
+                Quality = QualityParser.ParseQuality(title),
+                Languages = LanguageParser.ParseLanguages(title)
+            };
+        }
+
+        private static bool TeamsMatch(string title, Episode game)
+        {
+            var teams = game.Title.Split(" at ");
+            var abbreviations = Regex.Match(Path.GetFileNameWithoutExtension(game.NflMetaFilename), @" - ([A-Za-z0-9-]+) at ([A-Za-z0-9-]+)$");
+            return teams.Length == 2 && abbreviations.Success &&
+                HasTeam(title, teams[0], abbreviations.Groups[1].Value) &&
+                HasTeam(title, teams[1], abbreviations.Groups[2].Value);
+        }
+
+        private static bool HasTeam(string title, string name, string abbreviation)
+        {
+            var full = Normalize(name);
+            var nickname = full.Split(' ').Last();
+            return new[] { full, nickname, Normalize(abbreviation) }.Any(alias =>
+                (" " + title + " ").Contains(" " + alias + " ", StringComparison.Ordinal));
+        }
+
+        private static string Normalize(string value) => Regex.Replace(value.ToLowerInvariant(), "[^a-z0-9]+", " ").Trim();
+    }
+}

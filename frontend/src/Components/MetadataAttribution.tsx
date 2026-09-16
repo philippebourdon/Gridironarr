@@ -3,11 +3,19 @@ import Link from 'Components/Link/Link';
 import translate from 'Utilities/String/translate';
 import styles from './MetadataAttribution.css';
 
-export default function MetadataAttribution() {
+interface MetadataAttributionProps {
+  provider?: string;
+  to?: string;
+}
+
+export default function MetadataAttribution({
+  provider = 'TheTVDB',
+  to = '/settings/metadatasource',
+}: MetadataAttributionProps) {
   return (
     <div className={styles.container}>
-      <Link className={styles.attribution} to="/settings/metadatasource">
-        {translate('MetadataProvidedBy', { provider: 'TheTVDB' })}
+      <Link className={styles.attribution} to={to}>
+        {translate('MetadataProvidedBy', { provider })}
       </Link>
     </div>
   );

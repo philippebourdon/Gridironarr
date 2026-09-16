@@ -60,6 +60,25 @@ namespace NzbDrone.Core.IndexerSearch
         {
             var series = _seriesService.GetSeries(episode.SeriesId);
 
+            if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(series.TvdbId))
+            {
+                if (!interactiveSearch)
+                {
+                    throw new InvalidOperationException("NFL games require interactive release selection.");
+                }
+
+                var search = new SpecialEpisodeSearchCriteria
+                {
+                    Series = series,
+                    Episodes = new List<Episode> { episode },
+                    SceneTitles = new List<string> { series.Title },
+                    EpisodeQueryTitles = new[] { $"NFL {episode.AirDate} {episode.Title}" },
+                    UserInvokedSearch = true,
+                    InteractiveSearch = true
+                };
+                return DeDupeDecisions(await Dispatch(indexer => indexer.Fetch(search), search));
+            }
+
             if (series.SeriesType == SeriesTypes.Daily)
             {
                 if (string.IsNullOrWhiteSpace(episode.AirDate))

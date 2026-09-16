@@ -86,6 +86,11 @@ namespace NzbDrone.Core.Download
 
         private void RemoveFromDownloadClient(TrackedDownload trackedDownload, IDownloadClient downloadClient)
         {
+            if (trackedDownload.RemoteEpisode?.Series != null && MetadataSource.NflMeta.NflMetaCatalog.IsSeason(trackedDownload.RemoteEpisode.Series.TvdbId))
+            {
+                return;
+            }
+
             try
             {
                 _logger.Debug("[{0}] Removing download from {1} history", trackedDownload.DownloadItem.Title, trackedDownload.DownloadItem.DownloadClientInfo.Name);

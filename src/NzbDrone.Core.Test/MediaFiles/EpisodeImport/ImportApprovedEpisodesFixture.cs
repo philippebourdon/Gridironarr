@@ -196,6 +196,27 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
         }
 
         [Test]
+        public void nfl_import_requires_explicit_manual_approval()
+        {
+            var decision = _approvedDecisions.First();
+            decision.LocalEpisode.Series.TvdbId = -2025;
+            var result = Subject.Import(new List<ImportDecision> { decision }, true);
+            result.Should().OnlyContain(r => r.Result != ImportResultType.Imported);
+            Mocker.GetMock<IUpgradeMediaFiles>().Verify(v => v.UpgradeEpisodeFile(It.IsAny<EpisodeFile>(), It.IsAny<LocalEpisode>(), It.IsAny<bool>()), Times.Never());
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void nfl_manual_import_preserves_source_even_when_move_is_requested()
+        {
+            GivenNewDownload();
+            var decision = _approvedDecisions.First();
+            decision.LocalEpisode.Series.TvdbId = -2025;
+            Subject.Import(new List<ImportDecision> { decision }, true, _downloadClientItem, ImportMode.Move, true);
+            Mocker.GetMock<IUpgradeMediaFiles>().Verify(v => v.UpgradeEpisodeFile(It.IsAny<EpisodeFile>(), decision.LocalEpisode, true), Times.Once());
+        }
+
+        [Test]
         public void should_copy_when_cannot_move_files_downloads()
         {
             GivenNewDownload();

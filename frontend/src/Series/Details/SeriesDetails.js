@@ -229,6 +229,7 @@ class SeriesDetails extends Component {
       overviewHeight
     } = this.state;
 
+    const isNflMeta = tvdbId <= -1920 && tvdbId >= -2100;
     const statusDetails = getSeriesStatusDetails(status);
     const runningYears = status === 'ended' ? `${year}-${getDateYear(lastAired)}` : `${year}-`;
 
@@ -626,7 +627,10 @@ class SeriesDetails extends Component {
                   </div>
                 </Measure>
 
-                <MetadataAttribution />
+                <MetadataAttribution
+                  provider={isNflMeta ? 'NFLMeta' : 'TheTVDB'}
+                  to={isNflMeta ? 'https://nflmeta.org/plex/setup' : '/settings/metadatasource'}
+                />
               </div>
             </div>
           </div>

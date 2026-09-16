@@ -33,6 +33,13 @@ namespace NzbDrone.Core.Tv
             var failCount = 0;
 
             var existingEpisodes = _episodeService.GetEpisodeBySeries(series.Id);
+            if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(series.TvdbId) && existingEpisodes.Any(old =>
+                !remoteEpisodes.Any(e => e.NflMetaGameKey == old.NflMetaGameKey &&
+                    e.SeasonNumber == old.SeasonNumber && e.EpisodeNumber == old.EpisodeNumber)))
+            {
+                throw new System.IO.InvalidDataException("NFLMeta refresh lost a game or changed a persisted Plex slot; manual review required.");
+            }
+
             var seasons = series.Seasons;
             var hasExisting = existingEpisodes.Any();
 
@@ -77,6 +84,8 @@ namespace NzbDrone.Core.Tv
 
                     episodeToUpdate.SeriesId = series.Id;
                     episodeToUpdate.TvdbId = episode.TvdbId;
+                    episodeToUpdate.NflMetaGameKey = episode.NflMetaGameKey;
+                    episodeToUpdate.NflMetaFilename = episode.NflMetaFilename;
                     episodeToUpdate.EpisodeNumber = episode.EpisodeNumber;
                     episodeToUpdate.SeasonNumber = episode.SeasonNumber;
                     episodeToUpdate.AbsoluteEpisodeNumber = episode.AbsoluteEpisodeNumber;

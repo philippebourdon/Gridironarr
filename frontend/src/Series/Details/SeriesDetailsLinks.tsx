@@ -13,6 +13,22 @@ type SeriesDetailsLinksProps = Pick<
 function SeriesDetailsLinks(props: SeriesDetailsLinksProps) {
   const { tvdbId, tvMazeId, imdbId, tmdbId } = props;
 
+  if (tvdbId <= -1920 && tvdbId >= -2100) {
+    return (
+      <div className={styles.links}>
+        <Link className={styles.link} to="https://nflmeta.org/plex/setup">
+          <Label
+            className={styles.linkLabel}
+            kind={kinds.INFO}
+            size={sizes.LARGE}
+          >
+            NFLMeta
+          </Label>
+        </Link>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.links}>
       <Link

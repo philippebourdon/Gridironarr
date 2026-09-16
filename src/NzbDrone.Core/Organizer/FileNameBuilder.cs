@@ -135,6 +135,16 @@ namespace NzbDrone.Core.Organizer
 
         private string BuildFileName(List<Episode> episodes, Series series, EpisodeFile episodeFile, string extension, int maxPath, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null)
         {
+            if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(series.TvdbId))
+            {
+                if (episodes.Count != 1 || string.IsNullOrWhiteSpace(episodes[0].NflMetaFilename))
+                {
+                    throw new NamingFormatException("NFL naming requires one game with a published provider filename.");
+                }
+
+                return Path.GetFileNameWithoutExtension(episodes[0].NflMetaFilename) + extension;
+            }
+
             if (namingConfig == null)
             {
                 namingConfig = _namingConfigService.GetConfig();
@@ -232,6 +242,18 @@ namespace NzbDrone.Core.Organizer
         {
             Ensure.That(extension, () => extension).IsNotNullOrWhiteSpace();
 
+            if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(series.TvdbId))
+            {
+                if (episodes.Count != 1 || string.IsNullOrWhiteSpace(episodes[0].NflMetaFilename))
+                {
+                    throw new NamingFormatException("NFL imports require exactly one game with a published provider filename.");
+                }
+
+                var canonical = episodes[0].NflMetaFilename;
+                var relative = canonical.Substring(canonical.IndexOf('/') + 1);
+                return Path.Combine(series.Path, Path.ChangeExtension(relative, extension));
+            }
+
             var seasonPath = BuildSeasonPath(series, episodes.First().SeasonNumber);
             var remainingPathLength = LongPathSupport.MaxFilePathLength - seasonPath.GetByteCount() - 1;
             var fileName = BuildFileName(episodes, series, episodeFile, extension, remainingPathLength, namingConfig, customFormats);
@@ -241,6 +263,11 @@ namespace NzbDrone.Core.Organizer
 
         public string BuildSeasonPath(Series series, int seasonNumber)
         {
+            if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(series.TvdbId))
+            {
+                return Path.Combine(series.Path, $"Season {seasonNumber:00}");
+            }
+
             var path = series.Path;
 
             if (series.SeasonFolder)
@@ -257,6 +284,11 @@ namespace NzbDrone.Core.Organizer
 
         public string GetSeriesFolder(Series series, NamingConfig namingConfig = null)
         {
+            if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(series.TvdbId))
+            {
+                return $"NFL {-series.TvdbId}";
+            }
+
             if (namingConfig == null)
             {
                 namingConfig = _namingConfigService.GetConfig();

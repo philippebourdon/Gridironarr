@@ -17,6 +17,9 @@ namespace NzbDrone.Test.Common
 
         protected static void InitLogging()
         {
+            // Initialize the logger factory before installing test targets. Its static
+            // constructor otherwise clears the first fixture's logging configuration.
+            System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(NzbDroneLogger).TypeHandle);
             new StartupContext();
 
             if (LogManager.Configuration == null || LogManager.Configuration.AllTargets.None(c => c is ExceptionVerification))

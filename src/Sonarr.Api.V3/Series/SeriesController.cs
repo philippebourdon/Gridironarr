@@ -102,7 +102,7 @@ namespace Sonarr.Api.V3.Series
                 .SetValidator(qualityProfileExistsValidator);
 
             PostValidator.RuleFor(s => s.Title).NotEmpty();
-            PostValidator.RuleFor(s => s.TvdbId).GreaterThan(0).SetValidator(seriesExistsValidator);
+            PostValidator.RuleFor(s => s.TvdbId).Must(id => id > 0 || NzbDrone.Core.MetadataSource.NflMeta.NflMetaCatalog.IsSeason(id)).SetValidator(seriesExistsValidator);
         }
 
         [HttpGet]

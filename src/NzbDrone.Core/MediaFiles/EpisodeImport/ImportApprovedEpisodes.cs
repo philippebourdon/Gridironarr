@@ -20,6 +20,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
     public interface IImportApprovedEpisodes
     {
         List<ImportResult> Import(List<ImportDecision> decisions, bool newDownload, DownloadClientItem downloadClientItem = null, ImportMode importMode = ImportMode.Auto);
+        List<ImportResult> Import(List<ImportDecision> decisions, bool newDownload, DownloadClientItem downloadClientItem, ImportMode importMode, bool manualApproval);
     }
 
     public class ImportApprovedEpisodes : IImportApprovedEpisodes
@@ -57,6 +58,11 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
 
         public List<ImportResult> Import(List<ImportDecision> decisions, bool newDownload, DownloadClientItem downloadClientItem = null, ImportMode importMode = ImportMode.Auto)
         {
+            return Import(decisions, newDownload, downloadClientItem, importMode, false);
+        }
+
+        public List<ImportResult> Import(List<ImportDecision> decisions, bool newDownload, DownloadClientItem downloadClientItem, ImportMode importMode, bool manualApproval)
+        {
             var qualifiedImports = decisions
                 .Where(decision => decision.Approved)
                 .GroupBy(decision => decision.LocalEpisode.Series.Id)
@@ -75,6 +81,11 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
 
                 try
                 {
+                    if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(localEpisode.Series.TvdbId) && newDownload && !manualApproval)
+                    {
+                        throw new InvalidOperationException("NFL recordings require explicit manual import approval.");
+                    }
+
                     // check if already imported
                     if (importResults.SelectMany(r => r.ImportDecision.LocalEpisode.Episodes)
                                          .Select(e => e.Id)
@@ -149,6 +160,11 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
                         case ImportMode.Copy:
                             copyOnly = true;
                             break;
+                    }
+
+                    if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(localEpisode.Series.TvdbId))
+                    {
+                        copyOnly = true;
                     }
 
                     if (newDownload)

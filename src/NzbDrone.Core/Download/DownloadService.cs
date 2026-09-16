@@ -52,6 +52,12 @@ namespace NzbDrone.Core.Download
 
         public async Task DownloadReport(RemoteEpisode remoteEpisode, int? downloadClientId)
         {
+            if (remoteEpisode.Series != null && MetadataSource.NflMeta.NflMetaCatalog.IsSeason(remoteEpisode.Series.TvdbId) &&
+                (remoteEpisode.ReleaseSource != ReleaseSourceType.InteractiveSearch || remoteEpisode.Episodes.Exists(e => e.HasFile)))
+            {
+                throw new InvalidOperationException("NFL games require manual release selection and cannot replace an existing recording.");
+            }
+
             var filterBlockedClients = remoteEpisode.Release.PendingReleaseReason == PendingReleaseReason.DownloadClientUnavailable;
 
             var tags = remoteEpisode.Series?.Tags;

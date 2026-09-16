@@ -44,6 +44,11 @@ namespace NzbDrone.Core.MediaFiles
                                             .GroupBy(e => e.Id)
                                             .ToList();
 
+            if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(localEpisode.Series.TvdbId) && existingFiles.Any())
+            {
+                throw new IOException("An NFL recording already exists. Replacements and alternate editions require review.");
+            }
+
             var rootFolder = _diskProvider.GetParentFolder(localEpisode.Series.Path);
 
             // If there are existing episode files and the root folder is missing, throw, so the old file isn't left behind during the import process.

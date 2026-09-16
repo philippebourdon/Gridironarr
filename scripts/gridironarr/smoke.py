@@ -1,0 +1,243 @@
+#!/usr/bin/env python3
+"""Exercise the actual Sonarr fork against loopback-only download fixtures."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import secrets
+import socket
+import sqlite3
+import subprocess
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from xml.sax.saxutils import escape
+
+ROOT = Path(__file__).resolve().parents[2]
+TITLE = 'NFL.2025.12.07.Pittsburgh.Steelers.at.Baltimore.Ravens.720p.HDTV-LAB'
+CATALOG = ROOT / 'scripts/gridironarr/fixtures/catalog.json'
+
+
+def free_port():
+    with socket.socket() as sock:
+        sock.bind(('127.0.0.1', 0))
+        return sock.getsockname()[1]
+
+
+class Fixture(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def send(self, data, content_type='application/json'):
+        payload = json.dumps(data).encode() if content_type == 'application/json' else data.encode()
+        self.send_response(200)
+        self.send_header('Content-Type', content_type)
+        self.send_header('Content-Length', str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
+
+    def do_POST(self):
+        self.rfile.read(int(self.headers.get('Content-Length', 0)))
+        self.do_GET()
+
+    def do_GET(self):
+        args = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+        mode = args.get('mode', [''])[0]
+        state = self.server.state
+        if mode:
+            state['calls'].append(mode)
+            if mode == 'version':
+                return self.send({'version': '4.4.1'})
+            if mode == 'get_config':
+                return self.send({'config': {'misc': {'complete_dir': str(state['downloads']), 'tv_categories': [], 'movie_categories': [], 'date_categories': [], 'history_retention': '0'}, 'categories': [{'name': 'gridironarr', 'dir': '', 'pp': '3'}], 'sorters': []}})
+            if mode == 'fullstatus':
+                return self.send({'status': {'completedir': str(state['downloads'])}})
+            if mode == 'addfile':
+                state['submitted'] += 1
+                return self.send({'status': True, 'nzo_ids': ['GRIDIRONARR_FIXTURE_1']})
+            if mode == 'queue':
+                slots = []
+                if state['submitted'] and not state['complete']:
+                    slots = [{'nzo_id': 'GRIDIRONARR_FIXTURE_1', 'filename': TITLE, 'cat': 'gridironarr', 'status': 'Downloading', 'mb': '10', 'mbleft': '5', 'timeleft': '0:00:01'}]
+                return self.send({'queue': {'slots': slots, 'paused': False}})
+            if mode == 'history':
+                slots = []
+                if state['submitted'] and state['complete']:
+                    slots = [{'nzo_id': 'GRIDIRONARR_FIXTURE_1', 'name': TITLE, 'nzb_name': TITLE + '.nzb', 'category': 'gridironarr', 'status': 'Completed', 'storage': str(state['downloads']), 'bytes': state['video'].stat().st_size, 'download_time': 1, 'fail_message': ''}]
+                return self.send({'history': {'slots': slots, 'paused': False}})
+            raise AssertionError('Unexpected fixture SAB mode: ' + mode)
+        action = args.get('t', [''])[0]
+        if action == 'caps':
+            return self.send('<caps><server version="1"/><limits max="100" default="100"/><retention days="9999"/><searching><search available="yes" supportedParams="q"/><tv-search available="yes" supportedParams="q,season,ep"/></searching><categories><category id="5000" name="TV"><subcat id="5030" name="TV/SD"/><subcat id="5040" name="TV/HD"/></category></categories></caps>', 'application/xml')
+        if self.path.startswith('/download'):
+            return self.send('<?xml version="1.0"?><nzb xmlns="http://www.newzbin.com/DTD/2003/nzb"><file poster="fixture" date="1765126800" subject="fixture"><groups><group>alt.binaries.fixture</group></groups><segments><segment bytes="1" number="1">disposable-fixture</segment></segments></file></nzb>', 'application/x-nzb')
+        state['queries'].append(args)
+        items = []
+        for index, title in enumerate([TITLE, TITLE.replace('Baltimore.Ravens', 'Cleveland.Browns'), TITLE + '.Highlights']):
+            link = f'http://127.0.0.1:{self.server.server_port}/download?id={index}'
+            items.append(f'<item><title>{escape(title)}</title><guid isPermaLink="false">fixture-{index}</guid><link>{escape(link)}</link><pubDate>Mon, 08 Dec 2025 12:00:00 +0000</pubDate><category>TV &gt; HD</category><enclosure url="{escape(link)}" length="1000000000" type="application/x-nzb"/><newznab:attr name="size" value="1000000000"/><newznab:attr name="category" value="5040"/></item>')
+        self.send('<rss version="2.0" xmlns:newznab="http://www.newznab.com/DTD/2010/feeds/attributes/"><channel><title>Gridironarr fixtures</title><description>Disposable fixtures</description><link>http://127.0.0.1</link><newznab:response offset="0" total="3"/>' + ''.join(items) + '</channel></rss>', 'application/xml')
+
+
+class Lab:
+    def __init__(self, directory, port, reuse_baseline=False):
+        self.directory = directory
+        self.port = port
+        self.process = None
+        self.key = secrets.token_hex(16)
+        self.appdata = directory / 'appdata'
+        self.appdata.mkdir(parents=True)
+        if reuse_baseline:
+            baseline = ROOT / '_temp/gridironarr-lab/baseline'
+            with sqlite3.connect('file:' + str(baseline / 'sonarr.db') + '?mode=ro', uri=True) as source:
+                for table in ['Series', 'Indexers', 'DownloadClients', 'RootFolders']:
+                    assert source.execute('SELECT COUNT(*) FROM ' + table).fetchone()[0] == 0, 'Baseline is not empty'
+                with sqlite3.connect(self.appdata / 'sonarr.db') as target:
+                    source.backup(target)
+            with sqlite3.connect('file:' + str(baseline / 'logs.db') + '?mode=ro', uri=True) as source:
+                with sqlite3.connect(self.appdata / 'logs.db') as target:
+                    source.backup(target)
+
+        self.appdata.joinpath('config.xml').write_text(f'<Config><BindAddress>127.0.0.1</BindAddress><Port>{port}</Port><EnableSsl>False</EnableSsl><LaunchBrowser>False</LaunchBrowser><AuthenticationMethod>External</AuthenticationMethod><ApiKey>{self.key}</ApiKey><AnalyticsEnabled>False</AnalyticsEnabled><UpdateAutomatically>False</UpdateAutomatically><InstanceName>Gridironarr fixture lab</InstanceName></Config>')
+        # Fresh database migration takes several minutes on some filesystems.
+        self.log = directory.joinpath('application.log').open('a')
+
+    def api(self, path, data=None, method=None):
+        request = urllib.request.Request(f'http://127.0.0.1:{self.port}/api/v3/{path}', data=json.dumps(data).encode() if data is not None else None, headers={'X-Api-Key': self.key, 'Content-Type': 'application/json'}, method=method)
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                raw = response.read()
+                return json.loads(raw) if raw else None
+        except urllib.error.HTTPError as exc:
+            # Requests carry only generated lab credentials; do not print response config.
+            raise RuntimeError(f'{method or ("POST" if data is not None else "GET")} {path}: HTTP {exc.code}: {exc.read().decode()[:1500]}') from None
+
+    def start(self):
+        env = dict(os.environ, DOTNET_ROOT=str(ROOT / '_temp/gridironarr-tools/dotnet'), GRIDIRONARR_CATALOG_FILE=str(CATALOG))
+        self.process = subprocess.Popen([str(ROOT / '_output/net6.0/linux-x64/Sonarr'), '-nobrowser', '-data=' + str(self.appdata)], cwd=ROOT, env=env, stdout=self.log, stderr=subprocess.STDOUT)
+        for _ in range(240):
+            if self.process.poll() is not None:
+                raise RuntimeError('Application exited; inspect ' + str(self.directory / 'application.log'))
+            try:
+                self.api('system/status')
+                return
+            except (OSError, RuntimeError):
+                time.sleep(1)
+        raise RuntimeError('Application startup timed out')
+
+    def stop(self):
+        if self.process and self.process.poll() is None:
+            self.process.terminate()
+            self.process.wait(timeout=30)
+
+    def command(self, name, **kwargs):
+        command = self.api('command', dict(name=name, **kwargs))
+        for _ in range(120):
+            result = self.api('command/' + str(command['id']))
+            if result['status'] in ['completed', 'failed']:
+                if result['status'] == 'failed':
+                    raise RuntimeError(name + ' failed: ' + str(result.get('exception', result.get('message'))))
+                return result
+            time.sleep(0.5)
+        raise RuntimeError(name + ' timed out')
+
+
+def configure_provider(lab, kind, implementation, values, **properties):
+    provider = next(p for p in lab.api(kind + '/schema') if p['implementation'] == implementation)
+    provider.update(properties, name='Gridironarr fixture ' + implementation)
+    for field in provider['fields']:
+        if field['name'] in values:
+            field['value'] = values[field['name']]
+    return lab.api(kind, provider)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--keep-running', action='store_true', help='Keep the loopback lab open after validation, until interrupted')
+    parser.add_argument('--reuse-baseline', action='store_true', help='Seed from the verified empty local baseline for faster reruns')
+    options = parser.parse_args()
+    directory = ROOT / '_temp/gridironarr-lab' / ('smoke-' + time.strftime('%Y%m%d-%H%M%S'))
+    directory.mkdir(parents=True)
+    downloads = directory / 'downloads'
+    downloads.mkdir()
+    video = downloads / (TITLE + '.mkv')
+    subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'testsrc2=size=1280x720:rate=30', '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=48000', '-t', '5', '-c:v', 'libx264', '-preset', 'ultrafast', '-c:a', 'aac', str(video)], check=True)
+    fixture = ThreadingHTTPServer(('127.0.0.1', 0), Fixture)
+    fixture.state = dict(downloads=downloads, video=video, submitted=0, complete=False, calls=[], queries=[])
+    threading.Thread(target=fixture.serve_forever, daemon=True).start()
+    lab = Lab(directory, free_port(), options.reuse_baseline)
+    print('Lab artifacts:', directory, flush=True)
+    try:
+        lab.start()
+        print('Application and API ready', flush=True)
+        with urllib.request.urlopen(f'http://127.0.0.1:{lab.port}/') as response:
+            assert response.status == 200
+        library = directory / 'library'
+        library.mkdir()
+        lab.api('rootfolder', {'path': str(library)})
+        config = lab.api('config/downloadclient')
+        config['enableCompletedDownloadHandling'] = True
+        config['removeCompletedDownloads'] = False
+        config['autoRedownloadFailed'] = False
+        lab.api('config/downloadclient', config, 'PUT')
+        indexer = configure_provider(lab, 'indexer', 'Newznab', {'baseUrl': f'http://127.0.0.1:{fixture.server_port}', 'apiPath': '/api', 'apiKey': 'fixture-key', 'categories': [5040]}, enableRss=False, enableAutomaticSearch=False, enableInteractiveSearch=True)
+        configure_provider(lab, 'downloadclient', 'Sabnzbd', {'host': '127.0.0.1', 'port': fixture.server_port, 'apiKey': 'fixture-key', 'tvCategory': 'gridironarr'}, enable=True, removeCompletedDownloads=False, removeFailedDownloads=False)
+        profiles = lab.api('qualityprofile')
+        series = lab.api('series/lookup?term=nfl%3A2025')[0]
+        series.update(rootFolderPath=str(library), qualityProfileId=profiles[0]['id'], monitored=False, seasonFolder=True, addOptions={'monitor': 'none', 'searchForMissingEpisodes': False, 'searchForCutoffUnmetEpisodes': False})
+        series = lab.api('series', series)
+        lab.command('RefreshSeries', seriesId=series['id'])
+        episodes = lab.api('episode?seriesId=' + str(series['id']))
+        assert len(episodes) == 1 and episodes[0]['nflMetaGameKey'] == 'game-reg-476'
+        game = episodes[0]
+        releases = lab.api('release?episodeId=' + str(game['id']))
+        directory.joinpath('search-results.json').write_text(json.dumps(releases, indent=2))
+        selected = next(r for r in releases if r['title'] == TITLE)
+        assert selected['episodeNumbers'] == [7], selected
+        assert all(r.get('rejected') or r.get('rejections') for r in releases if r['title'] != TITLE), releases
+        print('NFLMeta game and football release matching verified', flush=True)
+        lab.api('release', {'guid': selected['guid'], 'indexerId': indexer['id']})
+        assert fixture.state['submitted'] == 1
+        lab.command('RefreshMonitoredDownloads')
+        fixture.state['complete'] = True
+        lab.command('RefreshMonitoredDownloads')
+        assert 'history' in fixture.state['calls'] and 'queue' in fixture.state['calls']
+        assert not list(library.rglob('*.mkv')), 'Imported before manual approval'
+        print('Native SABnzbd adapter submitted and observed fixture completion', flush=True)
+        request = dict(path=str(video), folderName=TITLE, seriesId=series['id'], episodeIds=[game['id']], quality=selected['quality'], languages=[{'id': 1, 'name': 'English'}], releaseGroup='LAB', downloadId='GRIDIRONARR_FIXTURE_1')
+        lab.command('ManualImport', files=[request], importMode='copy')
+        destination = library / json.loads(CATALOG.read_text())['games'][0]['filename']
+        assert destination.exists(), 'Import did not create canonical destination'
+        digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+        assert video.exists() and digest(video) == digest(destination)
+        imported = lab.api('episode/' + str(game['id']))
+        assert imported['hasFile']
+        media = lab.api('episodefile/' + str(imported['episodeFileId']))
+        assert media['mediaInfo']['resolution'] == '1280x720'
+        subprocess.run(['ffmpeg', '-hide_banner', '-v', 'error', '-i', str(destination), '-f', 'null', '-'], check=True)
+        before = digest(destination)
+        lab.stop()
+        lab.start()
+        lab.command('RefreshMonitoredDownloads')
+        lab.command('ManualImport', files=[request], importMode='copy')
+        assert len(list(library.rglob('*.mkv'))) == 1 and digest(destination) == before and video.exists()
+        assert len(lab.api('episodefile?seriesId=' + str(series['id']))) == 1
+        report = {'result': 'passed', 'gameKey': game['nflMetaGameKey'], 'canonicalFilename': str(destination.relative_to(library)), 'sha256': before, 'sourcePreserved': True, 'restartRepeatPreservedSingleFile': True, 'sabSubmissions': fixture.state['submitted'], 'resolution': media['mediaInfo']['resolution'], 'videoCodec': media['mediaInfo']['videoCodec'], 'videoFps': media['mediaInfo']['videoFps'], 'audioCodec': media['mediaInfo']['audioCodec'], 'durationSeconds': 5, 'note': 'Generated test video; not a complete football broadcast', 'appUrl': f'http://127.0.0.1:{lab.port}'}
+        directory.joinpath('report.json').write_text(json.dumps(report, indent=2) + '\n')
+        print(json.dumps(report, indent=2), flush=True)
+        if options.keep_running:
+            print('Loopback fixture lab remains open; Ctrl+C stops it.', flush=True)
+            while True:
+                time.sleep(1)
+    finally:
+        lab.stop()
+        fixture.shutdown()
+        lab.log.close()
+
+
+if __name__ == '__main__':
+    main()

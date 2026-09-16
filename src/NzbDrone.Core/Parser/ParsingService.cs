@@ -118,6 +118,17 @@ namespace NzbDrone.Core.Parser
 
         public RemoteEpisode Map(ParsedEpisodeInfo parsedEpisodeInfo, int tvdbId, int tvRageId, string imdbId, SearchCriteriaBase searchCriteria = null)
         {
+            if (searchCriteria?.Series != null && MetadataSource.NflMeta.NflMetaCatalog.IsSeason(searchCriteria.Series.TvdbId))
+            {
+                return new RemoteEpisode
+                {
+                    ParsedEpisodeInfo = parsedEpisodeInfo,
+                    Series = searchCriteria.Series,
+                    Episodes = searchCriteria.Episodes.Where(e => e.SeasonNumber == parsedEpisodeInfo.SeasonNumber && parsedEpisodeInfo.EpisodeNumbers.Contains(e.EpisodeNumber)).ToList(),
+                    Languages = parsedEpisodeInfo.Languages
+                };
+            }
+
             return Map(parsedEpisodeInfo, tvdbId, tvRageId, imdbId, null, searchCriteria);
         }
 

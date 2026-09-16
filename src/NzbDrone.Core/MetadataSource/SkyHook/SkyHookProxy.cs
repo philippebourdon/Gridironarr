@@ -11,6 +11,7 @@ using NzbDrone.Core.DataAugmentation.DailySeries;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.MediaCover;
+using NzbDrone.Core.MetadataSource.NflMeta;
 using NzbDrone.Core.MetadataSource.SkyHook.Resource;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Tv;
@@ -41,6 +42,11 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
 
         public Tuple<Series, List<Episode>> GetSeriesInfo(int tvdbSeriesId)
         {
+            if (NflMetaCatalog.IsSeason(tvdbSeriesId))
+            {
+                return NflMetaCatalog.GetSeason(-tvdbSeriesId);
+            }
+
             var httpRequest = _requestBuilder.Create()
                                              .SetSegment("route", "shows")
                                              .Resource(tvdbSeriesId.ToString())
@@ -106,6 +112,11 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
 
         public List<Series> SearchForNewSeries(string title)
         {
+            if (title.StartsWith("nfl:", StringComparison.OrdinalIgnoreCase) && int.TryParse(title.Substring(4).Trim(), out var year))
+            {
+                return new List<Series> { NflMetaCatalog.GetSeason(year).Item1 };
+            }
+
             try
             {
                 var lowerTitle = title.ToLowerInvariant();

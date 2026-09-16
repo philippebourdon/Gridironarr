@@ -491,7 +491,9 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
                 var file = message.Files[i];
                 var series = _seriesService.GetSeries(file.SeriesId);
                 var episodes = _episodeService.GetEpisodes(file.EpisodeIds);
-                var fileEpisodeInfo = Parser.Parser.ParsePath(file.Path) ?? new ParsedEpisodeInfo();
+                var fileEpisodeInfo = (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(series.TvdbId)
+                    ? MetadataSource.NflMeta.NflMetaReleaseParser.Parse(Path.GetFileName(file.Path), series, episodes)
+                    : Parser.Parser.ParsePath(file.Path)) ?? new ParsedEpisodeInfo();
                 var existingFile = series.Path.IsParentPath(file.Path);
 
                 TrackedDownload trackedDownload = null;
@@ -536,6 +538,16 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
                 localEpisode.IndexerFlags = (IndexerFlags)file.IndexerFlags;
                 localEpisode.ReleaseType = file.ReleaseType;
 
+                if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(series.TvdbId))
+                {
+                    if (episodes.Count != 1 || episodes[0].SeriesId != series.Id || episodes[0].NflMetaGameKey == null ||
+                        localEpisode.MediaInfo == null || localEpisode.MediaInfo.Width <= 0 || localEpisode.MediaInfo.RunTime.TotalSeconds <= 0 ||
+                        (file.DownloadId.IsNotNullOrWhiteSpace() && (trackedDownload == null || trackedDownload.DownloadItem.Status != DownloadItemStatus.Completed)))
+                    {
+                        throw new InvalidOperationException("NFL import requires one matching game, readable video, and a completed tracked download.");
+                    }
+                }
+
                 localEpisode.CustomFormats = _formatCalculator.ParseCustomFormat(localEpisode);
                 localEpisode.CustomFormatScore = localEpisode.Series.QualityProfile?.Value.CalculateCustomFormatScore(localEpisode.CustomFormats) ?? 0;
 
@@ -545,11 +557,11 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
 
                 if (trackedDownload == null)
                 {
-                    imported.AddRange(_importApprovedEpisodes.Import(new List<ImportDecision> { importDecision }, !existingFile, null, message.ImportMode));
+                    imported.AddRange(_importApprovedEpisodes.Import(new List<ImportDecision> { importDecision }, !existingFile, null, message.ImportMode, true));
                 }
                 else
                 {
-                    var importResult = _importApprovedEpisodes.Import(new List<ImportDecision> { importDecision }, true, trackedDownload.DownloadItem, message.ImportMode).First();
+                    var importResult = _importApprovedEpisodes.Import(new List<ImportDecision> { importDecision }, true, trackedDownload.DownloadItem, message.ImportMode, true).First();
 
                     imported.Add(importResult);
 
@@ -587,10 +599,10 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
             foreach (var groupedTrackedDownload in importedTrackedDownload.GroupBy(i => i.TrackedDownload.DownloadItem.DownloadId).ToList())
             {
                 var trackedDownload = groupedTrackedDownload.First().TrackedDownload;
-                var importedSeries = imported.First().ImportDecision.LocalEpisode.Series;
-                var outputPath = trackedDownload.ImportItem.OutputPath.FullPath;
+                var importedSeries = groupedTrackedDownload.First().ImportResult.ImportDecision.LocalEpisode.Series;
+                var outputPath = trackedDownload.ImportItem?.OutputPath.FullPath ?? trackedDownload.DownloadItem.OutputPath.FullPath;
 
-                if (_diskProvider.FolderExists(outputPath))
+                if (!MetadataSource.NflMeta.NflMetaCatalog.IsSeason(importedSeries.TvdbId) && _diskProvider.FolderExists(outputPath))
                 {
                     if (_downloadedEpisodesImportService.ShouldDeleteFolder(
                             new DirectoryInfo(outputPath), importedSeries) &&

@@ -37,6 +37,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IEventAggregator _eventAggregator;
         private readonly IConfigService _configService;
         private readonly Logger _logger;
+        private readonly NzbDrone.Common.EnvironmentInfo.IAppFolderInfo _appFolderInfo;
 
         public EpisodeFileMovingService(IEpisodeService episodeService,
                                 IUpdateEpisodeFileService updateEpisodeFileService,
@@ -48,7 +49,8 @@ namespace NzbDrone.Core.MediaFiles
                                 IRootFolderService rootFolderService,
                                 IEventAggregator eventAggregator,
                                 IConfigService configService,
-                                Logger logger)
+                                Logger logger,
+                                NzbDrone.Common.EnvironmentInfo.IAppFolderInfo appFolderInfo)
         {
             _episodeService = episodeService;
             _updateEpisodeFileService = updateEpisodeFileService;
@@ -61,6 +63,7 @@ namespace NzbDrone.Core.MediaFiles
             _eventAggregator = eventAggregator;
             _configService = configService;
             _logger = logger;
+            _appFolderInfo = appFolderInfo;
         }
 
         public EpisodeFile MoveEpisodeFile(EpisodeFile episodeFile, Series series)
@@ -132,7 +135,11 @@ namespace NzbDrone.Core.MediaFiles
                 localEpisode.FileNameBeforeRename = episodeFile.RelativePath;
             }
 
-            if (localEpisode is not null && _scriptImportDecider.TryImport(episodeFilePath, destinationFilePath, localEpisode, episodeFile, mode) is var scriptImportDecision && scriptImportDecision != ScriptImportDecision.DeferMove)
+            if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(series.TvdbId))
+            {
+                MetadataSource.NflMeta.NflMetaImport.Copy(episodeFilePath, destinationFilePath, episodes.Single().NflMetaGameKey, Path.Combine(_appFolderInfo.AppDataFolder, "gridironarr-imports"));
+            }
+            else if (localEpisode is not null && _scriptImportDecider.TryImport(episodeFilePath, destinationFilePath, localEpisode, episodeFile, mode) is var scriptImportDecision && scriptImportDecision != ScriptImportDecision.DeferMove)
             {
                 if (scriptImportDecision == ScriptImportDecision.RenameRequested)
                 {

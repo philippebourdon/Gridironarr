@@ -76,9 +76,12 @@ namespace NzbDrone.Core.DecisionEngine
 
                 try
                 {
-                    var parsedEpisodeInfo = Parser.Parser.ParseTitle(report.Title);
+                    var footballSearch = searchCriteria?.Series != null && MetadataSource.NflMeta.NflMetaCatalog.IsSeason(searchCriteria.Series.TvdbId);
+                    var parsedEpisodeInfo = footballSearch
+                        ? MetadataSource.NflMeta.NflMetaReleaseParser.Parse(report.Title, searchCriteria.Series, searchCriteria.Episodes)
+                        : Parser.Parser.ParseTitle(report.Title);
 
-                    if (parsedEpisodeInfo == null || parsedEpisodeInfo.IsPossibleSpecialEpisode)
+                    if (!footballSearch && (parsedEpisodeInfo == null || parsedEpisodeInfo.IsPossibleSpecialEpisode))
                     {
                         var specialEpisodeInfo = _parsingService.ParseSpecialEpisodeTitle(parsedEpisodeInfo, report.Title, report.TvdbId, report.TvRageId, report.ImdbId, searchCriteria);
 
