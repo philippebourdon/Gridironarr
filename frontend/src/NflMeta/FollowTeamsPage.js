@@ -139,9 +139,9 @@ function FollowTeamsPage() {
       <PageContentBody>
         <p>Build one selection on the left, then click Apply. The selection controls clear and the saved team-season follow appears on the right.</p>
         {saving && <p>Updating monitored games…</p>}
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '24px', flexWrap: 'wrap', background: '#f4f7fb', padding: '20px', borderRadius: '8px' }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '24px', flexWrap: 'wrap', background: 'var(--themeDarkColor)', padding: '20px', border: '1px solid var(--borderColor)', borderRadius: '8px' }}>
           <div style={{ flex: '1 1 650px', minWidth: '320px' }}>
-            <h3 style={{ color: '#244b74', borderBottom: '2px solid #6aa6d8', paddingBottom: '6px' }}>Seasons</h3>
+            <h3 style={{ color: 'var(--sonarrBlue)', borderBottom: '2px solid var(--themeAlternateBlue)', paddingBottom: '6px' }}>Seasons</h3>
             <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
               <button className="btn btn-primary" type="button"
                 onClick={selectAllSeasons}
@@ -152,7 +152,7 @@ function FollowTeamsPage() {
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', maxWidth: '900px', marginBottom: '24px' }}>
               {seasons.map((season) => (
-                <label key={season.id} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 10px', background: selectedSeasons.includes(season.id) ? '#dff0ff' : '#ffffff', border: `1px solid ${selectedSeasons.includes(season.id) ? '#4d97d1' : '#c8d5e3'}`, borderRadius: '5px', color: '#17324d' }}>
+                <label key={season.id} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 10px', background: selectedSeasons.includes(season.id) ? 'var(--themeAlternateBlue)' : 'var(--inputBackgroundColor)', border: `1px solid ${selectedSeasons.includes(season.id) ? 'var(--sonarrBlue)' : 'var(--borderColor)'}`, borderRadius: '5px', color: 'var(--defaultColor)' }}>
                   <input type="checkbox" checked={selectedSeasons.includes(season.id)}
                     onChange={() => toggleSeason(season.id)}
                   />
@@ -165,14 +165,14 @@ function FollowTeamsPage() {
                 </label>
               ))}
             </div>
-            <h3 style={{ color: '#244b74', borderBottom: '2px solid #6aa6d8', paddingBottom: '6px' }}>Teams for {seasons.find((season) => season.id === activeSeasonId)?.year || 'selected season'}</h3>
+            <h3 style={{ color: 'var(--sonarrBlue)', borderBottom: '2px solid var(--themeAlternateBlue)', paddingBottom: '6px' }}>Teams for {seasons.find((season) => season.id === activeSeasonId)?.year || 'selected season'}</h3>
             <p>Choose a season and its teams. To use the same teams in several checked seasons, select them here and choose “Apply to selected years.”</p>
             <button className="btn btn-default" type="button"
               onClick={applyActiveToSelected} disabled={!selectedSeasons.length || !activeSeasonId}
             >Apply selection</button>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', maxWidth: '900px', marginTop: '12px' }}>
               {teams.map((team) => (
-                <label key={team} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px', background: activeTeams.includes(team) ? '#fff2cc' : '#ffffff', border: `1px solid ${activeTeams.includes(team) ? '#e0a800' : '#c8d5e3'}`, borderRadius: '5px', color: '#17324d' }}>
+                <label key={team} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px', background: activeTeams.includes(team) ? 'var(--selectedColor)' : 'var(--inputBackgroundColor)', border: `1px solid ${activeTeams.includes(team) ? 'var(--warningColor)' : 'var(--borderColor)'}`, borderRadius: '5px', color: 'var(--defaultColor)' }}>
                   <input type="checkbox" checked={activeTeams.includes(team)}
                     onChange={() => toggleTeam(team)}
                   />
@@ -181,11 +181,11 @@ function FollowTeamsPage() {
               ))}
             </div>
           </div>
-          <aside style={{ flex: '0 1 320px', minWidth: '280px', background: '#e7f7ee', border: '1px solid #67b587', borderRadius: '8px', padding: '16px', color: '#164b2d' }}>
-            <h3 style={{ color: '#176b3a', borderBottom: '2px solid #67b587', paddingBottom: '6px' }}>Currently monitoring</h3>
+          <aside style={{ flex: '0 1 320px', minWidth: '280px', background: 'var(--themeLightColor)', border: '1px solid var(--successColor)', borderRadius: '8px', padding: '16px', color: 'var(--defaultColor)' }}>
+            <h3 style={{ color: 'var(--successColor)', borderBottom: '2px solid var(--successColor)', paddingBottom: '6px' }}>Currently monitoring</h3>
             <p>Uncheck a card to stop following that team in that season.</p>
             {monitoringSelections.length ? monitoringSelections.map((selection) => (
-              <label key={`${selection.seasonId}-${selection.team}`} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '9px', marginBottom: '6px', background: '#ffffff', border: '1px solid #9bd2ae', borderRadius: '5px', color: '#164b2d' }}>
+              <label key={`${selection.seasonId}-${selection.team}`} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '9px', marginBottom: '6px', background: 'var(--inputBackgroundColor)', border: '1px solid var(--successColor)', borderRadius: '5px', color: 'var(--defaultColor)' }}>
                 <input type="checkbox" checked={true}
                   onChange={() => removeMonitoring(selection.seasonId, selection.team)}
                 />
