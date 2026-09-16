@@ -56,7 +56,9 @@ function Health() {
     (state: AppState) => state.settings.indexers.isTestingAll
   );
 
-  const healthIssues = !!items.length;
+  const notices = items.filter((item) => item.type.toLowerCase() === 'notice');
+  const issues = items.filter((item) => item.type.toLowerCase() !== 'notice');
+  const healthIssues = !!issues.length;
 
   const handleTestAllDownloadClientsPress = useCallback(() => {
     dispatch(testAllDownloadClients());
@@ -90,11 +92,23 @@ function Health() {
         </div>
       ) : null}
 
+      {notices.length ? (
+        <div>
+          <h3>Operating mode</h3>
+          {notices.map((item) => (
+            <Alert key={item.message} kind={kinds.INFO}>
+              {item.message}
+            </Alert>
+          ))}
+        </div>
+      ) : null}
+
       {healthIssues ? (
         <>
+          <h3>Needs attention</h3>
           <Table columns={columns}>
             <TableBody>
-              {items.map((item) => {
+              {issues.map((item) => {
                 const source = item.source;
 
                 let kind: IconProps['kind'] = kinds.WARNING;

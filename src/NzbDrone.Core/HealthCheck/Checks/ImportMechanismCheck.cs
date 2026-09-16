@@ -7,7 +7,9 @@ using NzbDrone.Core.Download;
 using NzbDrone.Core.Download.Clients.Nzbget;
 using NzbDrone.Core.Download.Clients.Sabnzbd;
 using NzbDrone.Core.Localization;
+using NzbDrone.Core.MetadataSource.NflMeta;
 using NzbDrone.Core.ThingiProvider.Events;
+using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.HealthCheck.Checks
 {
@@ -19,9 +21,12 @@ namespace NzbDrone.Core.HealthCheck.Checks
         private readonly IConfigService _configService;
         private readonly IProvideDownloadClient _provideDownloadClient;
 
-        public ImportMechanismCheck(IConfigService configService, IProvideDownloadClient provideDownloadClient, ILocalizationService localizationService)
+        private readonly ISeriesService _seriesService;
+
+        public ImportMechanismCheck(IConfigService configService, IProvideDownloadClient provideDownloadClient, ILocalizationService localizationService, ISeriesService seriesService)
             : base(localizationService)
         {
+            _seriesService = seriesService;
             _configService = configService;
             _provideDownloadClient = provideDownloadClient;
         }
@@ -81,6 +86,12 @@ namespace NzbDrone.Core.HealthCheck.Checks
 
             if (!_configService.EnableCompletedDownloadHandling)
             {
+                var seasons = _seriesService.GetAllSeries();
+                if (downloadClients.Any() && seasons?.Any() == true && seasons.All(s => NflMetaCatalog.IsSeason(s.TvdbId)))
+                {
+                    return new HealthCheck(GetType(), HealthCheckResult.Notice, "Manual import mode: Completed Download Handling is disabled. Completed NFL downloads remain in Activity → Queue for review. Manual Import copies approved files to a writable library destination.");
+                }
+
                 return new HealthCheck(GetType(),
                     HealthCheckResult.Warning,
                     _localizationService.GetLocalizedString("ImportMechanismHandlingDisabledHealthCheckMessage"),

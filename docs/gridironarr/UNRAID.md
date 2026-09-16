@@ -77,7 +77,8 @@ The owner authorized indexing the existing NFL recordings. Add this bind mount
 when recreating only `gridironarr-preview` (preserve all mounts above):
 
 ```sh
---mount 'type=bind,source=/mnt/user/TV Shows/NFL,target=/nfl-library,readonly'
+--mount 'type=bind,source=/mnt/user/TV Shows/NFL,target=/nfl-library,readonly' \
+-e GRIDIRONARR_READ_ONLY_LIBRARY=/nfl-library
 ```
 
 Register each existing `NFL <year>` folder as an explicit series `path`, using
@@ -94,3 +95,7 @@ Verify every expected recording is linked to its published NFLMeta identity,
 all seasons are unmonitored, and file paths/sizes/modification times are unchanged.
 No Plex connection or scan is needed. Completed download handling remains off;
 this library connection is for inventory, not importing new downloads into it.
+
+`GRIDIRONARR_READ_ONLY_LIBRARY` explicitly designates the browse-only root for
+informational health status. It does not grant write access or bypass import checks.
+An unexpected read-only mount outside that root remains an error.

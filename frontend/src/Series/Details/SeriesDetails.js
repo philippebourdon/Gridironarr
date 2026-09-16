@@ -203,6 +203,7 @@ class SeriesDetails extends Component {
       episodeFilesError,
       hasEpisodes,
       hasMonitoredEpisodes,
+      monitoredGameCount,
       hasEpisodeFiles,
       previousSeries,
       nextSeries,
@@ -230,6 +231,19 @@ class SeriesDetails extends Component {
     } = this.state;
 
     const isNflMeta = tvdbId <= -1920 && tvdbId >= -2100;
+    let monitorTitle = undefined;
+    let monitorLabel = monitored ? translate('Monitored') : translate('Unmonitored');
+
+    if (isNflMeta) {
+      monitorTitle = monitored ? 'Pause monitoring selected games' : 'Resume monitoring selected games';
+      if (isPopulated) {
+        const count = monitored ? monitoredGameCount : 0;
+        monitorLabel = `${count} ${count === 1 ? 'game' : 'games'} monitored`;
+        if (!monitored) {
+          monitorLabel += ` (${monitoredGameCount} selected, paused)`;
+        }
+      }
+    }
     const statusDetails = getSeriesStatusDetails(status);
     const runningYears = status === 'ended' ? `${year}-${getDateYear(lastAired)}` : `${year}-`;
 
@@ -298,7 +312,7 @@ class SeriesDetails extends Component {
             <PageToolbarSeparator />
 
             <PageToolbarButton
-              label={translate('SeriesMonitoring')}
+              label={isNflMeta ? 'Season monitoring options' : translate('SeriesMonitoring')}
               iconName={icons.MONITORED}
               onPress={this.onMonitorOptionsPress}
             />
@@ -353,6 +367,7 @@ class SeriesDetails extends Component {
                     <div className={styles.toggleMonitoredContainer}>
                       <MonitorToggleButton
                         className={styles.monitorToggleButton}
+                        title={monitorTitle}
                         monitored={monitored}
                         isSaving={isSaving}
                         size={40}
@@ -428,6 +443,8 @@ class SeriesDetails extends Component {
                   </div>
                 </div>
 
+                {isNflMeta ? <p>The full schedule is shown. Only monitored games are eligible for automatic searches. Use a game bookmark to change one game; week bookmarks change the whole week.</p> : null}
+
                 <div className={styles.detailsLabels}>
                   <Label
                     className={styles.detailsLabel}
@@ -501,7 +518,7 @@ class SeriesDetails extends Component {
                         size={17}
                       />
                       <span className={styles.qualityProfileName}>
-                        {monitored ? translate('Monitored') : translate('Unmonitored')}
+                        {monitorLabel}
                       </span>
                     </div>
                   </Label>
@@ -773,6 +790,7 @@ SeriesDetails.propTypes = {
   episodeFilesError: PropTypes.object,
   hasEpisodes: PropTypes.bool.isRequired,
   hasMonitoredEpisodes: PropTypes.bool.isRequired,
+  monitoredGameCount: PropTypes.number,
   hasEpisodeFiles: PropTypes.bool.isRequired,
   previousSeries: PropTypes.object.isRequired,
   nextSeries: PropTypes.object.isRequired,

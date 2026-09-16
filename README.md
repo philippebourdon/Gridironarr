@@ -9,10 +9,14 @@ approved imports.
 
 - Connect NFLMeta through **Settings → NFLMeta** and search individual matchups.
 - Add one game, browse the full season schedule, and monitor only your selection.
+  Season pages show the effective monitored-game count; week-wide changes ask
+  before replacing individual selections.
 - Search connected indexers interactively and send a chosen release to SABnzbd.
 - Review completed downloads, confirm the game and destination, and copy them
   into a writable library while preserving sources and refusing replacements.
 - Browse existing recordings through a read-only library mount.
+- See manual operation and designated read-only access under **Operating mode**,
+  with real failures kept under **Needs attention**.
 - View NFLMeta posters, week/playoff labels, accurate game dates, and calendar
   subscriptions. Unknown kickoff times are labeled rather than invented.
 

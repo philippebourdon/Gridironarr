@@ -30,7 +30,9 @@ function HealthStatus() {
     });
 
     return {
-      count: items.length,
+      count: items.filter(
+        (item) => item.type === 'error' || item.type === 'warning'
+      ).length,
       errors,
       warnings,
     };

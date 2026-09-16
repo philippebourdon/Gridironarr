@@ -9,6 +9,7 @@ import Menu from 'Components/Menu/Menu';
 import MenuButton from 'Components/Menu/MenuButton';
 import MenuContent from 'Components/Menu/MenuContent';
 import MenuItem from 'Components/Menu/MenuItem';
+import ConfirmModal from 'Components/Modal/ConfirmModal';
 import MonitorToggleButton from 'Components/MonitorToggleButton';
 import SpinnerIcon from 'Components/SpinnerIcon';
 import Table from 'Components/Table/Table';
@@ -78,6 +79,7 @@ class SeriesDetailsSeason extends Component {
       isManageEpisodesOpen: false,
       isHistoryModalOpen: false,
       isInteractiveSearchModalOpen: false,
+      pendingWeekMonitor: null,
       lastToggledEpisode: null
     };
   }
@@ -168,6 +170,21 @@ class SeriesDetailsSeason extends Component {
     this.props.onExpandPress(seasonNumber, !isExpanded);
   };
 
+  onMonitorWeekPress = (monitored) => {
+    if (this.props.isNfl) {
+      this.setState({ pendingWeekMonitor: monitored });
+    } else {
+      this.props.onMonitorSeasonPress(monitored);
+    }
+  };
+
+  onMonitorWeekCancel = () => this.setState({ pendingWeekMonitor: null });
+
+  onMonitorWeekConfirm = () => {
+    this.props.onMonitorSeasonPress(this.state.pendingWeekMonitor);
+    this.onMonitorWeekCancel();
+  };
+
   onMonitorEpisodePress = (episodeId, monitored, { shiftKey }) => {
     const lastToggled = this.state.lastToggledEpisode;
     const episodeIds = [episodeId];
@@ -208,7 +225,6 @@ class SeriesDetailsSeason extends Component {
       isSmallScreen,
       onSortPress,
       onTableOptionChange,
-      onMonitorSeasonPress,
       onSearchPress
     } = this.props;
 
@@ -234,18 +250,36 @@ class SeriesDetailsSeason extends Component {
     const defaultTitle = seasonNumber === 0 ? translate('Specials') : translate('SeasonNumberToken', { seasonNumber });
     const title = isNfl ? formatNflWeek(seasonNumber) : defaultTitle;
 
+    const gameCountLabel = `${items.length} ${items.length === 1 ? 'game' : 'games'}`;
+    let monitorTitle = undefined;
+    if (isNfl) {
+      monitorTitle = `${monitored ? 'Stop monitoring' : 'Monitor'} ${gameCountLabel} in ${title}`;
+      if (!seriesMonitored) {
+        monitorTitle = 'Resume season monitoring to change this week';
+      }
+    }
+
     return (
       <div
         className={styles.season}
       >
+        <ConfirmModal
+          isOpen={this.state.pendingWeekMonitor !== null}
+          title={`${this.state.pendingWeekMonitor ? 'Monitor' : 'Stop monitoring'} all games in ${title}?`}
+          message={`This changes ${gameCountLabel} in ${title}. To change just one game, cancel and use its bookmark. This also sets the default for newly discovered games in this week. It does not start a search or download.`}
+          confirmLabel={this.state.pendingWeekMonitor ? `Monitor ${gameCountLabel}` : `Unmonitor ${gameCountLabel}`}
+          onConfirm={this.onMonitorWeekConfirm}
+          onCancel={this.onMonitorWeekCancel}
+        />
         <div className={styles.header}>
           <div className={styles.left}>
             <MonitorToggleButton
+              title={monitorTitle}
               monitored={monitored}
               isDisabled={!seriesMonitored}
               isSaving={isSaving}
               size={24}
-              onPress={onMonitorSeasonPress}
+              onPress={this.onMonitorWeekPress}
             />
 
             <span className={styles.seasonNumber}>

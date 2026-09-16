@@ -35,7 +35,7 @@ export default function translate(
 
   const translation = translations[key] || key;
 
-  tokens.appName = 'Sonarr';
+  tokens.appName = 'Gridironarr';
 
   return translation.replace(/\{([a-z0-9]+?)\}/gi, (match, tokenMatch) =>
     String(tokens[tokenMatch] ?? match)

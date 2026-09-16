@@ -87,6 +87,7 @@ class MonitoringOptionsModalContent extends Component {
         </ModalHeader>
 
         <ModalBody>
+          <p>These options apply across the whole season and can replace your individual game selections. To change one game, close this window and use that game's bookmark.</p>
           <Form {...otherProps}>
             <FormGroup>
               <FormLabel>
@@ -124,10 +125,11 @@ class MonitoringOptionsModalContent extends Component {
           </Button>
 
           <SpinnerButton
+            isDisabled={monitor === NO_CHANGE}
             isSpinning={isSaving}
             onPress={this.onSavePress}
           >
-            {translate('Save')}
+            Apply to season
           </SpinnerButton>
         </ModalFooter>
       </ModalContent>

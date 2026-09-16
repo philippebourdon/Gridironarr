@@ -33,6 +33,7 @@ const selectEpisodes = createSelector(
       isEpisodesFetching: isFetching,
       isEpisodesPopulated: isPopulated,
       episodesError: error,
+      monitoredGameCount: items.filter((e) => e.monitored).length,
       hasEpisodes,
       hasMonitoredEpisodes
     };
@@ -81,7 +82,8 @@ function createMapStateToProps() {
         isEpisodesPopulated,
         episodesError,
         hasEpisodes,
-        hasMonitoredEpisodes
+        hasMonitoredEpisodes,
+        monitoredGameCount
       } = episodes;
 
       const {
@@ -127,6 +129,7 @@ function createMapStateToProps() {
         episodeFilesError,
         hasEpisodes,
         hasMonitoredEpisodes,
+        monitoredGameCount,
         hasEpisodeFiles,
         previousSeries,
         nextSeries

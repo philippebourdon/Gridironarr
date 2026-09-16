@@ -9,6 +9,7 @@ interface MonitorToggleButtonProps {
   className?: string;
   monitored: boolean;
   size?: number;
+  title?: string;
   isDisabled?: boolean;
   isSaving?: boolean;
   onPress: (value: boolean, options: { shiftKey: boolean }) => unknown;
@@ -21,6 +22,7 @@ function MonitorToggleButton(props: MonitorToggleButtonProps) {
     isDisabled = false,
     isSaving = false,
     size,
+    title: customTitle,
     onPress,
     ...otherProps
   } = props;
@@ -53,7 +55,7 @@ function MonitorToggleButton(props: MonitorToggleButtonProps) {
       className={classNames(className, isDisabled && styles.isDisabled)}
       name={iconName}
       size={size}
-      title={title}
+      title={customTitle || title}
       isDisabled={isDisabled}
       isSpinning={isSaving}
       {...otherProps}

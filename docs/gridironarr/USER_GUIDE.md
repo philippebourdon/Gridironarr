@@ -54,3 +54,34 @@ The manual download/import/restart workflow is exercised with a local fake
 indexer, fake SABnzbd, and a five-second generated video. This verifies matching,
 queue visibility, manual approval, copying, naming, and restart behavior. It does
 not prove that a real Usenet release is available or contains a complete broadcast.
+
+## Monitoring controls
+
+The season page displays the **effective monitored-game count**. Adding a single
+matchup still displays the full season schedule; only the selected game is
+monitored. The large bookmark next to the season title pauses or resumes the
+current selection. When paused, the page shows zero games monitored and how many
+selections are retained.
+
+- A game-row bookmark changes that game. Shift-click changes a range.
+- A week bookmark asks before changing every game in that week and its default
+  for newly discovered games. Cancel to keep individual selections.
+- **Season monitoring options** applies a monitoring rule across the whole season
+  and can replace individual selections. **All games in this season** is a bulk
+  choice. Opening the dialog changes nothing; choose an option and apply it.
+
+Changing monitoring does not itself start a download. Automatic searches and RSS
+must be enabled separately for automation; this preview keeps them disabled.
+Interactive search lets you choose a release explicitly.
+
+## Operating mode and health
+
+**System → Status** separates informational **Operating mode** notices from
+**Needs attention**. Manual search, disabled RSS grabs, and manual completed-download
+review are described as operating modes when the required connections are present.
+Missing or failed indexers and download clients remain actionable issues.
+
+The explicitly designated `/nfl-library` mount is browse-only. Existing files can
+be indexed, but imports, renames, and deletes cannot write there. An unexpected
+read-only destination elsewhere remains an error. A notice does not make a path
+writable; new downloads still require a writable destination and manual review.

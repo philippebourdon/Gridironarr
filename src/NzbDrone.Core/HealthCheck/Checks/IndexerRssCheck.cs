@@ -1,7 +1,10 @@
+using System.Linq;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Localization;
+using NzbDrone.Core.MetadataSource.NflMeta;
 using NzbDrone.Core.ThingiProvider.Events;
+using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.HealthCheck.Checks
 {
@@ -13,9 +16,12 @@ namespace NzbDrone.Core.HealthCheck.Checks
     {
         private readonly IIndexerFactory _indexerFactory;
 
-        public IndexerRssCheck(IIndexerFactory indexerFactory, ILocalizationService localizationService)
+        private readonly ISeriesService _seriesService;
+
+        public IndexerRssCheck(IIndexerFactory indexerFactory, ILocalizationService localizationService, ISeriesService seriesService)
             : base(localizationService)
         {
+            _seriesService = seriesService;
             _indexerFactory = indexerFactory;
         }
 
@@ -25,6 +31,12 @@ namespace NzbDrone.Core.HealthCheck.Checks
 
             if (enabled.Empty())
             {
+                var seasons = _seriesService.GetAllSeries();
+                if (seasons?.Any() == true && seasons.All(s => NflMetaCatalog.IsSeason(s.TvdbId)) && _indexerFactory.InteractiveSearchEnabled(true).Any())
+                {
+                    return new HealthCheck(GetType(), HealthCheckResult.Notice, "RSS automatic grabs are disabled. Gridironarr will not grab new releases from indexer feeds; choose releases with interactive search.");
+                }
+
                 return new HealthCheck(GetType(), HealthCheckResult.Error, _localizationService.GetLocalizedString("IndexerRssNoIndexersEnabledHealthCheckMessage"), "#no-indexers-available-with-rss-sync-enabled-sonarr-will-not-grab-new-releases-automatically");
             }
 

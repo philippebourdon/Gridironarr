@@ -1,10 +1,12 @@
 using System.Collections.Generic;
 using Moq;
 using NUnit.Framework;
+using NzbDrone.Core.HealthCheck;
 using NzbDrone.Core.HealthCheck.Checks;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Localization;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Test.HealthCheck.Checks
 {
@@ -96,6 +98,16 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
             GivenRssFiltered();
 
             Subject.Check().ShouldBeWarning("recent indexer errors");
+        }
+
+        [TestCase(true, HealthCheckResult.Notice)]
+        [TestCase(false, HealthCheckResult.Error)]
+        public void nfl_disabled_rss_should_be_notice_only_with_working_interactive_indexers(bool working, HealthCheckResult expected)
+        {
+            GivenIndexer(false, true);
+            Mocker.GetMock<ISeriesService>().Setup(s => s.GetAllSeries()).Returns(new List<Series> { new Series { TvdbId = -2026 } });
+            Mocker.GetMock<IIndexerFactory>().Setup(s => s.InteractiveSearchEnabled(true)).Returns(working ? new List<IIndexer> { _indexerMock.Object } : new List<IIndexer>());
+            Assert.That(Subject.Check().Type, Is.EqualTo(expected));
         }
     }
 }

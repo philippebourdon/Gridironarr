@@ -1,10 +1,12 @@
 using System.Collections.Generic;
 using Moq;
 using NUnit.Framework;
+using NzbDrone.Core.HealthCheck;
 using NzbDrone.Core.HealthCheck.Checks;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Localization;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Test.HealthCheck.Checks
 {
@@ -130,6 +132,32 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
             GivenSearchFiltered();
 
             Subject.Check().ShouldBeWarning("recent indexer errors");
+        }
+
+        [Test]
+        public void nfl_manual_search_should_be_notice_only_when_interactive_indexers_work()
+        {
+            GivenIndexer(false, true);
+            GivenInteractiveSearchEnabled();
+            Mocker.GetMock<ISeriesService>().Setup(s => s.GetAllSeries()).Returns(new List<Series> { new Series { TvdbId = -2026 } });
+            Assert.That(Subject.Check().Type, Is.EqualTo(HealthCheckResult.Notice));
+        }
+
+        [Test]
+        public void nfl_manual_search_should_still_report_failed_interactive_indexers()
+        {
+            GivenIndexer(false, true);
+            GivenInteractiveSearchEnabled();
+            Mocker.GetMock<ISeriesService>().Setup(s => s.GetAllSeries()).Returns(new List<Series> { new Series { TvdbId = -2026 } });
+            Mocker.GetMock<IIndexerFactory>().Setup(s => s.InteractiveSearchEnabled(true)).Returns(new List<IIndexer>());
+            Subject.Check().ShouldBeWarning();
+        }
+
+        [Test]
+        public void nfl_manual_search_should_still_report_missing_interactive_indexers()
+        {
+            Mocker.GetMock<ISeriesService>().Setup(s => s.GetAllSeries()).Returns(new List<Series> { new Series { TvdbId = -2026 } });
+            Subject.Check().ShouldBeWarning();
         }
     }
 }

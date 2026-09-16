@@ -10,79 +10,32 @@ function MoreInfo() {
   return (
     <FieldSet legend={translate('MoreInfo')}>
       <DescriptionList>
-        <DescriptionListItemTitle>
-          {translate('HomePage')}
-        </DescriptionListItemTitle>
+        <DescriptionListItemTitle>Gridironarr source</DescriptionListItemTitle>
         <DescriptionListItemDescription>
-          <Link to="https://sonarr.tv/">sonarr.tv</Link>
-        </DescriptionListItemDescription>
-
-        <DescriptionListItemTitle>{translate('Wiki')}</DescriptionListItemTitle>
-        <DescriptionListItemDescription>
-          <Link to="https://wiki.servarr.com/sonarr">
-            wiki.servarr.com/sonarr
+          <Link to="https://github.com/philippebourdon/Gridironarr">
+            github.com/philippebourdon/Gridironarr
           </Link>
         </DescriptionListItemDescription>
-
-        <DescriptionListItemTitle>
-          {translate('Forums')}
-        </DescriptionListItemTitle>
+        <DescriptionListItemTitle>User guide</DescriptionListItemTitle>
         <DescriptionListItemDescription>
-          <Link to="https://forums.sonarr.tv/">forums.sonarr.tv</Link>
-        </DescriptionListItemDescription>
-
-        <DescriptionListItemTitle>
-          {translate('Twitter')}
-        </DescriptionListItemTitle>
-        <DescriptionListItemDescription>
-          <Link to="https://twitter.com/sonarrtv">@sonarrtv</Link>
-        </DescriptionListItemDescription>
-
-        <DescriptionListItemTitle>
-          {translate('Discord')}
-        </DescriptionListItemTitle>
-        <DescriptionListItemDescription>
-          <Link to="https://discord.sonarr.tv/">discord.sonarr.tv</Link>
-        </DescriptionListItemDescription>
-
-        <DescriptionListItemTitle>{translate('IRC')}</DescriptionListItemTitle>
-        <DescriptionListItemDescription>
-          <Link to="irc://irc.libera.chat/#sonarr">
-            {translate('IRCLinkText')}
+          <Link to="https://github.com/philippebourdon/Gridironarr/blob/gridironarr/docs/gridironarr/USER_GUIDE.md">
+            Gridironarr user guide
           </Link>
         </DescriptionListItemDescription>
+        <DescriptionListItemTitle>Report a problem</DescriptionListItemTitle>
         <DescriptionListItemDescription>
-          <Link to="https://web.libera.chat/?channels=#sonarr">
-            {translate('LiberaWebchat')}
+          <Link to="https://github.com/philippebourdon/Gridironarr/issues">
+            Gridironarr issues
           </Link>
         </DescriptionListItemDescription>
-
-        <DescriptionListItemTitle>
-          {translate('Donations')}
-        </DescriptionListItemTitle>
+        <DescriptionListItemTitle>Football metadata</DescriptionListItemTitle>
         <DescriptionListItemDescription>
-          <Link to="https://sonarr.tv/donate">sonarr.tv/donate</Link>
+          <Link to="https://nflmeta.org">NFLMeta</Link>
         </DescriptionListItemDescription>
-
-        <DescriptionListItemTitle>
-          {translate('Source')}
-        </DescriptionListItemTitle>
+        <DescriptionListItemTitle>Upstream project</DescriptionListItemTitle>
         <DescriptionListItemDescription>
-          <Link to="https://github.com/Sonarr/Sonarr/">
-            github.com/Sonarr/Sonarr
-          </Link>
-        </DescriptionListItemDescription>
-
-        <DescriptionListItemTitle>
-          {translate('FeatureRequests')}
-        </DescriptionListItemTitle>
-        <DescriptionListItemDescription>
-          <Link to="https://forums.sonarr.tv/">forums.sonarr.tv</Link>
-        </DescriptionListItemDescription>
-        <DescriptionListItemDescription>
-          <Link to="https://github.com/Sonarr/Sonarr/issues">
-            github.com/Sonarr/Sonarr/issues
-          </Link>
+          Built on <Link to="https://github.com/Sonarr/Sonarr">Sonarr</Link> ·{' '}
+          <Link to="https://wiki.servarr.com/sonarr">Sonarr documentation</Link>
         </DescriptionListItemDescription>
       </DescriptionList>
     </FieldSet>
