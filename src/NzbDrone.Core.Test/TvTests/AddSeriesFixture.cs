@@ -61,6 +61,7 @@ namespace NzbDrone.Core.Test.TvTests
             var request = new Series
             {
                 TvdbId = -1968,
+                SeriesType = SeriesTypes.Anime,
                 RootFolderPath = @"C:\Test\TV",
                 AddOptions = new AddSeriesOptions
                 {
@@ -79,6 +80,7 @@ namespace NzbDrone.Core.Test.TvTests
 
             var added = Subject.AddSeries(request);
             added.Monitored.Should().BeTrue();
+            added.SeriesType.Should().Be(SeriesTypes.Standard);
             added.MonitorNewItems.Should().Be(NewItemMonitorTypes.None);
             added.Seasons.Should().OnlyContain(s => !s.Monitored);
             added.AddOptions.Monitor.Should().Be(MonitorTypes.None);

@@ -144,6 +144,7 @@ namespace NzbDrone.Core.Tv
                 newSeries.AddOptions.SearchForMissingEpisodes = false;
                 newSeries.AddOptions.SearchForCutoffUnmetEpisodes = false;
                 newSeries.MonitorNewItems = NewItemMonitorTypes.None;
+                newSeries.SeriesType = SeriesTypes.Standard;
                 newSeries.Seasons = tuple.Item1.Seasons;
                 newSeries.Seasons.ForEach(s => s.Monitored = false);
             }

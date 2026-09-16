@@ -73,7 +73,7 @@ class AddNewSeriesModalContentConnector extends Component {
       monitor: nflMetaGame ? 'none' : monitor.value,
       nflMetaGameKey: nflMetaGame?.key,
       qualityProfileId: qualityProfileId.value,
-      seriesType,
+      seriesType: nflMetaGame ? 'standard' : seriesType,
       seasonFolder: seasonFolder.value,
       searchForMissingEpisodes: nflMetaGame ? false : searchForMissingEpisodes.value,
       searchForCutoffUnmetEpisodes: nflMetaGame ? false : searchForCutoffUnmetEpisodes.value,
