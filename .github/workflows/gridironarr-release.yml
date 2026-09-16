@@ -38,6 +38,8 @@ jobs:
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "GRIDIRONARR_VERSION=$version" >> "$GITHUB_ENV"
+          echo "SONARR_VERSION=$version" >> "$GITHUB_ENV"
 
       - name: Set up Node
         uses: actions/setup-node@v4
