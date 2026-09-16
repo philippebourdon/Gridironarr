@@ -64,6 +64,7 @@ class AddNewSeriesModalContent extends Component {
   render() {
     const {
       title,
+      nflMetaGame,
       year,
       overview,
       images,
@@ -133,13 +134,13 @@ class AddNewSeriesModalContent extends Component {
                       seriesFolder: folder,
                       isWindows
                     }}
-                    helpText={translate('AddNewSeriesRootFolderHelpText', { folder })}
+                    helpText={nflMetaGame ? `Stored under ${folder}. Only this game will be monitored.` : translate('AddNewSeriesRootFolderHelpText', { folder })}
                     onChange={onInputChange}
                     {...rootFolderPath}
                   />
                 </FormGroup>
 
-                <FormGroup>
+                {nflMetaGame ? <p><strong>Monitor: Only this game</strong><br />Other games and newly announced games will remain unmonitored. Adding does not start a download.</p> : <FormGroup>
                   <FormLabel>
                     {translate('Monitor')}
 
@@ -162,7 +163,7 @@ class AddNewSeriesModalContent extends Component {
                     onChange={onInputChange}
                     {...monitor}
                   />
-                </FormGroup>
+                </FormGroup>}
 
                 <FormGroup>
                   <FormLabel>{translate('QualityProfile')}</FormLabel>
@@ -175,7 +176,7 @@ class AddNewSeriesModalContent extends Component {
                   />
                 </FormGroup>
 
-                <FormGroup>
+                {!nflMetaGame && <FormGroup>
                   <FormLabel>
                     {translate('SeriesType')}
 
@@ -200,10 +201,10 @@ class AddNewSeriesModalContent extends Component {
                     value={this.state.seriesType}
                     helpText={translate('SeriesTypesHelpText')}
                   />
-                </FormGroup>
+                </FormGroup>}
 
                 <FormGroup>
-                  <FormLabel>{translate('SeasonFolder')}</FormLabel>
+                  <FormLabel>{nflMetaGame ? 'Week folders' : translate('SeasonFolder')}</FormLabel>
 
                   <FormInputGroup
                     type={inputTypes.CHECK}
@@ -229,7 +230,7 @@ class AddNewSeriesModalContent extends Component {
         </ModalBody>
 
         <ModalFooter className={styles.modalFooter}>
-          <div>
+          {nflMetaGame ? <div>After adding, use View game to search and choose a release.</div> : <div>
             <label className={styles.searchLabelContainer}>
               <span className={styles.searchLabel}>
                 {translate('AddNewSeriesSearchForMissingEpisodes')}
@@ -257,7 +258,7 @@ class AddNewSeriesModalContent extends Component {
                 {...searchForCutoffUnmetEpisodes}
               />
             </label>
-          </div>
+          </div>}
 
           <SpinnerButton
             className={styles.addButton}
@@ -265,7 +266,7 @@ class AddNewSeriesModalContent extends Component {
             isSpinning={isAdding}
             onPress={this.onAddSeriesPress}
           >
-            {translate('AddSeriesWithTitle', { title })}
+            {nflMetaGame ? 'Add game' : translate('AddSeriesWithTitle', { title })}
           </SpinnerButton>
         </ModalFooter>
       </ModalContent>
@@ -275,6 +276,7 @@ class AddNewSeriesModalContent extends Component {
 
 AddNewSeriesModalContent.propTypes = {
   title: PropTypes.string.isRequired,
+  nflMetaGame: PropTypes.object,
   year: PropTypes.number.isRequired,
   overview: PropTypes.string,
   initialSeriesType: PropTypes.string.isRequired,

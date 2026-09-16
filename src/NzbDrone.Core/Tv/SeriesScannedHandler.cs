@@ -52,18 +52,21 @@ namespace NzbDrone.Core.Tv
             // This way multiple searches for the same season are skipped, though a season that can't be upgraded may be
             // searched, but the logs will be more explicit.
 
-            if (addOptions.SearchForMissingEpisodes && addOptions.SearchForCutoffUnmetEpisodes)
+            // Single-game adds require a subsequent explicit interactive release selection.
+            var searchMissing = addOptions.NflMetaGameKey == null && addOptions.SearchForMissingEpisodes;
+            var searchCutoff = addOptions.NflMetaGameKey == null && addOptions.SearchForCutoffUnmetEpisodes;
+            if (searchMissing && searchCutoff)
             {
                 _commandQueueManager.Push(new SeriesSearchCommand(series.Id));
             }
             else
             {
-                if (addOptions.SearchForMissingEpisodes)
+                if (searchMissing)
                 {
                     _commandQueueManager.Push(new MissingEpisodeSearchCommand(series.Id));
                 }
 
-                if (addOptions.SearchForCutoffUnmetEpisodes)
+                if (searchCutoff)
                 {
                     _commandQueueManager.Push(new CutoffUnmetEpisodeSearchCommand(series.Id));
                 }

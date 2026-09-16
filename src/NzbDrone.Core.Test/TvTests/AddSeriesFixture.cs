@@ -48,6 +48,44 @@ namespace NzbDrone.Core.Test.TvTests
                   .Returns(new ValidationResult());
         }
 
+        [TestCase("game-reg-selected", true)]
+        [TestCase("game-reg-other-year", false)]
+        [TestCase("", false)]
+        public void single_game_add_must_validate_identity_and_override_bulk_defaults(string key, bool valid)
+        {
+            _fakeSeries.TvdbId = -1968;
+            _fakeSeries.Seasons = new List<Season> { new Season { SeasonNumber = 1, Monitored = true } };
+            Mocker.GetMock<IProvideSeriesInfo>().Setup(s => s.GetSeriesInfo(-1968))
+                .Returns(Tuple.Create(_fakeSeries, new List<Episode> { new Episode { NflMetaGameKey = "game-reg-selected" } }));
+            GivenValidPath();
+            var request = new Series
+            {
+                TvdbId = -1968,
+                RootFolderPath = @"C:\Test\TV",
+                AddOptions = new AddSeriesOptions
+                {
+                    NflMetaGameKey = key,
+                    Monitor = MonitorTypes.All,
+                    SearchForMissingEpisodes = true,
+                    SearchForCutoffUnmetEpisodes = true
+                }
+            };
+            if (!valid)
+            {
+                Assert.Throws<ValidationException>(() => Subject.AddSeries(request));
+                Mocker.GetMock<ISeriesService>().Verify(s => s.AddSeries(It.IsAny<Series>()), Times.Never());
+                return;
+            }
+
+            var added = Subject.AddSeries(request);
+            added.Monitored.Should().BeTrue();
+            added.MonitorNewItems.Should().Be(NewItemMonitorTypes.None);
+            added.Seasons.Should().OnlyContain(s => !s.Monitored);
+            added.AddOptions.Monitor.Should().Be(MonitorTypes.None);
+            added.AddOptions.SearchForMissingEpisodes.Should().BeFalse();
+            added.AddOptions.SearchForCutoffUnmetEpisodes.Should().BeFalse();
+        }
+
         [Test]
         public void should_be_able_to_add_a_series_without_passing_in_title()
         {

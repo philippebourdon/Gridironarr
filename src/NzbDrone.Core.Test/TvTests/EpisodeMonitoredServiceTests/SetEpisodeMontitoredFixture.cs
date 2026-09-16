@@ -59,6 +59,20 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeMonitoredServiceTests
                   .Returns(_episodes);
         }
 
+        [Test]
+        public void single_game_selection_should_override_all_and_leave_week_defaults_off()
+        {
+            _episodes[1].NflMetaGameKey = "game-reg-selected";
+            Subject.SetEpisodeMonitoredStatus(_series, new AddSeriesOptions
+            {
+                NflMetaGameKey = "game-reg-selected", Monitor = MonitorTypes.All
+            });
+            Assert.That(_episodes.Where(e => e.Monitored).ToList(), Is.EqualTo(new[] { _episodes[1] }));
+            Assert.That(_series.Seasons.All(s => !s.Monitored), Is.True);
+            Assert.That(_series.MonitorNewItems, Is.EqualTo(NewItemMonitorTypes.None));
+            Assert.That(_series.Monitored, Is.True);
+        }
+
         private void GivenSpecials()
         {
             foreach (var episode in _episodes)

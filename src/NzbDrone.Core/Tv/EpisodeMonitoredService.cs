@@ -33,6 +33,21 @@ namespace NzbDrone.Core.Tv
                 return;
             }
 
+            if (monitoringOptions is AddSeriesOptions addOptions && addOptions.NflMetaGameKey != null)
+            {
+                var games = _episodeService.GetEpisodeBySeries(series.Id);
+                ToggleEpisodesMonitoredState(games, e => e.NflMetaGameKey == addOptions.NflMetaGameKey);
+                series.Monitored = true;
+                series.MonitorNewItems = NewItemMonitorTypes.None;
+
+                // Week monitoring is an inheritance default for newly discovered games.
+                // Keep it off even in the selected game's week.
+                series.Seasons.ForEach(s => s.Monitored = false);
+                _episodeService.UpdateEpisodes(games);
+                _seriesService.UpdateSeries(series, false);
+                return;
+            }
+
             // Fallback for v2 endpoints
             if (monitoringOptions.Monitor == MonitorTypes.Unknown)
             {

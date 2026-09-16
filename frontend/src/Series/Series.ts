@@ -59,6 +59,7 @@ export interface AlternateTitle {
 }
 
 export interface SeriesAddOptions {
+  nflMetaGameKey?: string;
   monitor: SeriesMonitor;
   searchForMissingEpisodes: boolean;
   searchForCutoffUnmetEpisodes: boolean;

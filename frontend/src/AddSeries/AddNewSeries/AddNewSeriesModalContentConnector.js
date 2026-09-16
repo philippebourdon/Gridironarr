@@ -56,6 +56,7 @@ class AddNewSeriesModalContentConnector extends Component {
   onAddSeriesPress = (seriesType) => {
     const {
       tvdbId,
+      nflMetaGame,
       rootFolderPath,
       monitor,
       qualityProfileId,
@@ -67,13 +68,15 @@ class AddNewSeriesModalContentConnector extends Component {
 
     this.props.addSeries({
       tvdbId,
+      nflMetaGame,
       rootFolderPath: rootFolderPath.value,
-      monitor: monitor.value,
+      monitor: nflMetaGame ? 'none' : monitor.value,
+      nflMetaGameKey: nflMetaGame?.key,
       qualityProfileId: qualityProfileId.value,
       seriesType,
       seasonFolder: seasonFolder.value,
-      searchForMissingEpisodes: searchForMissingEpisodes.value,
-      searchForCutoffUnmetEpisodes: searchForCutoffUnmetEpisodes.value,
+      searchForMissingEpisodes: nflMetaGame ? false : searchForMissingEpisodes.value,
+      searchForCutoffUnmetEpisodes: nflMetaGame ? false : searchForCutoffUnmetEpisodes.value,
       tags: tags.value
     });
   };
@@ -94,6 +97,7 @@ class AddNewSeriesModalContentConnector extends Component {
 
 AddNewSeriesModalContentConnector.propTypes = {
   tvdbId: PropTypes.number.isRequired,
+  nflMetaGame: PropTypes.object,
   rootFolderPath: PropTypes.object,
   monitor: PropTypes.object.isRequired,
   qualityProfileId: PropTypes.object,

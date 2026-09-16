@@ -65,16 +65,17 @@ function NflMetaGameSearchResult({ game, season }) {
         >
           {loading ? 'Loading…' : 'View game'}
         </Button> :
-        <Button kind={kinds.PRIMARY} onPress={onAdd}>Add NFL {game.year}</Button>
+        <Button kind={kinds.PRIMARY} onPress={onAdd}>Add game</Button>
       }
-      {!existing && <p>Add this NFL season to your library to manage the game.</p>}
+      {!existing && <p>Add only this game. Other games in NFL {game.year} will remain unmonitored.</p>}
       {error && <Alert kind={kinds.DANGER}>{error}</Alert>}
       <AddNewSeriesModal
         isOpen={adding && !existing}
         tvdbId={season.tvdbId}
-        title={season.title}
+        title={game.title}
+        nflMetaGame={game}
         year={season.year}
-        overview={season.overview}
+        overview={`${game.date} · NFL ${game.year} · ${round}`}
         folder={season.folder}
         initialSeriesType={season.seriesType}
         images={season.images}

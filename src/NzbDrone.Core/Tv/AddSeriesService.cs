@@ -129,6 +129,25 @@ namespace NzbDrone.Core.Tv
                                               });
             }
 
+            var gameKey = newSeries.AddOptions?.NflMetaGameKey;
+            if (gameKey != null)
+            {
+                if (!MetadataSource.NflMeta.NflMetaCatalog.IsSeason(newSeries.TvdbId) ||
+                    string.IsNullOrWhiteSpace(gameKey) ||
+                    tuple.Item2.Count(e => e.NflMetaGameKey == gameKey) != 1)
+                {
+                    throw new ValidationException(new[] { new ValidationFailure("AddOptions.NflMetaGameKey", "Select a valid NFLMeta game from this NFL season.") });
+                }
+
+                // A game add must never inherit a saved whole-season monitoring/search choice.
+                newSeries.AddOptions.Monitor = MonitorTypes.None;
+                newSeries.AddOptions.SearchForMissingEpisodes = false;
+                newSeries.AddOptions.SearchForCutoffUnmetEpisodes = false;
+                newSeries.MonitorNewItems = NewItemMonitorTypes.None;
+                newSeries.Seasons = tuple.Item1.Seasons;
+                newSeries.Seasons.ForEach(s => s.Monitored = false);
+            }
+
             var series = tuple.Item1;
 
             // If seasons were passed in on the new series use them, otherwise use the seasons from Skyhook
@@ -153,7 +172,7 @@ namespace NzbDrone.Core.Tv
 
             if (newSeries.AddOptions != null && newSeries.AddOptions.Monitor == MonitorTypes.None)
             {
-                newSeries.Monitored = false;
+                newSeries.Monitored = newSeries.AddOptions.NflMetaGameKey != null;
             }
 
             var validationResult = _addSeriesValidator.Validate(newSeries);

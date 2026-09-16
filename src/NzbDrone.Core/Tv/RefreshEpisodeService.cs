@@ -154,6 +154,11 @@ namespace NzbDrone.Core.Tv
 
         private bool GetMonitoredStatus(Episode episode, IEnumerable<Season> seasons, Series series)
         {
+            if (series.AddOptions?.NflMetaGameKey != null)
+            {
+                return episode.NflMetaGameKey == series.AddOptions.NflMetaGameKey;
+            }
+
             if (episode.EpisodeNumber == 0 && episode.SeasonNumber != 1)
             {
                 return false;

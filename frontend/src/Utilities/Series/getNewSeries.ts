@@ -5,6 +5,7 @@ import Series, {
 } from 'Series/Series';
 
 interface NewSeriesPayload {
+  nflMetaGameKey?: string;
   rootFolderPath: string;
   monitor: SeriesMonitor;
   monitorNewItems: MonitorNewItems;
@@ -18,6 +19,7 @@ interface NewSeriesPayload {
 
 function getNewSeries(series: Series, payload: NewSeriesPayload) {
   const {
+    nflMetaGameKey,
     rootFolderPath,
     monitor,
     monitorNewItems,
@@ -30,6 +32,7 @@ function getNewSeries(series: Series, payload: NewSeriesPayload) {
   } = payload;
 
   const addOptions = {
+    nflMetaGameKey,
     monitor,
     searchForMissingEpisodes,
     searchForCutoffUnmetEpisodes,
