@@ -76,8 +76,15 @@ selections are retained.
   all years with the bulk buttons, then choose teams for the active season. Each
   season has its own team selection, so you can follow the Steelers in 2025 and
   the Texans in 2022. Clearing the last team for a season clears that season;
+  “Apply selection” commits the staged choices and clears the selection board.
   “Apply to selected years” copies the active season's teams to every checked
-  season. Changes apply immediately.
+  season. The right-hand monitoring panel groups follows by season; expand a
+  season to see individual team checkboxes, clear one season, or clear all
+  monitoring.
+- The large monitor icon on an NFL season is a whole-season override. Turning it
+  on monitors every game in that season; turning it off unmonitors every game,
+  including teams previously selected on the Follow NFL Teams page. Reapply the
+  desired team selection afterward if you want a selective follow again.
 
 Changing monitoring defines which games are wanted. With automatic search/RSS
 enabled, already-aired monitored games can download and future monitored games
