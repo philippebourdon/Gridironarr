@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Core.MetadataSource.NflMeta;
+using NzbDrone.Core.Tv;
 using Sonarr.Http;
 
 namespace Sonarr.Api.V3.NflMeta
@@ -9,6 +10,15 @@ namespace Sonarr.Api.V3.NflMeta
     [V3ApiController("nflmeta")]
     public class NflMetaController : Controller
     {
+        private readonly ISeriesService _seriesService;
+        private readonly IEpisodeService _episodeService;
+
+        public NflMetaController(ISeriesService seriesService, IEpisodeService episodeService)
+        {
+            _seriesService = seriesService;
+            _episodeService = episodeService;
+        }
+
         [HttpPost("connection")]
         public IActionResult Connect([FromBody] NflMetaConnection request)
         {
@@ -75,10 +85,52 @@ namespace Sonarr.Api.V3.NflMeta
                 return new { Connected = false, HasApiKey = global::System.IO.File.Exists(Environment.GetEnvironmentVariable("GRIDIRONARR_API_KEY_FILE")), Source = "unavailable", Message = "NFLMeta is not connected. Enter or test your API key in Settings → NFLMeta." };
             }
         }
+
+        [HttpPost("series/{seriesId}/follow-team")]
+        public IActionResult FollowTeam(int seriesId, [FromBody] NflMetaTeamFollow request)
+        {
+            var series = _seriesService.GetSeries(seriesId);
+            if (series == null || !NflMetaCatalog.IsSeason(series.TvdbId))
+            {
+                return BadRequest(new { Message = "Team following is available for NFL seasons only." });
+            }
+
+            var team = request?.Team?.Trim();
+            if (string.IsNullOrWhiteSpace(team))
+            {
+                return BadRequest(new { Message = "Select an NFL team to follow." });
+            }
+
+            var episodes = _episodeService.GetEpisodeBySeries(seriesId);
+            var selected = episodes.Where(e => IsTeamGame(e.Title, team)).ToList();
+            if (selected.Count == 0)
+            {
+                return BadRequest(new { Message = $"No games for {team} were found in this season." });
+            }
+
+            _episodeService.SetMonitored(episodes.Select(e => e.Id), false);
+            _episodeService.SetMonitored(selected.Select(e => e.Id), true);
+            series.Monitored = true;
+            _seriesService.UpdateSeries(series, false);
+
+            return Ok(new { Team = team, MonitoredGames = selected.Count });
+        }
+
+        private static bool IsTeamGame(string title, string team)
+        {
+            var parts = (title ?? string.Empty).Split(new[] { " at " }, StringSplitOptions.None);
+            return parts.Length == 2 && (string.Equals(parts[0].Trim(), team, StringComparison.OrdinalIgnoreCase) ||
+                                         string.Equals(parts[1].Trim(), team, StringComparison.OrdinalIgnoreCase));
+        }
     }
 
     public class NflMetaConnection
     {
         public string ApiKey { get; set; }
+    }
+
+    public class NflMetaTeamFollow
+    {
+        public string Team { get; set; }
     }
 }

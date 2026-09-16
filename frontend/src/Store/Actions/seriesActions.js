@@ -470,6 +470,7 @@ export const DELETE_SERIES = 'series/deleteSeries';
 export const TOGGLE_SERIES_MONITORED = 'series/toggleSeriesMonitored';
 export const TOGGLE_SEASON_MONITORED = 'series/toggleSeasonMonitored';
 export const UPDATE_SERIES_MONITOR = 'series/updateSeriesMonitor';
+export const FOLLOW_NFL_TEAM = 'series/followNflTeam';
 export const SAVE_SERIES_EDITOR = 'series/saveSeriesEditor';
 export const BULK_DELETE_SERIES = 'series/bulkDeleteSeries';
 
@@ -508,6 +509,7 @@ export const deleteSeries = createThunk(DELETE_SERIES, (payload) => {
 export const toggleSeriesMonitored = createThunk(TOGGLE_SERIES_MONITORED);
 export const toggleSeasonMonitored = createThunk(TOGGLE_SEASON_MONITORED);
 export const updateSeriesMonitor = createThunk(UPDATE_SERIES_MONITOR);
+export const followNflTeam = createThunk(FOLLOW_NFL_TEAM);
 export const saveSeriesEditor = createThunk(SAVE_SERIES_EDITOR);
 export const bulkDeleteSeries = createThunk(BULK_DELETE_SERIES);
 
@@ -539,6 +541,19 @@ export const actionHandlers = handleThunks({
   [FETCH_SERIES]: createFetchHandler(section, '/series'),
   [SAVE_SERIES]: createSaveProviderHandler(section, '/series', { getAjaxOptions: getSaveAjaxOptions }),
   [DELETE_SERIES]: createRemoveItemHandler(section, '/series'),
+
+  [FOLLOW_NFL_TEAM]: function(getState, payload, dispatch) {
+    const promise = createAjaxRequest({
+      url: `/nflmeta/series/${payload.seriesId}/follow-team`,
+      method: 'POST',
+      data: JSON.stringify({ team: payload.team }),
+      dataType: 'json'
+    }).request;
+
+    promise.done(() => {
+      dispatch(fetchSeries());
+    });
+  },
 
   [TOGGLE_SERIES_MONITORED]: (getState, payload, dispatch) => {
     const {

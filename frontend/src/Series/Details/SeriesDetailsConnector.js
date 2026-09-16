@@ -8,7 +8,7 @@ import { executeCommand } from 'Store/Actions/commandActions';
 import { clearEpisodes, fetchEpisodes } from 'Store/Actions/episodeActions';
 import { clearEpisodeFiles, fetchEpisodeFiles } from 'Store/Actions/episodeFileActions';
 import { clearQueueDetails, fetchQueueDetails } from 'Store/Actions/queueActions';
-import { toggleSeriesMonitored } from 'Store/Actions/seriesActions';
+import { followNflTeam, toggleSeriesMonitored } from 'Store/Actions/seriesActions';
 import createAllSeriesSelector from 'Store/Selectors/createAllSeriesSelector';
 import createCommandsSelector from 'Store/Selectors/createCommandsSelector';
 import { findCommand, isCommandExecuting } from 'Utilities/Command';
@@ -144,6 +144,7 @@ const mapDispatchToProps = {
   fetchEpisodeFiles,
   clearEpisodeFiles,
   toggleSeriesMonitored,
+  followNflTeam,
   fetchQueueDetails,
   clearQueueDetails,
   executeCommand

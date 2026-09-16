@@ -306,6 +306,25 @@ namespace NzbDrone.Core.Test.MetadataSource.NflMeta
         }
 
         [Test]
+        public void recovers_stale_receipt_when_sab_renames_source_folder()
+        {
+            WithFiles((source, destination, journal) =>
+            {
+                NflMetaImport.Copy(source, destination, "game-reg-476", journal);
+                File.Delete(destination);
+                var retrySource = source + ".1";
+                File.Move(source, retrySource);
+                File.WriteAllText(destination + ".gridironarr-stale.partial", "partial recording");
+
+                NflMetaImport.Copy(retrySource, destination, "game-reg-476", journal);
+
+                Assert.That(File.Exists(destination), Is.True);
+                Assert.That(File.Exists(destination + ".gridironarr-stale.partial"), Is.False);
+                Assert.That(File.ReadAllText(destination), Is.EqualTo("disposable recording"));
+            });
+        }
+
+        [Test]
         public void rejects_refresh_that_moves_or_loses_persisted_game()
         {
             var old = Game().ToEpisode();

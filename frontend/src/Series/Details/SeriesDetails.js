@@ -139,6 +139,14 @@ class SeriesDetails extends Component {
     this.setState({ isMonitorOptionsModalOpen: false });
   };
 
+  onFollowTeamPress = () => {
+    // eslint-disable-next-line no-alert
+    const team = window.prompt('Follow which team for this season? Use the full team name, for example Steelers.');
+    if (team && team.trim()) {
+      this.props.followNflTeam({ seriesId: this.props.id, team: team.trim() });
+    }
+  };
+
   onExpandAllPress = () => {
     const {
       allExpanded,
@@ -316,6 +324,15 @@ class SeriesDetails extends Component {
               iconName={icons.MONITORED}
               onPress={this.onMonitorOptionsPress}
             />
+
+            {
+              isNflMeta &&
+                <PageToolbarButton
+                  label="Follow team"
+                  iconName={icons.MONITORED}
+                  onPress={this.onFollowTeamPress}
+                />
+            }
 
             <PageToolbarButton
               label={translate('Edit')}
@@ -795,6 +812,7 @@ SeriesDetails.propTypes = {
   previousSeries: PropTypes.object.isRequired,
   nextSeries: PropTypes.object.isRequired,
   onMonitorTogglePress: PropTypes.func.isRequired,
+  followNflTeam: PropTypes.func.isRequired,
   onRefreshPress: PropTypes.func.isRequired,
   onSearchPress: PropTypes.func.isRequired
 };
