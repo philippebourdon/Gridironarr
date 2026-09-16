@@ -8,10 +8,9 @@ LABEL org.opencontainers.image.title="Gridironarr preview" \
 COPY app/ /opt/gridironarr/bin/
 # The tested Debug host resolves its UI one directory above the executable.
 COPY UI/ /opt/gridironarr/UI/
-COPY catalog.json /opt/gridironarr/catalog.json
 COPY LICENSE.md /opt/gridironarr/LICENSE.md
 COPY entrypoint.sh /opt/gridironarr/entrypoint.sh
-ENV GRIDIRONARR_CATALOG_FILE=/opt/gridironarr/catalog.json
+ENV GRIDIRONARR_PROVIDER_URL_FILE=/config/nflmeta-provider-url
 USER 99:100
 EXPOSE 8989
 HEALTHCHECK --interval=30s --timeout=5s --start-period=240s \

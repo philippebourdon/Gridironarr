@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
+umask 077
 if [ ! -f /config/config.xml ]; then
-    umask 077
     api_key=$(tr -d '-' < /proc/sys/kernel/random/uuid)
     cat > /config/config.xml <<CONFIG
 <Config>

@@ -8,7 +8,7 @@ Run `scripts/gridironarr/build.sh`, then `scripts/gridironarr/package-preview.sh
 The latter prints a disposable Docker build context under `_temp`. Commit and
 push changes before deploying. Transfer only that context to Unraid, then build
 with `docker build --build-arg REVISION=<git-commit> -t gridironarr-preview:<git-commit> .`.
-The image carries the public one-game catalogue and upstream license, no secrets.
+The image carries the upstream license and no credentials or fixture catalogue.
 
 The owner's authorized preview uses container `gridironarr-preview`, port
 `192.168.1.10:18989:8989`, and UID/GID `99:100`. Bind only these dedicated paths:
@@ -47,3 +47,25 @@ Keep the disposable `/library` root, existing seasons unmonitored, completed
 handling off, and failed automatic redownload off. No test downloads are submitted.
 Existing Sonarr settings and SAB TV/movie categories are preserved. Credentials
 remain in appdata, never source control. Plex integration is outside this request.
+
+## Live NFLMeta search
+
+Open **Add New → NFLMeta connection**, paste the existing provider URL, and
+choose **Connect NFLMeta**. This validates the full catalogue before saving; it
+never issues or revokes a provider connection. The URL is masked and is never
+returned by the status API.
+
+The container reads an existing private NFLMeta provider URL from
+`/config/nflmeta-provider-url` (host appdata, owned by UID 99, mode 600). Do not
+commit it or regenerate a URL that Plex already uses: issuing a replacement can
+revoke the existing connection. The client fetches that provider's `/catalog`
+over HTTPS, refuses redirects, validates all identities and published slots,
+and caches successful responses for five minutes. Expired fetch failures are
+shown as failures; they do not fall back to fixtures or TVDB.
+
+Add New searches NFLMeta by season or team, e.g. `2025`, `Steelers`, `PIT 2025`.
+Team searches discover complete seasons, not team-only monitoring. The connection
+banner reports live/offline/unavailable and catalogue counts. Existing
+`nfl:2025` queries remain supported. `/api/v3/nflmeta/status` returns the same
+non-secret status. The dev smoke test can still explicitly set
+`GRIDIRONARR_CATALOG_FILE` outside the container; it is visibly offline.

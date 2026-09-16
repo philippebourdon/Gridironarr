@@ -82,3 +82,12 @@ The fixture proves plumbing, not real broadcast completeness. Human review is
 still needed for short recordings, historical aliases, ambiguous names, and
 alternate editions. A live provider connection, real indexer/download integration,
 container release, and production rollout remain separate milestones.
+
+## Provider transport verification
+
+`python3 scripts/gridironarr/provider-smoke.py` uses the existing empty baseline,
+OpenSSL, and a private HTTPS fixture server to test live-client transport, saved
+connection persistence, season/team search, cache use, redirect refusal, rejected
+credentials, invalid responses, and secret-free logs. The temporary certificate
+is trusted only by the child application through `SSL_CERT_FILE`. This is a
+transport test, not evidence of access to the real NFLMeta service.

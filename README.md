@@ -9,9 +9,11 @@ The local `gridironarr` branch starts from Sonarr `v4.0.19.2979`, commit
 `4ff1b780010d3d9ec76a4864dce96b6494e9caea`. The `upstream` remote points to
 https://github.com/Sonarr/Sonarr.git, with upstream history and tags preserved.
 The unchanged baseline has been built and run in isolation. The first NFLMeta
-integration now supports provider catalogue snapshots, stable game IDs, interactive
+integration supports live NFLMeta provider catalogues, season/team search, stable game IDs, interactive
 release searches, the existing SABnzbd adapter, and protected manual imports.
-This is a development prototype using disposable download fixtures.
+This is a development prototype. Connect your existing private NFLMeta provider URL
+from Add New; ordinary search uses NFLMeta and never falls back to TVDB.
+Offline fixtures are available only for explicit development tests.
 
 See [development instructions](docs/gridironarr/DEVELOPMENT.md) and the
 [architecture note](docs/gridironarr/ARCHITECTURE.md). The Gridironarr repository is

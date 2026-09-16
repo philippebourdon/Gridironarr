@@ -4,7 +4,6 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
-using Newtonsoft.Json;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Tv;
 
@@ -18,14 +17,12 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
 
         public static Tuple<Series, List<Episode>> GetSeason(int year)
         {
-            var path = Environment.GetEnvironmentVariable("GRIDIRONARR_CATALOG_FILE");
-            if (string.IsNullOrWhiteSpace(path))
-            {
-                throw new InvalidOperationException("Configure GRIDIRONARR_CATALOG_FILE with an NFLMeta provider catalogue snapshot.");
-            }
+            return NflMetaCatalogSource.Load().CreateSeason(year);
+        }
 
-            var catalog = JsonConvert.DeserializeObject<NflMetaCatalog>(File.ReadAllText(path)) ?? throw new InvalidDataException("Invalid NFLMeta catalogue.");
-            var episodes = catalog.ToEpisodes(year);
+        public Tuple<Series, List<Episode>> CreateSeason(int year)
+        {
+            var episodes = ToEpisodes(year);
             var title = $"NFL {year}";
             var series = new Series
             {
@@ -46,6 +43,44 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
                     .Select(n => new Season { SeasonNumber = n, Monitored = false }).ToList()
             };
             return Tuple.Create(series, episodes);
+        }
+
+        public List<Series> Search(string query)
+        {
+            var tokens = Regex.Matches((query ?? string.Empty).ToLowerInvariant(), @"[a-z0-9]+")
+                .Cast<Match>().Select(m => m.Value).Where(t => t != "nfl" && t != "at" && t != "vs").ToArray();
+            if (tokens.Length == 0 && string.IsNullOrWhiteSpace(query))
+            {
+                return new List<Series>();
+            }
+
+            Validate();
+
+            // A team query discovers complete NFL seasons; it must not publish a
+            // partial season that would drop the other teams on the next refresh.
+            var years = Games.Where(g =>
+            {
+                var words = Regex.Matches($"{g.Year} {g.Title} {g.Filename}".ToLowerInvariant(), @"[a-z0-9]+")
+                    .Cast<Match>().Select(m => m.Value).ToHashSet();
+                return tokens.All(words.Contains);
+            }).Select(g => g.Year).Distinct().OrderByDescending(y => y).Take(100);
+            return years.Select(y => new NflMetaCatalog { Games = Games.Where(g => g.Year == y).ToList() }.CreateSeason(y).Item1).ToList();
+        }
+
+        public void Validate()
+        {
+            if (Games == null || Games.Count == 0 || Games.Any(g => g == null))
+            {
+                throw new InvalidDataException("Invalid or empty NFLMeta catalogue.");
+            }
+
+            var all = Games.Select(g => g.ToEpisode()).ToList();
+            if (Games.Select(g => g.Key).Distinct().Count() != Games.Count ||
+                Games.Select(g => g.Filename).Distinct().Count() != Games.Count ||
+                Games.Select((g, i) => $"{g.Year}:{all[i].SeasonNumber}:{all[i].EpisodeNumber}").Distinct().Count() != Games.Count)
+            {
+                throw new InvalidDataException("Duplicate NFLMeta identity or Plex slot.");
+            }
         }
 
         public List<Episode> ToEpisodes(int year)

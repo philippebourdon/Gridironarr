@@ -132,7 +132,7 @@ class AddNewSeriesSearchResult extends Component {
 
                 <Link
                   className={styles.tvdbLink}
-                  to={`https://www.thetvdb.com/?tab=series&id=${tvdbId}`}
+                  to="https://nflmeta.org"
                   onPress={this.onTVDBLinkPress}
                 >
                   <Icon
@@ -230,7 +230,7 @@ class AddNewSeriesSearchResult extends Component {
               {overview}
             </div>
 
-            <MetadataAttribution />
+            <MetadataAttribution provider="NFLMeta" to="https://nflmeta.org" />
           </div>
         </div>
 

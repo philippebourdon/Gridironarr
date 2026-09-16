@@ -22,6 +22,63 @@ namespace NzbDrone.Core.Test.MetadataSource.NflMeta
             Filename = "NFL 2025/Season 14/NFL 2025 - S14E07 - 2025-12-07 - PIT at BAL.mkv"
         };
 
+        [TestCase("2025", 1)]
+        [TestCase("NFL 2025", 1)]
+        [TestCase("nfl:2025", 1)]
+        [TestCase("Steelers", 1)]
+        [TestCase("PIT 2025", 1)]
+        [TestCase("Ravens Steelers 2025", 1)]
+        [TestCase("Breaking Bad", 0)]
+        [TestCase("tvdb:75978", 0)]
+        [TestCase("2024", 0)]
+        public void discovers_seasons_by_football_terms(string query, int count)
+        {
+            var catalog = new NflMetaCatalog { Games = new List<NflMetaGame> { Game() } };
+            var results = catalog.Search(query);
+            Assert.That(results.Count, Is.EqualTo(count));
+            if (count > 0)
+            {
+                Assert.That(results[0].TvdbId, Is.EqualTo(-2025));
+            }
+        }
+
+        [Test]
+        public void team_search_keeps_other_games_in_the_season()
+        {
+            var other = Game();
+            other.Key = "game-reg-477";
+            other.Title = "Dallas Cowboys at New York Giants";
+            other.Filename = other.Filename.Replace("E07", "E08").Replace("PIT at BAL", "DAL at NYG");
+            var catalog = new NflMetaCatalog { Games = new List<NflMetaGame> { Game(), other } };
+            Assert.That(catalog.Search("Steelers").Count, Is.EqualTo(1));
+            Assert.That(catalog.CreateSeason(2025).Item2.Count, Is.EqualTo(2));
+        }
+
+        [TestCase("http://example.com/p/private")]
+        [TestCase("https://user:secret@example.com/p/private")]
+        [TestCase("https://example.com/p/private?token=secret")]
+        [TestCase("https://example.com/p/private#secret")]
+        public void rejects_unsafe_provider_urls_without_echoing_secret(string url)
+        {
+            var error = Assert.Throws<InvalidOperationException>(() => NflMetaCatalogSource.CatalogUri(url));
+            Assert.That(error.Message, Does.Not.Contain(url));
+        }
+
+        [Test]
+        public void uses_provider_catalogue_route()
+        {
+            Assert.That(NflMetaCatalogSource.CatalogUri("https://example.com/p/private/").AbsoluteUri,
+                Is.EqualTo("https://example.com/p/private/catalog"));
+        }
+
+        [Test]
+        public void invalid_provider_json_does_not_echo_response()
+        {
+            var error = Assert.Throws<InvalidDataException>(() => NflMetaCatalogSource.Parse("private-secret is not json"));
+            Assert.That(error.Message, Does.Not.Contain("private-secret"));
+            Assert.That(error.InnerException, Is.Null);
+        }
+
         [Test]
         public void copies_published_slot_and_independent_identity()
         {

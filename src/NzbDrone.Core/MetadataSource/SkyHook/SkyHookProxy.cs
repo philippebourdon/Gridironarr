@@ -112,64 +112,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
 
         public List<Series> SearchForNewSeries(string title)
         {
-            if (title.StartsWith("nfl:", StringComparison.OrdinalIgnoreCase) && int.TryParse(title.Substring(4).Trim(), out var year))
-            {
-                return new List<Series> { NflMetaCatalog.GetSeason(year).Item1 };
-            }
-
-            try
-            {
-                var lowerTitle = title.ToLowerInvariant();
-
-                if (lowerTitle.StartsWith("tvdb:") || lowerTitle.StartsWith("tvdbid:"))
-                {
-                    var slug = lowerTitle.Split(':')[1].Trim();
-
-                    if (slug.IsNullOrWhiteSpace() || slug.Any(char.IsWhiteSpace) || !int.TryParse(slug, out var tvdbId) || tvdbId <= 0)
-                    {
-                        return new List<Series>();
-                    }
-
-                    try
-                    {
-                        var existingSeries = _seriesService.FindByTvdbId(tvdbId);
-                        if (existingSeries != null)
-                        {
-                            return new List<Series> { existingSeries };
-                        }
-
-                        return new List<Series> { GetSeriesInfo(tvdbId).Item1 };
-                    }
-                    catch (SeriesNotFoundException)
-                    {
-                        return new List<Series>();
-                    }
-                }
-
-                var httpRequest = _requestBuilder.Create()
-                                                 .SetSegment("route", "search")
-                                                 .AddQueryParam("term", title.ToLower().Trim())
-                                                 .Build();
-
-                var httpResponse = _httpClient.Get<List<ShowResource>>(httpRequest);
-
-                return httpResponse.Resource.SelectList(MapSearchResult);
-            }
-            catch (HttpException ex)
-            {
-                _logger.Warn(ex);
-                throw new SkyHookException("Search for '{0}' failed. Unable to communicate with SkyHook. {1}", ex, title, ex.Message);
-            }
-            catch (WebException ex)
-            {
-                _logger.Warn(ex);
-                throw new SkyHookException("Search for '{0}' failed. Unable to communicate with SkyHook. {1}", ex, title, ex.Message);
-            }
-            catch (Exception ex)
-            {
-                _logger.Warn(ex);
-                throw new SkyHookException("Search for '{0}' failed. Invalid response received from SkyHook. {1}", ex, title, ex.Message);
-            }
+            return NflMetaCatalogSource.Load().Search(title);
         }
 
         private Series MapSearchResult(ShowResource show)
