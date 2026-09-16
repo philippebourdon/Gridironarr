@@ -210,7 +210,7 @@ function FollowTeamsPage() {
             <h3 style={{ color: 'var(--successColor)', borderBottom: '2px solid var(--successColor)', paddingBottom: '6px' }}>Currently monitoring</h3>
             <p>Uncheck a card to stop following that team in that season.</p>
             {monitoringSelections.length ? monitoringSelections.map((selection) => (
-              <label key={`${selection.seasonId}-${selection.team}`} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '9px', marginBottom: '6px', background: 'var(--inputBackgroundColor)', border: '1px solid var(--successColor)', borderRadius: '5px', color: 'var(--defaultColor)' }}>
+              <label key={`${selection.seasonId}-${selection.team}`} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '9px', marginBottom: '6px', background: teamColors[selection.team], border: `1px solid ${teamColors[selection.team]}`, borderRadius: '5px', color: teamTextColor(teamColors[selection.team]) }}>
                 <input type="checkbox" checked={true}
                   onChange={() => removeMonitoring(selection.seasonId, selection.team)}
                 />
