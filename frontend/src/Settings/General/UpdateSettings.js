@@ -59,7 +59,7 @@ function UpdateSettings(props) {
           type={inputTypes.AUTO_COMPLETE}
           name="branch"
           helpText={usingExternalUpdateMechanism ? translate('BranchUpdateMechanism') : translate('BranchUpdate')}
-          helpLink="https://wiki.servarr.com/sonarr/settings#updates"
+          helpLink="https://github.com/philippebourdon/Gridironarr/blob/gridironarr/docs/gridironarr/USER_GUIDE.md"
           {...branch}
           values={branchValues}
           onChange={onInputChange}
@@ -96,7 +96,7 @@ function UpdateSettings(props) {
             name="updateMechanism"
             values={updateOptions}
             helpText={translate('UpdateMechanismHelpText')}
-            helpLink="https://wiki.servarr.com/sonarr/settings#updates"
+            helpLink="https://github.com/philippebourdon/Gridironarr/blob/gridironarr/docs/gridironarr/USER_GUIDE.md"
             onChange={onInputChange}
             {...updateMechanism}
           />

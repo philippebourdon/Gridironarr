@@ -190,7 +190,7 @@ module.exports = {
   inputReadOnlyBackgroundColor: '#eee',
   inputHoverBackgroundColor: '#f8f8f8',
   inputSelectedBackgroundColor: '#e2e2e2',
-  advancedFormLabelColor: '#ff902b',
+  advancedFormLabelColor: '#238636',
   disabledCheckInputColor: '#ddd',
   disabledInputColor: '#808080',
 
