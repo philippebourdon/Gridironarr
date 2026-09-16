@@ -6,6 +6,7 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.DataAugmentation.Scene;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Datastore.Events;
+using NzbDrone.Core.IndexerSearch;
 using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
@@ -206,6 +207,10 @@ namespace Sonarr.Api.V3.Series
             if (NflMetaCatalog.IsSeason(model.TvdbId))
             {
                 _episodeService.SetMonitored(_episodeService.GetEpisodeBySeries(model.Id).Select(e => e.Id), model.Monitored);
+                if (model.Monitored)
+                {
+                    _commandQueueManager.Push(new SeriesSearchCommand(model.Id), trigger: CommandTrigger.Manual);
+                }
             }
 
             _seriesService.UpdateSeries(model);
