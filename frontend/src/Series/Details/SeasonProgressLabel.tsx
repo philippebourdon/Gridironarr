@@ -21,6 +21,12 @@ function getEpisodeCountKind(
     return kinds.SUCCESS;
   }
 
+  // NFL weeks are real game collections. An empty monitored week is missing
+  // everything and must never inherit the theme's green warning color.
+  if (isNfl && monitored && episodeCount > 0 && episodeFileCount === 0) {
+    return kinds.DANGER;
+  }
+
   if (!monitored || (isNfl && episodeFileCount > 0)) {
     return kinds.WARNING;
   }
@@ -54,6 +60,21 @@ function SeasonProgressLabel({
     ? `${episodeFileCount} + ${newDownloads} / ${episodeCount}`
     : `${episodeFileCount} / ${episodeCount}`;
 
+  const nflProgressStyle =
+    isNfl && !queueDetails.count && episodeCount > 0 && episodeFileCount < episodeCount
+      ? episodeFileCount === 0
+        ? {
+            backgroundColor: '#f05050',
+            borderColor: '#f05050',
+            color: '#ffffff',
+          }
+        : {
+            backgroundColor: '#f4c542',
+            borderColor: '#f4c542',
+            color: '#202020',
+          }
+      : undefined;
+
   return (
     <Label
       kind={getEpisodeCountKind(
@@ -63,18 +84,7 @@ function SeasonProgressLabel({
         queueDetails.count > 0,
         isNfl
       )}
-      style={
-        isNfl &&
-        !queueDetails.count &&
-        episodeFileCount > 0 &&
-        episodeFileCount < episodeCount
-          ? {
-              backgroundColor: '#f4c542',
-              borderColor: '#f4c542',
-              color: '#202020',
-            }
-          : undefined
-      }
+      style={nflProgressStyle}
       size={sizes.LARGE}
     >
       <span>{text}</span>

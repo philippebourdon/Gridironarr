@@ -3,6 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using NLog;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.IndexerSearch;
+using NzbDrone.Core.Messaging.Commands;
+using NzbDrone.Core.MetadataSource.NflMeta;
 
 namespace NzbDrone.Core.Tv
 {
@@ -15,12 +18,17 @@ namespace NzbDrone.Core.Tv
     {
         private readonly ISeriesService _seriesService;
         private readonly IEpisodeService _episodeService;
+        private readonly IManageCommandQueue _commandQueueManager;
         private readonly Logger _logger;
 
-        public EpisodeMonitoredService(ISeriesService seriesService, IEpisodeService episodeService, Logger logger)
+        public EpisodeMonitoredService(ISeriesService seriesService,
+                                       IEpisodeService episodeService,
+                                       IManageCommandQueue commandQueueManager,
+                                       Logger logger)
         {
             _seriesService = seriesService;
             _episodeService = episodeService;
+            _commandQueueManager = commandQueueManager;
             _logger = logger;
         }
 
@@ -185,6 +193,17 @@ namespace NzbDrone.Core.Tv
 
             _episodeService.UpdateEpisodes(episodes);
             _seriesService.UpdateSeries(series, false);
+
+            // Monitoring an NFL season is an explicit request to look for its
+            // missing, already-aired games. Sonarr normally does this when a
+            // series is added, but season/episode monitoring changes happen
+            // after that and otherwise only change flags in the database.
+            if (NflMetaCatalog.IsSeason(series.TvdbId) &&
+                monitoringOptions.Monitor != MonitorTypes.None &&
+                monitoringOptions.Monitor != MonitorTypes.UnmonitorSpecials)
+            {
+                _commandQueueManager.Push(new MissingEpisodeSearchCommand(series.Id));
+            }
         }
 
         private void LegacySetEpisodeMonitoredStatus(Series series, MonitoringOptions monitoringOptions)
