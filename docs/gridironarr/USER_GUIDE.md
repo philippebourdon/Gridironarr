@@ -72,11 +72,12 @@ selections are retained.
   and can replace individual selections. **All games in this season** is a bulk
   choice. Opening the dialog changes nothing; choose an option and apply it.
 - **Follow NFL Teams** in the left navigation opens a dedicated page with season
-  and team checkboxes. Select only the seasons you want (for example, 2004 and
-  2005), then select one or more teams. The selected teams' games are monitored
-  in the selected seasons; clearing a season or team stops that follow selection.
-  Changes apply immediately, and the page shows how many teams and seasons are
-  currently selected.
+  and team controls. The current season is selected by default. Select or clear
+  all years with the bulk buttons, then choose teams for the active season. Each
+  season has its own team selection, so you can follow the Steelers in 2025 and
+  the Texans in 2022. Clearing the last team for a season clears that season;
+  “Apply to selected years” copies the active season's teams to every checked
+  season. Changes apply immediately.
 
 Changing monitoring defines which games are wanted. With automatic search/RSS
 enabled, already-aired monitored games can download and future monitored games

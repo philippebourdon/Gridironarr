@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import PageContent from 'Components/Page/PageContent';
 import PageContentBody from 'Components/Page/PageContentBody';
 import createAjaxRequest from 'Utilities/createAjaxRequest';
@@ -14,82 +14,139 @@ const teams = [
   'Seattle Seahawks', 'Tampa Bay Buccaneers', 'Tennessee Titans', 'Washington Commanders'
 ];
 
+function readJson(key, fallback) {
+  try {
+    return JSON.parse(window.localStorage.getItem(key) || JSON.stringify(fallback));
+  } catch (error) {
+    return fallback;
+  }
+}
+
 function FollowTeamsPage() {
-  const [selected, setSelected] = useState(() => JSON.parse(window.localStorage.getItem('gridironarr.followedTeams') || '[]'));
   const [seasons, setSeasons] = useState([]);
-  const [selectedSeasons, setSelectedSeasons] = useState(() => JSON.parse(window.localStorage.getItem('gridironarr.followedSeasons') || '[]'));
+  const [selectedSeasons, setSelectedSeasons] = useState(() => readJson('gridironarr.followedSeasonsV2', []));
+  const [seasonTeams, setSeasonTeams] = useState(() => readJson('gridironarr.followedTeamsBySeason', {}));
+  const [activeSeasonId, setActiveSeasonId] = useState(null);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     createAjaxRequest({ url: '/series', method: 'GET', dataType: 'json' }).request.done((items) => {
-      setSeasons(items.filter((series) => series.tvdbId <= -1920 && series.tvdbId >= -2100));
+      const nflSeasons = items
+        .filter((series) => series.tvdbId <= -1920 && series.tvdbId >= -2100)
+        .sort((a, b) => a.year - b.year);
+      setSeasons(nflSeasons);
+      const storedSeasons = readJson('gridironarr.followedSeasonsV2', null);
+      const initial = storedSeasons && storedSeasons.length ?
+        storedSeasons :
+        nflSeasons.filter((season) => season.year === new Date().getFullYear()).map((season) => season.id);
+      setSelectedSeasons(initial);
+      setActiveSeasonId(initial[0] || nflSeasons[0]?.id || null);
+      window.localStorage.setItem('gridironarr.followedSeasonsV2', JSON.stringify(initial));
     });
   }, []);
 
-  useEffect(() => {
-    if (!selectedSeasons.length && seasons.length) {
-      const all = seasons.map((season) => season.id);
-      setSelectedSeasons(all);
-      window.localStorage.setItem('gridironarr.followedSeasons', JSON.stringify(all));
+  const activeTeams = useMemo(() => seasonTeams[activeSeasonId] || [], [seasonTeams, activeSeasonId]);
+
+  const saveSeasonTeams = (seasonId, nextTeams) => {
+    const nextMap = { ...seasonTeams, [seasonId]: nextTeams };
+    if (!nextTeams.length) {
+      delete nextMap[seasonId];
     }
-  }, [seasons, selectedSeasons.length]);
-
-  const applySelection = (nextTeams, nextSeasons) => {
+    setSeasonTeams(nextMap);
+    window.localStorage.setItem('gridironarr.followedTeamsBySeason', JSON.stringify(nextMap));
     setSaving(true);
-    Promise.all(seasons.map((season) => createAjaxRequest({
-      url: `/nflmeta/series/${season.id}/follow-team`,
-      method: 'POST',
-      data: JSON.stringify({ teams: nextSeasons.includes(season.id) ? nextTeams : [] }),
-      dataType: 'json'
-    }).request)).finally(() => setSaving(false));
+    createAjaxRequest({
+      url: `/nflmeta/series/${seasonId}/follow-team`, method: 'POST',
+      data: JSON.stringify({ teams: nextTeams }), dataType: 'json'
+    }).request.always(() => setSaving(false));
   };
 
-  const onTeamChange = (team) => {
-    const next = selected.includes(team) ? selected.filter((item) => item !== team) : [...selected, team];
-    setSelected(next);
-    window.localStorage.setItem('gridironarr.followedTeams', JSON.stringify(next));
-    applySelection(next, selectedSeasons);
-  };
-
-  const onSeasonChange = (seasonId) => {
-    const next = selectedSeasons.includes(seasonId) ? selectedSeasons.filter((id) => id !== seasonId) : [...selectedSeasons, seasonId];
+  const toggleSeason = (seasonId) => {
+    const next = selectedSeasons.includes(seasonId) ?
+      selectedSeasons.filter((id) => id !== seasonId) :
+      [...selectedSeasons, seasonId];
     setSelectedSeasons(next);
-    window.localStorage.setItem('gridironarr.followedSeasons', JSON.stringify(next));
-    applySelection(selected, next);
+    window.localStorage.setItem('gridironarr.followedSeasonsV2', JSON.stringify(next));
+    if (!next.includes(seasonId)) {
+      saveSeasonTeams(seasonId, []);
+    } else {
+      setActiveSeasonId(seasonId);
+    }
+  };
+
+  const selectAllSeasons = () => {
+    const next = seasons.map((season) => season.id);
+    setSelectedSeasons(next);
+    window.localStorage.setItem('gridironarr.followedSeasonsV2', JSON.stringify(next));
+    setActiveSeasonId(next[0] || null);
+  };
+
+  const clearAllSeasons = () => {
+    selectedSeasons.forEach((seasonId) => saveSeasonTeams(seasonId, []));
+    setSelectedSeasons([]);
+    window.localStorage.setItem('gridironarr.followedSeasonsV2', '[]');
+    setActiveSeasonId(null);
+  };
+
+  const toggleTeam = (team) => {
+    if (!activeSeasonId) {
+      return;
+    }
+    const next = activeTeams.includes(team) ?
+      activeTeams.filter((item) => item !== team) :
+      [...activeTeams, team];
+    saveSeasonTeams(activeSeasonId, next);
+    if (!next.length) {
+      const nextSeasons = selectedSeasons.filter((id) => id !== activeSeasonId);
+      setSelectedSeasons(nextSeasons);
+      window.localStorage.setItem('gridironarr.followedSeasonsV2', JSON.stringify(nextSeasons));
+    } else if (!selectedSeasons.includes(activeSeasonId)) {
+      const nextSeasons = [...selectedSeasons, activeSeasonId];
+      setSelectedSeasons(nextSeasons);
+      window.localStorage.setItem('gridironarr.followedSeasonsV2', JSON.stringify(nextSeasons));
+    }
+  };
+
+  const applyActiveToSelected = () => {
+    selectedSeasons.forEach((seasonId) => saveSeasonTeams(seasonId, activeTeams));
   };
 
   return (
     <PageContent title="Follow NFL Teams">
       <PageContentBody>
-        <p>Choose seasons first, then choose the teams you want to follow in those seasons. Changes apply immediately.</p>
-        <p>
-          {selected.length ?
-            `Following ${selected.length} team${selected.length === 1 ? '' : 's'} in ${selectedSeasons.length} selected season${selectedSeasons.length === 1 ? '' : 's'}.` :
-            'No teams are currently selected.'}
-        </p>
+        <p>Each season has its own team selections. Select a season, choose its teams, then switch seasons to configure a different combination.</p>
         {saving && <p>Updating monitored games…</p>}
         <h3>Seasons</h3>
-        <p>Choose which NFL seasons the selected teams should follow.</p>
+        <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
+          <button className="btn btn-default" type="button"
+            onClick={selectAllSeasons}
+          >Select all years</button>
+          <button className="btn btn-default" type="button"
+            onClick={clearAllSeasons}
+          >Clear all years</button>
+        </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', maxWidth: '900px', marginBottom: '24px' }}>
-          {seasons.sort((a, b) => a.year - b.year).map((season) => (
+          {seasons.map((season) => (
             <label key={season.id} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 10px', border: '1px solid var(--borderColor)', borderRadius: '4px' }}>
-              <input
-                type="checkbox"
-                checked={selectedSeasons.includes(season.id)}
-                onChange={() => onSeasonChange(season.id)}
+              <input type="checkbox" checked={selectedSeasons.includes(season.id)}
+                onChange={() => toggleSeason(season.id)}
               />
-              {season.year}
+              <button type="button" className="btn-link"
+                onClick={() => setActiveSeasonId(season.id)}
+              >{season.year}</button>
             </label>
           ))}
         </div>
-        <h3>Teams</h3>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', maxWidth: '900px' }}>
+        <h3>Teams for {seasons.find((season) => season.id === activeSeasonId)?.year || 'selected season'}</h3>
+        <p>Unchecking the last team for a season also clears that season. To use the same teams in every checked season, select them here and choose “Apply to selected years.”</p>
+        <button className="btn btn-default" type="button"
+          onClick={applyActiveToSelected} disabled={!selectedSeasons.length || !activeSeasonId}
+        >Apply to selected years</button>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', maxWidth: '900px', marginTop: '12px' }}>
           {teams.map((team) => (
             <label key={team} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px', border: '1px solid var(--borderColor)', borderRadius: '4px' }}>
-              <input
-                type="checkbox"
-                checked={selected.includes(team)}
-                onChange={() => onTeamChange(team)}
+              <input type="checkbox" checked={activeTeams.includes(team)}
+                onChange={() => toggleTeam(team)}
               />
               {team}
             </label>
