@@ -5,6 +5,7 @@ import { createSelector } from 'reselect';
 import AppState from 'App/State/AppState';
 import InteractiveImportAppState from 'App/State/InteractiveImportAppState';
 import * as commandNames from 'Commands/commandNames';
+import Alert from 'Components/Alert';
 import SelectInput from 'Components/Form/SelectInput';
 import Icon from 'Components/Icon';
 import Button from 'Components/Link/Button';
@@ -274,6 +275,14 @@ function InteractiveImportModalContent(
 
   const { isDeleting, deleteError } = useSelector(episodeFilesInfoSelector);
   const importMode = useSelector(importModeSelector);
+  const nflDownloads = items.filter(
+    (item) => item.series && item.series.tvdbId < 0 && !item.episodeFileId
+  );
+  const onlyNflDownloads =
+    items.length > 0 && nflDownloads.length === items.length;
+  const nflDestinations = [
+    ...new Set(nflDownloads.map((item) => item.series!.path)),
+  ];
 
   const [invalidRowsSelected, setInvalidRowsSelected] = useState<number[]>([]);
   const [
@@ -497,7 +506,10 @@ function InteractiveImportModalContent(
   }, [setIsConfirmDeleteModalOpen]);
 
   const onImportSelectedPress = useCallback(() => {
-    const finalImportMode = downloadId || !showImportMode ? 'auto' : importMode;
+    let finalImportMode = downloadId || !showImportMode ? 'auto' : importMode;
+    if (onlyNflDownloads) {
+      finalImportMode = 'copy';
+    }
 
     const existingFiles: Partial<EpisodeFile>[] = [];
     const files: InteractiveImportCommandOptions[] = [];
@@ -626,6 +638,7 @@ function InteractiveImportModalContent(
   }, [
     downloadId,
     showImportMode,
+    onlyNflDownloads,
     importMode,
     items,
     originalItems,
@@ -842,6 +855,20 @@ function InteractiveImportModalContent(
       </ModalHeader>
 
       <ModalBody scrollDirection={scrollDirections.BOTH}>
+        {nflDownloads.length > 0 && (
+          <Alert kind={kinds.INFO}>
+            <strong>Review NFL import</strong>
+            <p>
+              Confirm each file's game and quality, then import selected files.
+              NFL imports copy the recording and keep the downloaded source.
+              Existing recordings will not be replaced.
+            </p>
+            <p>
+              Destination: {nflDestinations.join(', ')}. Read-only libraries
+              cannot receive new recordings.
+            </p>
+          </Alert>
+        )}
         {showFilterExistingFiles && (
           <div className={styles.filterContainer}>
             <Menu alignMenu={align.RIGHT}>
@@ -932,7 +959,8 @@ function InteractiveImportModalContent(
             </SpinnerButton>
           ) : null}
 
-          {!downloadId && showImportMode ? (
+          {onlyNflDownloads && <span>Copy files · keep source</span>}
+          {!onlyNflDownloads && !downloadId && showImportMode ? (
             <SelectInput
               className={styles.importMode}
               name="importMode"

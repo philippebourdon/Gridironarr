@@ -146,8 +146,9 @@ namespace NzbDrone.Core.Download.TrackedDownloads
                 return false;
             }
 
-            // If CDH is disabled and the download status is complete don't track it
-            if (!_configService.EnableCompletedDownloadHandling && trackedDownload.DownloadItem.Status == DownloadItemStatus.Completed)
+            // NFL downloads remain visible for explicit manual review even with automatic handling disabled.
+            if (!_configService.EnableCompletedDownloadHandling && trackedDownload.DownloadItem.Status == DownloadItemStatus.Completed &&
+                !(trackedDownload.RemoteEpisode?.Series != null && MetadataSource.NflMeta.NflMetaCatalog.IsSeason(trackedDownload.RemoteEpisode.Series.TvdbId)))
             {
                 return false;
             }

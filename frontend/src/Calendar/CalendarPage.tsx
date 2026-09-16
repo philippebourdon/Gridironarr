@@ -25,7 +25,7 @@ import createCommandExecutingSelector from 'Store/Selectors/createCommandExecuti
 import createCommandsSelector from 'Store/Selectors/createCommandsSelector';
 import createSeriesCountSelector from 'Store/Selectors/createSeriesCountSelector';
 import { isCommandExecuting } from 'Utilities/Command';
-import isBefore from 'Utilities/Date/isBefore';
+import getEpisodeDisplayDate from 'Utilities/Date/getEpisodeDisplayDate';
 import translate from 'Utilities/String/translate';
 import Calendar from './Calendar';
 import CalendarFilterModal from './CalendarFilterModal';
@@ -44,13 +44,14 @@ function createMissingEpisodeIdsSelector() {
     (state: AppState) => state.queue.details.items,
     (start, end, episodes, queueDetails) => {
       return episodes.reduce<number[]>((acc, episode) => {
-        const airDateUtc = episode.airDateUtc;
+        const date = moment(getEpisodeDisplayDate(episode));
+        const ended = episode.nflMetaGameKey ? date.clone().endOf('day') : date;
 
         if (
           !episode.episodeFileId &&
-          moment(airDateUtc).isAfter(start) &&
-          moment(airDateUtc).isBefore(end) &&
-          isBefore(episode.airDateUtc) &&
+          date.isSameOrAfter(start) &&
+          date.isSameOrBefore(end) &&
+          ended.isBefore(moment()) &&
           !queueDetails.some(
             (details) => !!details.episode && details.episode.id === episode.id
           )

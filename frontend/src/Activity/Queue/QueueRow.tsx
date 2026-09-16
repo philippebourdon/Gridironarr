@@ -33,6 +33,7 @@ import {
   QueueTrackedDownloadStatus,
   StatusMessage,
 } from 'typings/Queue';
+import getEpisodeDisplayDate from 'Utilities/Date/getEpisodeDisplayDate';
 import formatBytes from 'Utilities/Number/formatBytes';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
 import translate from 'Utilities/String/translate';
@@ -250,7 +251,13 @@ function QueueRow(props: QueueRowProps) {
 
         if (name === 'episodes.airDateUtc') {
           if (episode) {
-            return <RelativeDateCell key={name} date={episode.airDateUtc} />;
+            return (
+              <RelativeDateCell
+                key={name}
+                date={getEpisodeDisplayDate(episode)}
+                dateOnly={!!episode.nflMetaGameKey}
+              />
+            );
           }
 
           return <TableRowCell key={name}>-</TableRowCell>;

@@ -12,15 +12,26 @@ import translate from 'Utilities/String/translate';
 
 interface EpisodeAiringProps {
   airDateUtc?: string;
+  airDate?: string;
+  dateOnly?: boolean;
   network: string;
 }
 
 function EpisodeAiring(props: EpisodeAiringProps) {
-  const { airDateUtc, network } = props;
+  const { airDateUtc, airDate, dateOnly, network } = props;
 
   const { shortDateFormat, showRelativeDates, timeFormat } = useSelector(
     createUISettingsSelector()
   );
+
+  if (dateOnly) {
+    return (
+      <span>
+        {airDate ? moment(airDate).format(shortDateFormat) : 'Date unavailable'}{' '}
+        · Kickoff time unavailable
+      </span>
+    );
+  }
 
   const networkLabel = (
     <Label kind={kinds.INFO} size={sizes.MEDIUM}>

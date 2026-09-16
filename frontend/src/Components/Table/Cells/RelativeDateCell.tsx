@@ -1,3 +1,4 @@
+import moment from 'moment';
 import React from 'react';
 import { useSelector } from 'react-redux';
 import createUISettingsSelector from 'Store/Selectors/createUISettingsSelector';
@@ -9,6 +10,7 @@ import styles from './RelativeDateCell.css';
 interface RelativeDateCellProps {
   className?: string;
   date?: string;
+  dateOnly?: boolean;
   includeSeconds?: boolean;
   includeTime?: boolean;
   component?: React.ElementType;
@@ -18,6 +20,7 @@ function RelativeDateCell(props: RelativeDateCellProps) {
   const {
     className = styles.cell,
     date,
+    dateOnly = false,
     includeSeconds = false,
     includeTime = false,
 
@@ -30,6 +33,18 @@ function RelativeDateCell(props: RelativeDateCellProps) {
 
   if (!date) {
     return <Component className={className} {...otherProps} />;
+  }
+
+  if (dateOnly) {
+    return (
+      <Component
+        className={className}
+        title={moment(date).format(longDateFormat)}
+        {...otherProps}
+      >
+        {moment(date).format(shortDateFormat)}
+      </Component>
+    );
   }
 
   return (

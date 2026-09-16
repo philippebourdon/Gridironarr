@@ -13,6 +13,7 @@ import useSeries from 'Series/useSeries';
 import createUISettingsSelector from 'Store/Selectors/createUISettingsSelector';
 import { CalendarItem } from 'typings/Calendar';
 import formatTime from 'Utilities/Date/formatTime';
+import getEpisodeDisplayDate from 'Utilities/Date/getEpisodeDisplayDate';
 import padNumber from 'Utilities/Number/padNumber';
 import translate from 'Utilities/String/translate';
 import CalendarEvent from './CalendarEvent';
@@ -57,8 +58,11 @@ function CalendarEventGroup({
   const firstEpisode = events[0];
   const lastEpisode = events[events.length - 1];
   const airDateUtc = firstEpisode.airDateUtc;
-  const startTime = moment(airDateUtc);
-  const endTime = moment(lastEpisode.airDateUtc).add(series.runtime, 'minutes');
+  const dateOnly = !!firstEpisode.nflMetaGameKey;
+  const startTime = moment(getEpisodeDisplayDate(firstEpisode));
+  const endTime = dateOnly
+    ? startTime.clone().endOf('day')
+    : moment(lastEpisode.airDateUtc).add(series.runtime, 'minutes');
   const seasonNumber = firstEpisode.seasonNumber;
 
   const { allDownloaded, anyQueued, anyMonitored, allAbsoluteEpisodeNumbers } =
@@ -101,7 +105,8 @@ function CalendarEventGroup({
     anyDownloading,
     startTime,
     endTime,
-    anyMonitored
+    anyMonitored,
+    dateOnly
   );
   const isMissingAbsoluteNumber =
     series.seriesType === 'anime' &&
@@ -205,10 +210,16 @@ function CalendarEventGroup({
 
       <div className={styles.airingInfo}>
         <div className={styles.airTime}>
-          {formatTime(airDateUtc, timeFormat)} -{' '}
-          {formatTime(endTime.toISOString(), timeFormat, {
-            includeMinuteZero: true,
-          })}
+          {dateOnly ? (
+            'Kickoff time unavailable'
+          ) : (
+            <>
+              {formatTime(airDateUtc, timeFormat)} -{' '}
+              {formatTime(endTime.toISOString(), timeFormat, {
+                includeMinuteZero: true,
+              })}
+            </>
+          )}
         </div>
 
         {showEpisodeInformation ? (

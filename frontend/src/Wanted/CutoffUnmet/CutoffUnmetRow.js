@@ -11,6 +11,7 @@ import EpisodeTitleLink from 'Episode/EpisodeTitleLink';
 import SeasonEpisodeNumber from 'Episode/SeasonEpisodeNumber';
 import EpisodeFileLanguages from 'EpisodeFile/EpisodeFileLanguages';
 import SeriesTitleLink from 'Series/SeriesTitleLink';
+import getEpisodeDisplayDate from 'Utilities/Date/getEpisodeDisplayDate';
 import styles from './CutoffUnmetRow.css';
 
 function CutoffUnmetRow(props) {
@@ -25,7 +26,6 @@ function CutoffUnmetRow(props) {
     sceneEpisodeNumber,
     sceneAbsoluteEpisodeNumber,
     unverifiedSceneNumbering,
-    airDateUtc,
     lastSearchTime,
     title,
     isSelected,
@@ -102,7 +102,8 @@ function CutoffUnmetRow(props) {
             return (
               <RelativeDateCell
                 key={name}
-                date={airDateUtc}
+                date={getEpisodeDisplayDate(props)}
+                dateOnly={!!props.nflMetaGameKey}
               />
             );
           }
@@ -177,6 +178,7 @@ CutoffUnmetRow.propTypes = {
   sceneAbsoluteEpisodeNumber: PropTypes.number,
   unverifiedSceneNumbering: PropTypes.bool.isRequired,
   airDateUtc: PropTypes.string.isRequired,
+  nflMetaGameKey: PropTypes.string,
   lastSearchTime: PropTypes.string,
   title: PropTypes.string.isRequired,
   isSelected: PropTypes.bool,

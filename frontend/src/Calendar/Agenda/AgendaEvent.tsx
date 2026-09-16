@@ -16,6 +16,7 @@ import useSeries from 'Series/useSeries';
 import { createQueueItemSelectorForHook } from 'Store/Selectors/createQueueItemSelector';
 import createUISettingsSelector from 'Store/Selectors/createUISettingsSelector';
 import formatTime from 'Utilities/Date/formatTime';
+import getEpisodeDisplayDate from 'Utilities/Date/getEpisodeDisplayDate';
 import padNumber from 'Utilities/Number/padNumber';
 import translate from 'Utilities/String/translate';
 import styles from './AgendaEvent.css';
@@ -29,6 +30,8 @@ interface AgendaEventProps {
   episodeNumber: number;
   absoluteEpisodeNumber?: number;
   airDateUtc: string;
+  airDate?: string;
+  nflMetaGameKey?: string;
   monitored: boolean;
   unverifiedSceneNumbering?: boolean;
   finaleType?: string;
@@ -71,8 +74,11 @@ function AgendaEvent(props: AgendaEventProps) {
 
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
 
-  const startTime = moment(airDateUtc);
-  const endTime = moment(airDateUtc).add(series.runtime, 'minutes');
+  const dateOnly = !!props.nflMetaGameKey;
+  const startTime = moment(getEpisodeDisplayDate(props));
+  const endTime = dateOnly
+    ? startTime.clone().endOf('day')
+    : moment(airDateUtc).add(series.runtime, 'minutes');
   const downloading = !!(queueItem || grabbed);
   const isMonitored = series.monitored && monitored;
   const statusStyle = getStatusStyle(
@@ -80,7 +86,8 @@ function AgendaEvent(props: AgendaEventProps) {
     downloading,
     startTime,
     endTime,
-    isMonitored
+    isMonitored,
+    dateOnly
   );
   const missingAbsoluteNumber =
     series.seriesType === 'anime' && seasonNumber > 0 && !absoluteEpisodeNumber;
@@ -110,10 +117,16 @@ function AgendaEvent(props: AgendaEventProps) {
           )}
         >
           <div className={styles.time}>
-            {formatTime(airDateUtc, timeFormat)} -{' '}
-            {formatTime(endTime.toISOString(), timeFormat, {
-              includeMinuteZero: true,
-            })}
+            {dateOnly ? (
+              'Kickoff time unavailable'
+            ) : (
+              <>
+                {formatTime(airDateUtc, timeFormat)} -{' '}
+                {formatTime(endTime.toISOString(), timeFormat, {
+                  includeMinuteZero: true,
+                })}
+              </>
+            )}
           </div>
 
           <div className={styles.seriesTitle}>{series.title}</div>

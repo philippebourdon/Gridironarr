@@ -58,6 +58,11 @@ function InteractiveImportSelectFolderModalContent(
   const { modalTitle, onFolderSelect, onModalClose } = props;
   const [folder, setFolder] = useState('');
   const dispatch = useDispatch();
+  const isNflLibrary = useSelector(
+    (state: AppState) =>
+      state.series.items.length > 0 &&
+      state.series.items.every((series) => series.tvdbId < 0)
+  );
   const { favoriteFolders, recentFolders } = useSelector(
     createSelector(
       (state: AppState) => state.interactiveImport,
@@ -113,6 +118,12 @@ function InteractiveImportSelectFolderModalContent(
       </ModalHeader>
 
       <ModalBody>
+        {isNflLibrary && (
+          <p>
+            Select a completed download folder, then review the game and
+            destination before copying. NFL recordings require manual approval.
+          </p>
+        )}
         <PathInput
           name="folder"
           value={folder}
@@ -170,18 +181,20 @@ function InteractiveImportSelectFolderModalContent(
         ) : null}
 
         <div className={styles.buttonsContainer}>
-          <div className={styles.buttonContainer}>
-            <Button
-              className={styles.button}
-              kind={kinds.PRIMARY}
-              size={sizes.LARGE}
-              isDisabled={!folder}
-              onPress={onQuickImportPress}
-            >
-              <Icon className={styles.buttonIcon} name={icons.QUICK} />
-              {translate('MoveAutomatically')}
-            </Button>
-          </div>
+          {!isNflLibrary && (
+            <div className={styles.buttonContainer}>
+              <Button
+                className={styles.button}
+                kind={kinds.PRIMARY}
+                size={sizes.LARGE}
+                isDisabled={!folder}
+                onPress={onQuickImportPress}
+              >
+                <Icon className={styles.buttonIcon} name={icons.QUICK} />
+                {translate('MoveAutomatically')}
+              </Button>
+            </div>
+          )}
 
           <div className={styles.buttonContainer}>
             <Button

@@ -12,17 +12,18 @@ import {
   CalendarEventGroup as CalendarEventGroupModel,
   CalendarItem,
 } from 'typings/Calendar';
+import getEpisodeDisplayDate from 'Utilities/Date/getEpisodeDisplayDate';
 import styles from './CalendarDay.css';
 
 function sort(items: (CalendarEventModel | CalendarEventGroupModel)[]) {
   return items.sort((a, b) => {
     const aDate = a.isGroup
-      ? moment(a.events[0].airDateUtc).unix()
-      : moment(a.airDateUtc).unix();
+      ? moment(getEpisodeDisplayDate(a.events[0])).unix()
+      : moment(getEpisodeDisplayDate(a)).unix();
 
     const bDate = b.isGroup
-      ? moment(b.events[0].airDateUtc).unix()
-      : moment(b.airDateUtc).unix();
+      ? moment(getEpisodeDisplayDate(b.events[0])).unix()
+      : moment(getEpisodeDisplayDate(b)).unix();
 
     return aDate - bDate;
   });
@@ -36,7 +37,7 @@ function createCalendarEventsConnector(date: string) {
       const momentDate = moment(date);
 
       const filtered = items.filter((item) => {
-        return momentDate.isSame(moment(item.airDateUtc), 'day');
+        return momentDate.isSame(moment(getEpisodeDisplayDate(item)), 'day');
       });
 
       if (!collapseMultipleEpisodes) {
@@ -73,7 +74,8 @@ function createCalendarEventsConnector(date: string) {
             episodeIds: events.map((event) => event.id),
             events: events.sort(
               (a, b) =>
-                moment(a.airDateUtc).unix() - moment(b.airDateUtc).unix()
+                moment(getEpisodeDisplayDate(a)).unix() -
+                moment(getEpisodeDisplayDate(b)).unix()
             ),
           });
         }

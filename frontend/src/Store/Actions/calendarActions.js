@@ -7,6 +7,7 @@ import * as commandNames from 'Commands/commandNames';
 import { filterBuilderTypes, filterBuilderValueTypes, filterTypes } from 'Helpers/Props';
 import { createThunk, handleThunks } from 'Store/thunks';
 import createAjaxRequest from 'Utilities/createAjaxRequest';
+import getEpisodeDisplayDate from 'Utilities/Date/getEpisodeDisplayDate';
 import findSelectedFilters from 'Utilities/Filter/findSelectedFilters';
 import translate from 'Utilities/String/translate';
 import { set, update } from './baseActions';
@@ -263,8 +264,8 @@ export const actionHandlers = handleThunks({
     dispatch(set(attrs));
 
     const requestParams = {
-      start,
-      end
+      start: moment(start).subtract(1, 'day').toISOString(),
+      end: moment(end).add(1, 'day').toISOString()
     };
 
     selectedFilters.forEach((selectedFilter) => {
@@ -285,6 +286,7 @@ export const actionHandlers = handleThunks({
     }).request;
 
     promise.done((data) => {
+      data = data.filter((episode) => moment(getEpisodeDisplayDate(episode)).isBetween(start, end, undefined, '[]'));
       dispatch(batchActions([
         update({ section, data }),
 

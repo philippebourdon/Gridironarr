@@ -103,6 +103,15 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
                   .Returns(BuildRemoteEpisode().Series);
         }
 
+        [Test]
+        public void completed_nfl_download_should_wait_for_manual_review()
+        {
+            _trackedDownload.RemoteEpisode.Series.TvdbId = -2025;
+            Subject.Check(_trackedDownload);
+            _trackedDownload.State.Should().Be(TrackedDownloadState.ImportBlocked);
+            Mocker.GetMock<IDownloadedEpisodesImportService>().VerifyNoOtherCalls();
+        }
+
         [TestCase(DownloadItemStatus.Downloading)]
         [TestCase(DownloadItemStatus.Failed)]
         [TestCase(DownloadItemStatus.Queued)]

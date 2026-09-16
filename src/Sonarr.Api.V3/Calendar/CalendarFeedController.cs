@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Ical.Net;
 using Ical.Net.CalendarComponents;
@@ -75,7 +76,13 @@ namespace Sonarr.Api.V3.Calendar
                 occurrence.Description = episode.Overview;
                 occurrence.Categories = new List<string>() { series.Network };
 
-                if (asAllDay)
+                if (episode.NflMetaGameKey.IsNotNullOrWhiteSpace() &&
+                    DateTime.TryParseExact(episode.AirDate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var gameDate))
+                {
+                    occurrence.Start = new CalDateTime(gameDate) { HasTime = false };
+                    occurrence.End = new CalDateTime(gameDate.AddDays(1)) { HasTime = false };
+                }
+                else if (asAllDay)
                 {
                     occurrence.Start = new CalDateTime(episode.AirDateUtc.Value.ToLocalTime()) { HasTime = false };
                 }

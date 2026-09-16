@@ -83,7 +83,7 @@ function EpisodeSummary(props: EpisodeSummaryProps) {
 
   const { qualityProfileId, network } = useSeries(seriesId) as Series;
 
-  const { airDateUtc, overview } = useEpisode(
+  const { airDateUtc, airDate, nflMetaGameKey, overview } = useEpisode(
     episodeId,
     episodeEntity
   ) as Episode;
@@ -121,7 +121,12 @@ function EpisodeSummary(props: EpisodeSummaryProps) {
       <div>
         <span className={styles.infoTitle}>{translate('Airs')}</span>
 
-        <EpisodeAiring airDateUtc={airDateUtc} network={network} />
+        <EpisodeAiring
+          airDateUtc={airDateUtc}
+          airDate={airDate}
+          dateOnly={!!nflMetaGameKey}
+          network={network}
+        />
       </div>
 
       <div>

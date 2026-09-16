@@ -26,6 +26,8 @@ games remain unmonitored unless you explicitly change their monitoring settings.
 The `NFL <year>` folder groups recordings by season; it does not select the whole
 season for download. Adding a game starts no download or automatic search.
 Use **View game → Search** to choose a release yourself.
+See the [user guide](docs/gridironarr/USER_GUIDE.md) for dates, completed-download
+review, and writable versus read-only library destinations.
 
 See [development instructions](docs/gridironarr/DEVELOPMENT.md) and the
 [architecture note](docs/gridironarr/ARCHITECTURE.md). The Gridironarr repository is

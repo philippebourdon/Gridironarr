@@ -180,7 +180,7 @@ def main():
         library.mkdir()
         lab.api('rootfolder', {'path': str(library)})
         config = lab.api('config/downloadclient')
-        config['enableCompletedDownloadHandling'] = True
+        config['enableCompletedDownloadHandling'] = False
         config['removeCompletedDownloads'] = False
         config['autoRedownloadFailed'] = False
         lab.api('config/downloadclient', config, 'PUT')
@@ -193,6 +193,12 @@ def main():
         lab.command('RefreshSeries', seriesId=series['id'])
         episodes = lab.api('episode?seriesId=' + str(series['id']))
         assert len(episodes) == 1 and episodes[0]['nflMetaGameKey'] == 'game-reg-476'
+        feed_request = urllib.request.Request(f'http://127.0.0.1:{lab.port}/feed/v3/calendar/Sonarr.ics?pastDays=3650&futureDays=3650&unmonitored=true', headers={'X-Api-Key': lab.key})
+        with urllib.request.urlopen(feed_request) as response:
+            feed = response.read().decode()
+        assert 'DTSTART;VALUE=DATE:20251207' in feed, feed
+        assert 'DTEND;VALUE=DATE:20251208' in feed, feed
+        print('NFL calendar feed preserves the published date as an all-day event', flush=True)
         game = episodes[0]
         fixture.state['queries'].clear()  # Exclude the indexer's connection-test RSS request.
         releases = lab.api('release?episodeId=' + str(game['id']))
@@ -218,7 +224,12 @@ def main():
         lab.command('RefreshMonitoredDownloads')
         assert 'history' in fixture.state['calls'] and 'queue' in fixture.state['calls']
         assert not list(library.rglob('*.mkv')), 'Imported before manual approval'
-        print('Native SABnzbd adapter submitted and observed fixture completion', flush=True)
+        queue = lab.api('queue?page=1&pageSize=100')['records']
+        review = next(q for q in queue if q.get('downloadId') == 'GRIDIRONARR_FIXTURE_1')
+        assert review['status'] == 'completed' and review['trackedDownloadStatus'] == 'warning', review
+        assert review['trackedDownloadState'] == 'importBlocked', review
+        assert lab.api('config/downloadclient')['enableCompletedDownloadHandling'] is False
+        print('Completed NFL fixture remains visible for manual review with automatic handling OFF', flush=True)
         request = dict(path=str(video), folderName=TITLE, seriesId=series['id'], episodeIds=[game['id']], quality=selected['quality'], languages=[{'id': 1, 'name': 'English'}], releaseGroup='LAB', downloadId='GRIDIRONARR_FIXTURE_1')
         lab.command('ManualImport', files=[request], importMode='copy')
         destination = library / json.loads(CATALOG.read_text())['games'][0]['filename']

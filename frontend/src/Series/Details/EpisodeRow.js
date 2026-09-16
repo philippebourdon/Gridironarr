@@ -17,6 +17,7 @@ import EpisodeFileLanguages from 'EpisodeFile/EpisodeFileLanguages';
 import MediaInfo from 'EpisodeFile/MediaInfo';
 import * as mediaInfoTypes from 'EpisodeFile/mediaInfoTypes';
 import { icons, kinds, tooltipPositions } from 'Helpers/Props';
+import getEpisodeDisplayDate from 'Utilities/Date/getEpisodeDisplayDate';
 import formatBytes from 'Utilities/Number/formatBytes';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
 import formatRuntime from 'Utilities/Number/formatRuntime';
@@ -66,7 +67,6 @@ class EpisodeRow extends Component {
       sceneSeasonNumber,
       sceneEpisodeNumber,
       sceneAbsoluteEpisodeNumber,
-      airDateUtc,
       runtime,
       finaleType,
       title,
@@ -179,7 +179,8 @@ class EpisodeRow extends Component {
               return (
                 <RelativeDateCell
                   key={name}
-                  date={airDateUtc}
+                  date={getEpisodeDisplayDate(this.props)}
+                  dateOnly={!!this.props.nflMetaGameKey}
                 />
               );
             }
@@ -392,6 +393,7 @@ EpisodeRow.propTypes = {
   sceneEpisodeNumber: PropTypes.number,
   sceneAbsoluteEpisodeNumber: PropTypes.number,
   airDateUtc: PropTypes.string,
+  nflMetaGameKey: PropTypes.string,
   runtime: PropTypes.number,
   finaleType: PropTypes.string,
   title: PropTypes.string.isRequired,

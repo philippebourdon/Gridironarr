@@ -10,6 +10,7 @@ import EpisodeStatus from 'Episode/EpisodeStatus';
 import EpisodeTitleLink from 'Episode/EpisodeTitleLink';
 import SeasonEpisodeNumber from 'Episode/SeasonEpisodeNumber';
 import SeriesTitleLink from 'Series/SeriesTitleLink';
+import getEpisodeDisplayDate from 'Utilities/Date/getEpisodeDisplayDate';
 import styles from './MissingRow.css';
 
 function MissingRow(props) {
@@ -24,7 +25,6 @@ function MissingRow(props) {
     sceneEpisodeNumber,
     sceneAbsoluteEpisodeNumber,
     unverifiedSceneNumbering,
-    airDateUtc,
     lastSearchTime,
     title,
     isSelected,
@@ -105,7 +105,8 @@ function MissingRow(props) {
             return (
               <RelativeDateCell
                 key={name}
-                date={airDateUtc}
+                date={getEpisodeDisplayDate(props)}
+                dateOnly={!!props.nflMetaGameKey}
               />
             );
           }
@@ -167,6 +168,7 @@ MissingRow.propTypes = {
   sceneAbsoluteEpisodeNumber: PropTypes.number,
   unverifiedSceneNumbering: PropTypes.bool.isRequired,
   airDateUtc: PropTypes.string.isRequired,
+  nflMetaGameKey: PropTypes.string,
   lastSearchTime: PropTypes.string,
   title: PropTypes.string.isRequired,
   isSelected: PropTypes.bool,

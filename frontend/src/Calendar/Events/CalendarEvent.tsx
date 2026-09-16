@@ -15,6 +15,7 @@ import useSeries from 'Series/useSeries';
 import { createQueueItemSelectorForHook } from 'Store/Selectors/createQueueItemSelector';
 import createUISettingsSelector from 'Store/Selectors/createUISettingsSelector';
 import formatTime from 'Utilities/Date/formatTime';
+import getEpisodeDisplayDate from 'Utilities/Date/getEpisodeDisplayDate';
 import padNumber from 'Utilities/Number/padNumber';
 import translate from 'Utilities/String/translate';
 import CalendarEventQueueDetails from './CalendarEventQueueDetails';
@@ -30,6 +31,8 @@ interface CalendarEventProps {
   episodeNumber: number;
   absoluteEpisodeNumber?: number;
   airDateUtc: string;
+  airDate?: string;
+  nflMetaGameKey?: string;
   monitored: boolean;
   unverifiedSceneNumbering?: boolean;
   finaleType?: string;
@@ -88,8 +91,11 @@ function CalendarEvent(props: CalendarEventProps) {
     return null;
   }
 
-  const startTime = moment(airDateUtc);
-  const endTime = moment(airDateUtc).add(series.runtime, 'minutes');
+  const dateOnly = !!props.nflMetaGameKey;
+  const startTime = moment(getEpisodeDisplayDate(props));
+  const endTime = dateOnly
+    ? startTime.clone().endOf('day')
+    : moment(airDateUtc).add(series.runtime, 'minutes');
   const isDownloading = !!(queueItem || grabbed);
   const isMonitored = series.monitored && monitored;
   const statusStyle = getStatusStyle(
@@ -97,7 +103,8 @@ function CalendarEvent(props: CalendarEventProps) {
     isDownloading,
     startTime,
     endTime,
-    isMonitored
+    isMonitored,
+    dateOnly
   );
   const missingAbsoluteNumber =
     series.seriesType === 'anime' && seasonNumber > 0 && !absoluteEpisodeNumber;
@@ -217,10 +224,16 @@ function CalendarEvent(props: CalendarEventProps) {
         ) : null}
 
         <div className={styles.airTime}>
-          {formatTime(airDateUtc, timeFormat)} -{' '}
-          {formatTime(endTime.toISOString(), timeFormat, {
-            includeMinuteZero: true,
-          })}
+          {dateOnly ? (
+            'Kickoff time unavailable'
+          ) : (
+            <>
+              {formatTime(airDateUtc, timeFormat)} -{' '}
+              {formatTime(endTime.toISOString(), timeFormat, {
+                includeMinuteZero: true,
+              })}
+            </>
+          )}
         </div>
       </div>
 

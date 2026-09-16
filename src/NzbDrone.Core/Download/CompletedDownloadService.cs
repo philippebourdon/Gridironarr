@@ -122,6 +122,13 @@ namespace NzbDrone.Core.Download
                 }
             }
 
+            if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(series.TvdbId))
+            {
+                trackedDownload.Warn("NFL recording is ready for review. Use Manual Import to confirm the game and copy it to its season folder. The downloaded source is kept.");
+                SetStateToImportBlocked(trackedDownload);
+                return;
+            }
+
             trackedDownload.State = TrackedDownloadState.ImportPending;
         }
 

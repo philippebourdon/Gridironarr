@@ -6,7 +6,8 @@ function getStatusStyle(
   downloading: boolean,
   startTime: moment.Moment,
   endTime: moment.Moment,
-  isMonitored: boolean
+  isMonitored: boolean,
+  dateOnly = false
 ): CalendarStatus {
   const currentTime = moment();
 
@@ -22,7 +23,11 @@ function getStatusStyle(
     return 'unmonitored';
   }
 
-  if (currentTime.isAfter(startTime) && currentTime.isBefore(endTime)) {
+  if (
+    !dateOnly &&
+    currentTime.isAfter(startTime) &&
+    currentTime.isBefore(endTime)
+  ) {
     return 'onAir';
   }
 

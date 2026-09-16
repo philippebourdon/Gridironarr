@@ -81,6 +81,12 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
 
                 try
                 {
+                    if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(localEpisode.Series.TvdbId) && newDownload &&
+                        _diskProvider.GetMount(localEpisode.Series.Path) is { MountOptions.IsReadOnly: true })
+                    {
+                        throw new IOException("This NFL season is in a read-only library. Import cannot write there. The download has been preserved; configure a writable destination before importing.");
+                    }
+
                     if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(localEpisode.Series.TvdbId) && newDownload && !manualApproval)
                     {
                         throw new InvalidOperationException("NFL recordings require explicit manual import approval.");

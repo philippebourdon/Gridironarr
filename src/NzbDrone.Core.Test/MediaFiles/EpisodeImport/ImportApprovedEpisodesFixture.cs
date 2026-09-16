@@ -207,6 +207,21 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
         }
 
         [Test]
+        public void nfl_read_only_destination_should_be_rejected_before_any_transfer()
+        {
+            var decision = _approvedDecisions.First();
+            decision.LocalEpisode.Series.TvdbId = -2025;
+            var mount = new Mock<IMount>();
+            mount.SetupGet(m => m.MountOptions).Returns(new MountOptions(new Dictionary<string, string> { { "ro", "" } }));
+            Mocker.GetMock<IDiskProvider>().Setup(d => d.GetMount(decision.LocalEpisode.Series.Path)).Returns(mount.Object);
+            var result = Subject.Import(new List<ImportDecision> { decision }, true, _downloadClientItem, ImportMode.Copy, true);
+            result.Should().OnlyContain(r => r.Result != ImportResultType.Imported);
+            Mocker.GetMock<IUpgradeMediaFiles>().VerifyNoOtherCalls();
+            Mocker.GetMock<IMediaFileService>().Verify(s => s.Add(It.IsAny<EpisodeFile>()), Times.Never());
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
         public void nfl_manual_import_preserves_source_even_when_move_is_requested()
         {
             GivenNewDownload();
