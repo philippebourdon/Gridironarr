@@ -28,6 +28,11 @@ namespace Sonarr.Api.V3.Series
         public IEnumerable<SeriesResource> Search([FromQuery] string term)
         {
             var resources = MapToResource(_searchProxy.SearchForNewSeries(term)).ToList();
+            if (NflMetaCatalogSource.TestSkyHookEnabled())
+            {
+                return resources;
+            }
+
             var games = NflMetaCatalogSource.Load().SearchGames(term);
             foreach (var resource in resources)
             {

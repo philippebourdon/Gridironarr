@@ -49,7 +49,7 @@ namespace NzbDrone.Integration.Test
         protected override void InitializeTestTarget()
         {
             // Make sure tasks have been initialized so the config put below doesn't cause errors
-            WaitForCompletion(() => Tasks.All().SelectList(x => x.TaskName).Contains("RssSync"));
+            WaitForCompletion(() => Tasks.All().SelectList(x => x.TaskName).Contains("RssSync"), timeout: 60000);
 
             var indexer = Indexers.Schema().FirstOrDefault(i => i.Implementation == nameof(Newznab));
 

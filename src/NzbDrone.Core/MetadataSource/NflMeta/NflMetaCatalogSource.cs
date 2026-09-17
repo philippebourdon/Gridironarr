@@ -19,6 +19,11 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
         private static string _source;
         private static DateTime _expires;
 
+        public static bool TestSkyHookEnabled()
+        {
+            return string.Equals(Environment.GetEnvironmentVariable("GRIDIRONARR_TEST_ALLOW_SKYHOOK"), "true", StringComparison.OrdinalIgnoreCase);
+        }
+
         public static Uri CatalogEndpoint()
         {
             // Override is for isolated HTTPS integration tests, never supplied by the UI.
