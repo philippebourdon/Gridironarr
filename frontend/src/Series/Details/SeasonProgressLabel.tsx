@@ -60,9 +60,16 @@ function SeasonProgressLabel({
     ? `${episodeFileCount} + ${newDownloads} / ${episodeCount}`
     : `${episodeFileCount} / ${episodeCount}`;
 
-  const nflProgressStyle =
-    isNfl && !queueDetails.count && episodeCount > 0 && episodeFileCount < episodeCount
-      ? episodeFileCount === 0
+  let nflProgressStyle: React.CSSProperties | undefined = undefined;
+
+  if (
+    isNfl &&
+    !queueDetails.count &&
+    episodeCount > 0 &&
+    episodeFileCount < episodeCount
+  ) {
+    nflProgressStyle =
+      episodeFileCount === 0
         ? {
             backgroundColor: '#f05050',
             borderColor: '#f05050',
@@ -72,8 +79,8 @@ function SeasonProgressLabel({
             backgroundColor: '#f4c542',
             borderColor: '#f4c542',
             color: '#202020',
-          }
-      : undefined;
+          };
+  }
 
   return (
     <Label

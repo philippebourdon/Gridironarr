@@ -166,6 +166,11 @@ namespace NzbDrone.Core.IndexerSearch
 
         private async Task<List<DownloadDecision>> SearchNfl(Series series, List<Episode> episodes, string[] queries, bool interactiveSearch)
         {
+            if (!interactiveSearch)
+            {
+                throw new InvalidOperationException("NFL game searches require interactive release selection.");
+            }
+
             if (episodes.Count == 0)
             {
                 return new List<DownloadDecision>();

@@ -33,6 +33,8 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
                                         .All()
                                         .With(e => e.EpisodeFileId = 0)
                                         .With(e => e.SeriesId = SERIES_ID)
+                                        .With(e => e.NflMetaGameKey = null)
+                                        .With(e => e.NflMetaFilename = null)
                                         .BuildListOfNew()
                                         .ToList();
 
@@ -67,6 +69,8 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
             var episode = Builder<Episode>.CreateNew()
                                           .With(e => e.SeriesId = SERIES_ID + 10)
                                           .With(e => e.EpisodeFileId = episodeFile.Id)
+                                          .With(e => e.NflMetaGameKey = null)
+                                          .With(e => e.NflMetaFilename = null)
                                           .BuildNew();
 
             Db.Insert(episode);

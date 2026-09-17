@@ -34,6 +34,8 @@ namespace NzbDrone.Core.Test.SeriesStatsTests
                                           .With(e => e.EpisodeFileId = 0)
                                           .With(e => e.Monitored = false)
                                           .With(e => e.SeriesId = _series.Id)
+                                          .With(e => e.NflMetaGameKey = null)
+                                          .With(e => e.NflMetaFilename = null)
                                           .With(e => e.AirDateUtc = DateTime.Today.AddDays(5))
                                           .BuildNew();
 

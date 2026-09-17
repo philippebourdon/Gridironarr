@@ -18,6 +18,8 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
         {
             _episode1 = Builder<Episode>.CreateNew()
                                        .With(e => e.SeriesId = 1)
+                                       .With(e => e.NflMetaGameKey = null)
+                                       .With(e => e.NflMetaFilename = null)
                                        .With(e => e.SeasonNumber = 1)
                                        .With(e => e.SceneSeasonNumber = 2)
                                        .With(e => e.EpisodeNumber = 3)
@@ -27,6 +29,8 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
 
             _episode2 = Builder<Episode>.CreateNew()
                                         .With(e => e.SeriesId = 1)
+                                        .With(e => e.NflMetaGameKey = null)
+                                        .With(e => e.NflMetaFilename = null)
                                         .With(e => e.SeasonNumber = 1)
                                         .With(e => e.SceneSeasonNumber = 2)
                                         .With(e => e.EpisodeNumber = 4)

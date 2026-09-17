@@ -263,6 +263,5 @@ namespace NzbDrone.Core.Test.MetadataSource.NflMeta
             Assert.That(episode.NflMetaGameKey, Is.EqualTo("game-post-476"));
             Assert.That(episode.SeasonNumber, Is.EqualTo(90));
         }
-
     }
 }
