@@ -16,8 +16,10 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
         {
             lock (ImportLock)
             {
-                source = Path.GetFullPath(source);
-                destination = Path.GetFullPath(destination);
+                var logicalSource = Path.GetFullPath(source);
+                var logicalDestination = Path.GetFullPath(destination);
+                source = MapSharedPath(logicalSource, true);
+                destination = MapSharedPath(logicalDestination, false);
                 RejectLinks(source);
                 RejectLinks(destination);
                 Directory.CreateDirectory(journalDirectory);
@@ -69,12 +71,9 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
                 }
 
                 Directory.CreateDirectory(Path.GetDirectoryName(destination));
+                RemoveAbandonedPartials(source, destination);
 
-                // Build and verify the renamed recording beside the completed
-                // download first. A failed copy must never leave a partial
-                // recording in the user's library season folder.
-                var temporary = source + ".gridironarr-" + Guid.NewGuid().ToString("N") + ".partial";
-                var publishedTemporary = destination + ".gridironarr-" + Guid.NewGuid().ToString("N") + ".partial";
+                var temporary = destination + ".gridironarr-" + Guid.NewGuid().ToString("N") + ".partial";
                 try
                 {
                     using (var input = File.OpenRead(source))
@@ -84,44 +83,18 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
                         output.Flush(true);
                     }
 
-                    // The source checksum was captured before copying. Re-reading
-                    // the completed source here adds another full pass over the
-                    // Unraid share and can leave imports appearing stuck. Verify
-                    // the staged copy against the saved source checksum instead.
                     if (Checksum(temporary) != hash)
-                    {
-                        throw new IOException("NFL source changed while copying; import was not published.");
-                    }
-
-                    // The source and library are separate container mounts,
-                    // even when they map to the same Unraid share. A direct
-                    // File.Move can therefore fall back to a non-atomic copy
-                    // into the final filename. Copy to a destination-side
-                    // partial first, then rename within the library mount.
-                    using (var input = File.OpenRead(temporary))
-                    using (var output = new FileStream(publishedTemporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-                    {
-                        input.CopyTo(output);
-                        output.Flush(true);
-                    }
-
-                    if (Checksum(publishedTemporary) != hash)
                     {
                         throw new IOException("NFL destination changed while publishing; import was not published.");
                     }
 
-                    File.Move(publishedTemporary, destination, false);
+                    File.Move(temporary, destination, false);
                 }
                 finally
                 {
                     if (File.Exists(temporary))
                     {
                         File.Delete(temporary);
-                    }
-
-                    if (File.Exists(publishedTemporary))
-                    {
-                        File.Delete(publishedTemporary);
                     }
                 }
             }
@@ -131,30 +104,56 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
         {
             lock (ImportLock)
             {
-                // Copy validates the source and published destination and refuses replacements.
-                // Remove the source only after the destination is safely published.
-                Copy(source, destination, gameKey, journalDirectory);
-                if (Path.GetFullPath(source) == Path.GetFullPath(destination))
+                var logicalSource = Path.GetFullPath(source);
+                var logicalDestination = Path.GetFullPath(destination);
+                if (logicalSource == logicalDestination)
                 {
                     throw new IOException("NFL source and destination must be different.");
                 }
 
+                source = MapSharedPath(logicalSource, true);
+                destination = MapSharedPath(logicalDestination, false);
                 RejectLinks(source);
                 RejectLinks(destination);
-                if (Checksum(source) != Checksum(destination))
+                if (File.Exists(destination))
                 {
-                    throw new IOException("NFL files changed before move completion; source retained.");
+                    throw new IOException("NFL import refuses to overwrite an existing destination.");
                 }
 
-                File.Delete(source);
+                Directory.CreateDirectory(Path.GetDirectoryName(destination));
+                File.Move(source, destination, false);
             }
+        }
+
+        private static string MapSharedPath(string path, bool source)
+        {
+            var sharedRoot = Environment.GetEnvironmentVariable("GRIDIRONARR_SHARED_USER_ROOT");
+            var relativeRoot = Environment.GetEnvironmentVariable(source
+                ? "GRIDIRONARR_SHARED_SOURCE_ROOT"
+                : "GRIDIRONARR_SHARED_DESTINATION_ROOT");
+            var logicalRoot = source ? "/sab-downloads" : "/nfl-library";
+
+            if (string.IsNullOrWhiteSpace(sharedRoot) || string.IsNullOrWhiteSpace(relativeRoot) ||
+                !path.StartsWith(logicalRoot + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+            {
+                return path;
+            }
+
+            return Path.Combine(sharedRoot, relativeRoot, path.Substring(logicalRoot.Length + 1));
         }
 
         private static string Checksum(string path)
         {
-            using var stream = File.OpenRead(path);
-            using var algorithm = SHA256.Create();
-            return Convert.ToHexString(algorithm.ComputeHash(stream));
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 1024 * 1024, FileOptions.SequentialScan);
+            using var algorithm = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+            var buffer = new byte[1024 * 1024];
+            int read;
+            while ((read = stream.Read(buffer, 0, buffer.Length)) > 0)
+            {
+                algorithm.AppendData(buffer, 0, read);
+            }
+
+            return Convert.ToHexString(algorithm.GetHashAndReset());
         }
 
         private static void RemoveAbandonedPartials(string source, string destination)
