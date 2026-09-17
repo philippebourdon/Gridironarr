@@ -137,14 +137,10 @@ namespace NzbDrone.Core.MediaFiles
 
             if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(series.TvdbId))
             {
-                if (mode == TransferMode.Move)
-                {
-                    MetadataSource.NflMeta.NflMetaImport.Move(episodeFilePath, destinationFilePath, episodes.Single().NflMetaGameKey, Path.Combine(_appFolderInfo.AppDataFolder, "gridironarr-imports"));
-                }
-                else
-                {
-                    MetadataSource.NflMeta.NflMetaImport.Copy(episodeFilePath, destinationFilePath, episodes.Single().NflMetaGameKey, Path.Combine(_appFolderInfo.AppDataFolder, "gridironarr-imports"));
-                }
+                // Use Sonarr's portable transfer implementation for NFL files.
+                // It handles same-mount renames, cross-mount copies, size
+                // verification, and rollback consistently on every OS.
+                _diskTransferService.TransferFile(episodeFilePath, destinationFilePath, mode);
             }
             else if (localEpisode is not null && _scriptImportDecider.TryImport(episodeFilePath, destinationFilePath, localEpisode, episodeFile, mode) is var scriptImportDecision && scriptImportDecision != ScriptImportDecision.DeferMove)
             {

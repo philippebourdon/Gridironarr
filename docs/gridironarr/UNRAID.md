@@ -8,18 +8,9 @@ Handling in Gridironarr; keep RSS, automatic searches, failed-download retries a
 SAB-history removal disabled. Do not change production Plex/Sonarr/SAB settings.
 NFL canonical naming applies; existing recordings remain protected from replacement.
 
-The import container must also bind `/mnt/user` as `/unraid-user` and set:
-
-```sh
--v /mnt/user:/unraid-user \
--e GRIDIRONARR_SHARED_USER_ROOT=/unraid-user \
--e GRIDIRONARR_SHARED_SOURCE_ROOT=Newsgroups/Complete/gridironarr \
--e GRIDIRONARR_SHARED_DESTINATION_ROOT="TV Shows/NFL"
-```
-
-This keeps the completed SAB file and the NFL library on one filesystem. NFL
-Move imports then use an atomic rename; omitting this mount can make Docker
-fall back to a non-atomic cross-mount copy.
+NFL transfers use Sonarr's cross-platform disk transfer service, which handles
+same-mount renames, cross-mount copies, size verification, and rollback. No
+Unraid-specific shared mount is required.
 
 The setup history below documents the prior read-only preview and should not be
 used to recreate the current import-capable container without these overrides.
