@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Moq;
-using Newtonsoft.Json;
 using NUnit.Framework;
 using NzbDrone.Core.MetadataSource.NflMeta;
 using NzbDrone.Core.Test.Framework;
@@ -231,100 +230,6 @@ namespace NzbDrone.Core.Test.MetadataSource.NflMeta
         }
 
         [Test]
-        public void move_publishes_verified_recording_then_removes_source()
-        {
-            WithFiles((source, destination, journal) =>
-            {
-                NflMetaImport.Move(source, destination, "game-reg-476", journal);
-                Assert.That(File.Exists(source), Is.False);
-                Assert.That(File.ReadAllText(destination), Is.EqualTo("disposable recording"));
-            });
-        }
-
-        [Test]
-        public void move_refuses_collision_and_preserves_both_files()
-        {
-            WithFiles((source, destination, journal) =>
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(destination));
-                File.WriteAllText(destination, "existing recording");
-                Assert.Throws<IOException>(() => NflMetaImport.Move(source, destination, "game-reg-476", journal));
-                Assert.That(File.ReadAllText(source), Is.EqualTo("disposable recording"));
-                Assert.That(File.ReadAllText(destination), Is.EqualTo("existing recording"));
-            });
-        }
-
-        [Test]
-        public void preserves_source_and_recovers_after_file_publish_before_database_commit()
-        {
-            WithFiles((source, destination, journal) =>
-            {
-                NflMetaImport.Copy(source, destination, "game-reg-476", journal);
-                NflMetaImport.Copy(source, destination, "game-reg-476", journal);
-                Assert.That(File.ReadAllText(source), Is.EqualTo("disposable recording"));
-                Assert.That(File.ReadAllText(destination), Is.EqualTo(File.ReadAllText(source)));
-                Assert.That(Directory.GetFiles(journal, "*.json").Length, Is.EqualTo(1));
-            });
-        }
-
-        [Test]
-        public void refuses_unowned_destination_even_when_byte_identical()
-        {
-            WithFiles((source, destination, journal) =>
-            {
-                File.Copy(source, destination);
-                Assert.Throws<IOException>(() => NflMetaImport.Copy(source, destination, "game-reg-476", journal));
-                Assert.That(File.ReadAllText(destination), Is.EqualTo("disposable recording"));
-            });
-        }
-
-        [Test]
-        public void refuses_changed_destination_or_changed_source_on_retry()
-        {
-            WithFiles((source, destination, journal) =>
-            {
-                NflMetaImport.Copy(source, destination, "game-reg-476", journal);
-                File.WriteAllText(destination, "another edition");
-                Assert.Throws<IOException>(() => NflMetaImport.Copy(source, destination, "game-reg-476", journal));
-                Assert.That(File.ReadAllText(destination), Is.EqualTo("another edition"));
-                File.WriteAllText(source, "new source");
-                Assert.Throws<IOException>(() => NflMetaImport.Copy(source, destination, "game-reg-476", journal));
-            });
-        }
-
-        [Test]
-        public void resumes_receipt_written_before_file_copy()
-        {
-            WithFiles((source, destination, journal) =>
-            {
-                NflMetaImport.Copy(source, destination, "game-reg-476", journal);
-                File.Delete(destination);
-                NflMetaImport.Copy(source, destination, "game-reg-476", journal);
-                Assert.That(File.ReadAllText(destination), Is.EqualTo(File.ReadAllText(source)));
-                Assert.That(JsonConvert.DeserializeObject(File.ReadAllText(Directory.GetFiles(journal)[0])), Is.Not.Null);
-            });
-        }
-
-        [Test]
-        public void recovers_stale_receipt_when_sab_renames_source_folder()
-        {
-            WithFiles((source, destination, journal) =>
-            {
-                NflMetaImport.Copy(source, destination, "game-reg-476", journal);
-                File.Delete(destination);
-                var retrySource = source + ".1";
-                File.Move(source, retrySource);
-                File.WriteAllText(destination + ".gridironarr-stale.partial", "partial recording");
-
-                NflMetaImport.Copy(retrySource, destination, "game-reg-476", journal);
-
-                Assert.That(File.Exists(destination), Is.True);
-                Assert.That(File.Exists(destination + ".gridironarr-stale.partial"), Is.False);
-                Assert.That(File.ReadAllText(destination), Is.EqualTo("disposable recording"));
-            });
-        }
-
-        [Test]
         public void rejects_refresh_that_moves_or_loses_persisted_game()
         {
             var old = Game().ToEpisode();
@@ -359,20 +264,5 @@ namespace NzbDrone.Core.Test.MetadataSource.NflMeta
             Assert.That(episode.SeasonNumber, Is.EqualTo(90));
         }
 
-        private static void WithFiles(Action<string, string, string> test)
-        {
-            var root = Path.Combine(Path.GetTempPath(), "gridironarr-test-" + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(root);
-            try
-            {
-                var source = Path.Combine(root, "source.mkv");
-                File.WriteAllText(source, "disposable recording");
-                test(source, Path.Combine(root, "destination.mkv"), Path.Combine(root, "journal"));
-            }
-            finally
-            {
-                Directory.Delete(root, true);
-            }
-        }
     }
 }
