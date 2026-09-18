@@ -19,7 +19,6 @@ namespace NzbDrone.Mono.Test.DiskProviderTests
                   .Returns<string>(s => s);
         }
 
-        [Ignore("Docker")]
         [Test]
         public void should_be_able_to_check_space_on_ramdrive()
         {

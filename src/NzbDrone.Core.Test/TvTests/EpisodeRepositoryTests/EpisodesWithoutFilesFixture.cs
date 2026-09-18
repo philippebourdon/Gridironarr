@@ -113,12 +113,12 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeRepositoryTests
         }
 
         [Test]
-        [Ignore("Specials not implemented")]
         public void should_get_episode_including_specials()
         {
             var episodes = Subject.EpisodesWithoutFiles(_pagingSpec, true);
 
-            episodes.Records.Should().HaveCount(2);
+            episodes.Records.Should().HaveCount(6);
+            episodes.Records.Should().Contain(e => e.SeasonNumber == 0);
         }
 
         [Test]

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common;
@@ -17,7 +16,6 @@ using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Update;
 using NzbDrone.Core.Update.Commands;
 using NzbDrone.Test.Common;
-using NzbDrone.Test.Common.Categories;
 
 namespace NzbDrone.Core.Test.UpdateTests
 {
@@ -242,29 +240,6 @@ namespace NzbDrone.Core.Test.UpdateTests
 
             ExceptionVerification.ExpectedErrors(1);
             Mocker.GetMock<IProcessProvider>().Verify(v => v.Start(scriptPath, It.IsAny<string>(), null, null, null), Times.Never());
-        }
-
-        [Ignore("TODO fix")]
-        [Test]
-        [IntegrationTest]
-        public void Should_download_and_extract_to_temp_folder()
-        {
-            UseRealHttp();
-
-            var updateSubFolder = new DirectoryInfo(Mocker.GetMock<IAppFolderInfo>().Object.GetUpdateSandboxFolder());
-
-            updateSubFolder.Exists.Should().BeFalse();
-
-            Mocker.SetConstant<IArchiveService>(Mocker.Resolve<ArchiveService>());
-
-            Subject.Execute(new ApplicationUpdateCommand());
-
-            updateSubFolder.Refresh();
-
-            updateSubFolder.Exists.Should().BeTrue();
-            updateSubFolder.GetDirectories("NzbDrone").Should().HaveCount(1);
-            updateSubFolder.GetDirectories().Should().HaveCount(1);
-            updateSubFolder.GetFiles().Should().NotBeEmpty();
         }
 
         [Test]

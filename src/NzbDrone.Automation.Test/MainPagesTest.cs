@@ -61,8 +61,8 @@ namespace NzbDrone.Automation.Test
             _page.WantedNavIcon.Click();
             _page.WaitForNoSpinner();
 
-            _page.Find(By.LinkText("Missing")).Should().NotBeNull();
-            _page.Find(By.LinkText("Cutoff Unmet")).Should().NotBeNull();
+            _page.Find(By.LinkText("Missing Games")).Should().NotBeNull();
+            _page.Find(By.LinkText("Cutoff Unmet Games")).Should().NotBeNull();
         }
 
         [Test]
@@ -83,7 +83,7 @@ namespace NzbDrone.Automation.Test
             _page.SeriesNavIcon.Click();
             _page.WaitForNoSpinner();
 
-            _page.Find(By.LinkText("Add New")).Click();
+            _page.Find(By.LinkText("Add games or seasons")).Click();
 
             var imageName = MethodBase.GetCurrentMethod().Name;
             TakeScreenshot(imageName);

@@ -60,6 +60,16 @@ jobs:
         shell: bash
         run: ./build.sh --enable-extra-platforms-in-sdk
 
+      - name: Reject ignored automated tests
+        shell: bash
+        run: |
+          ignored_tests="$(git grep -n -E '\[Ignore(\(|\])|Assert\.Ignore\(' -- '*.cs' || true)"
+          if [[ -n "$ignored_tests" ]]; then
+            echo "Automated tests must not use NUnit's Ignore attribute. Use an explicit platform/category split and run that category in CI."
+            echo "$ignored_tests"
+            exit 1
+          fi
+
       - name: Build Backend
         shell: bash
         run: ./build.sh --backend --enable-extra-platforms --packages
@@ -216,3 +226,23 @@ jobs:
           integration_tests: true
           binary_artifact: ${{ matrix.binary_artifact }}
           binary_path: ${{ matrix.binary_path }}
+
+  automation_test:
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Test
+        uses: ./.github/actions/test
+        with:
+          os: ubuntu-latest
+          artifact: tests-linux-x64
+          pattern: Sonarr.Automation.Test.dll
+          filter: TestCategory=AutomationTest&TestCategory!=ManualTest&TestCategory!=WINDOWS
+          integration_tests: true
+          binary_artifact: build_linux
+          binary_path: linux-x64/${{ needs.backend.outputs.framework }}/Sonarr
+          ui_artifact: build_ui
+          results_name: automation-tests-linux-x64

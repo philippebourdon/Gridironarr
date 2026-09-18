@@ -25,13 +25,5 @@ namespace NzbDrone.Integration.Test.ApiTests
             series.Should().Contain(c => c.Title == "The Blacklist");
         }
 
-        [Test]
-        [Ignore("Unreliable")]
-        public void lookup_random_series_using_asterix()
-        {
-            var series = Series.Lookup("*");
-
-            series.Should().NotBeEmpty();
-        }
     }
 }

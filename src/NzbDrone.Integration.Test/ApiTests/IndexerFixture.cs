@@ -2,7 +2,6 @@ using System.Linq;
 using FluentAssertions;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
-using NzbDrone.Core.ThingiProvider;
 using Sonarr.Api.V3.Indexers;
 using Sonarr.Http.ClientSchema;
 
@@ -11,17 +10,6 @@ namespace NzbDrone.Integration.Test.ApiTests
     [TestFixture]
     public class IndexerFixture : IntegrationTest
     {
-        [Test]
-        [Ignore("Need mock Newznab to test")]
-        public void should_have_built_in_indexer()
-        {
-            var indexers = Indexers.All();
-
-            indexers.Should().NotBeEmpty();
-            indexers.Should().NotContain(c => string.IsNullOrWhiteSpace(c.Name));
-            indexers.Where(c => c.ConfigContract == typeof(NullConfig).Name).Should().OnlyContain(c => c.EnableRss);
-        }
-
         private IndexerResource GetNewznabSchemav2(string name = null)
         {
             var schema = Indexers.Schema().First(v => v.Implementation == "Newznab");

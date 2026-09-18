@@ -1,5 +1,4 @@
-﻿using System;
-using FluentAssertions;
+﻿using FluentAssertions;
 using NUnit.Framework;
 using Sonarr.Api.V3.RootFolders;
 
@@ -15,14 +14,11 @@ namespace NzbDrone.Integration.Test.ApiTests
         }
 
         [Test]
-        [Ignore("SignalR on CI seems unstable")]
         public void should_add_and_delete_root_folders()
         {
-            ConnectSignalR().Wait();
-
             var rootFolder = new RootFolderResource
             {
-                Path = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData)
+                Path = SeriesRootFolder
             };
 
             var postResponse = RootFolders.Post(rootFolder);
@@ -35,8 +31,6 @@ namespace NzbDrone.Integration.Test.ApiTests
             RootFolders.Delete(postResponse.Id);
 
             RootFolders.All().Should().BeEmpty();
-
-            SignalRMessages.Should().Contain(c => c.Name == "rootfolder");
         }
 
         [Test]

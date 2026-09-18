@@ -19,9 +19,13 @@ inputs:
   integration_tests:
     description: 'True if running integration tests'
   binary_artifact:
-    description: 'Binary artifact for integration tests'
+    description: 'Binary artifact for application-backed tests'
   binary_path:
-    description: 'Path witin binary artifact for integration tests'
+    description: 'Path within the binary artifact for application-backed tests'
+  ui_artifact:
+    description: 'UI artifact for browser automation tests'
+  results_name:
+    description: 'Optional unique test result name'
 
 runs:
   using: 'composite'
@@ -36,7 +40,11 @@ runs:
     - name: Setup Test Variables
       shell: bash
       run: |
-        echo "RESULTS_NAME=${{ inputs.integration_tests && 'integation-' || 'unit-' }}${{ inputs.artifact }}${{ inputs.use_postgres && '-postgres' }}" >> "$GITHUB_ENV"
+        if [[ -n "${{ inputs.results_name }}" ]]; then
+          echo "RESULTS_NAME=${{ inputs.results_name }}" >> "$GITHUB_ENV"
+        else
+          echo "RESULTS_NAME=${{ inputs.integration_tests && 'integration-' || 'unit-' }}${{ inputs.artifact }}${{ inputs.use_postgres && '-postgres' }}" >> "$GITHUB_ENV"
+        fi
 
     - name: Setup Postgres Environment Variables
       if: ${{ inputs.use_postgres }}
@@ -65,6 +73,13 @@ runs:
       shell: bash
       run: mv ./_output/${{inputs.binary_path}} _tests/bin
 
+    - name: Download UI Artifact
+      if: ${{ inputs.ui_artifact != '' }}
+      uses: actions/download-artifact@v4
+      with:
+        name: ${{ inputs.ui_artifact }}
+        path: _tests/bin/UI
+
     - name: Make executable
       if: startsWith(inputs.os, 'windows') != true
       shell: bash
@@ -74,6 +89,11 @@ runs:
       if: ${{ inputs.integration_tests && !startsWith(inputs.os, 'windows') }}
       shell: bash
       run: chmod +x ./_tests/bin/Sonarr
+
+    - name: Make Selenium Manager executable
+      if: ${{ inputs.ui_artifact != '' && !startsWith(inputs.os, 'windows') }}
+      shell: bash
+      run: chmod +x ./_tests/selenium-manager
 
     - name: Run tests
       shell: bash

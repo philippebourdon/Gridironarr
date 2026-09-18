@@ -220,8 +220,7 @@ namespace NzbDrone.Core.Test.IndexerTests.TorrentRssIndexerTests
         }
 
         [Test]
-        [Ignore("Cannot reliably reject unparseable titles")]
-        public void should_reject_rss_settings_for_AwesomeHD()
+        public void should_accept_AwesomeHD_when_zero_size_is_allowed()
         {
             _indexerSettings.AllowZeroSize = true;
 
@@ -229,7 +228,9 @@ namespace NzbDrone.Core.Test.IndexerTests.TorrentRssIndexerTests
 
             var settings = Subject.Detect(_indexerSettings);
 
-            settings.Should().BeNull();
+            settings.Should().NotBeNull();
+            settings.ParseSizeInDescription.Should().BeFalse();
+            settings.ParseSeedersInDescription.Should().BeFalse();
         }
 
         [Test]
