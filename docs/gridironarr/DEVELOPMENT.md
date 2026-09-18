@@ -8,7 +8,7 @@ scripts/gridironarr/build.sh
 python3 scripts/gridironarr/smoke.py
 ```
 
-The build bootstraps .NET SDK 6.0.405, Node 20.11.1, and Yarn 1.22.19 inside
+The build bootstraps .NET SDK 10.0.401, Node 20.11.1, and Yarn 1.22.19 inside
 `_temp/gridironarr-tools`; it leaves shared installations alone. It builds the
 Linux platform assembly before the console host so the final dependency copies
 match the executable. `SolutionDir` is supplied so upstream StyleCop configuration

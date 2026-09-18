@@ -117,8 +117,8 @@ class Lab:
             raise RuntimeError(f'{method or ("POST" if data is not None else "GET")} {path}: HTTP {exc.code}: {exc.read().decode()[:1500]}') from None
 
     def start(self):
-        env = dict(os.environ, DOTNET_ROOT=str(ROOT / '_temp/gridironarr-tools/dotnet'), GRIDIRONARR_CATALOG_FILE=str(CATALOG))
-        self.process = subprocess.Popen([str(ROOT / '_output/net6.0/linux-x64/Sonarr'), '-nobrowser', '-data=' + str(self.appdata)], cwd=ROOT, env=env, stdout=self.log, stderr=subprocess.STDOUT)
+        env = dict(os.environ, DOTNET_ROOT=str(ROOT / '_temp/gridironarr-tools/dotnet-10.0.401'), GRIDIRONARR_CATALOG_FILE=str(CATALOG))
+        self.process = subprocess.Popen([str(ROOT / '_output/net10.0/linux-x64/Sonarr'), '-nobrowser', '-data=' + str(self.appdata)], cwd=ROOT, env=env, stdout=self.log, stderr=subprocess.STDOUT)
         for _ in range(240):
             if self.process.poll() is not None:
                 raise RuntimeError('Application exited; inspect ' + str(self.directory / 'application.log'))

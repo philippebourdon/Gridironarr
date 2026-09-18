@@ -3,13 +3,14 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 project_dir="$PWD"
 tools_dir="$project_dir/_temp/gridironarr-tools"
+dotnet_dir="$tools_dir/dotnet-10.0.401"
 mkdir -p "$tools_dir"
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
-if [[ ! -x "$tools_dir/dotnet/dotnet" ]]; then
+if [[ ! -x "$dotnet_dir/dotnet" ]]; then
     curl -fsSL https://dot.net/v1/dotnet-install.sh -o "$tools_dir/dotnet-install.sh"
-    bash "$tools_dir/dotnet-install.sh" --version 6.0.405 --install-dir "$tools_dir/dotnet" --no-path
+    bash "$tools_dir/dotnet-install.sh" --version 10.0.401 --install-dir "$dotnet_dir" --no-path
 fi
-export DOTNET_ROOT="$tools_dir/dotnet"
+export DOTNET_ROOT="$dotnet_dir"
 for project in NzbDrone.Mono/Sonarr.Mono NzbDrone.Console/Sonarr.Console; do
     "$DOTNET_ROOT/dotnet" build "src/$project.csproj" -c Debug \
         -p:RuntimeIdentifiers=linux-x64 -p:RuntimeIdentifier=linux-x64 -p:SolutionDir="$project_dir/src/"
@@ -26,6 +27,6 @@ if [[ "${1:-}" != "--backend" ]]; then
     yarn install --frozen-lockfile --network-timeout 120000
     yarn build --env production
 fi
-if [[ ! -e _output/net6.0/UI && ! -L _output/net6.0/UI ]]; then
-    ln -s ../UI _output/net6.0/UI
+if [[ ! -e _output/net10.0/UI && ! -L _output/net10.0/UI ]]; then
+    ln -s ../UI _output/net10.0/UI
 fi

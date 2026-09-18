@@ -35,3 +35,20 @@ while the read-only NFLMeta connector succeeded.
 Raw logs, generated media, config, import receipts, and `report.json` remain in
 ignored `_temp/gridironarr-lab/` directories. Reproduce with the commands in
 [DEVELOPMENT.md](DEVELOPMENT.md).
+
+## .NET 10 runtime upgrade
+
+Verified September 18, 2026 in isolation:
+
+- SDK 10.0.401 and .NET 10 target frameworks build all solution projects with
+  zero warnings and errors.
+- The Core suite passed 4,744 tests with 26 platform/fixture skips. The remaining
+  Linux unit assemblies passed 632 tests with 48 platform-marked skips.
+- Restored package-bearing projects reported no known vulnerable direct or
+  transitive dependencies from the configured NuGet sources.
+- The automatic-import smoke test passed against loopback Newznab and SABnzbd
+  fixtures using a copied existing database. It moved the generated 610-second
+  recording, removed the source, preserved the canonical filename and content
+  hash, and retained exactly one destination after restart and reprocessing.
+- No production configuration, download client, recording, or media library was
+  used or modified.
