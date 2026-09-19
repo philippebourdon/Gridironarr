@@ -21,6 +21,10 @@
     <SonarrOutputType Condition="'$(MSBuildProjectName)'=='Sonarr.Console'">Exe</SonarrOutputType>
     <SonarrOutputType Condition="'$(MSBuildProjectName)'=='Sonarr.Update'">Update</SonarrOutputType>
 
+    <!-- Deployment executables carry their runtime so launching Gridironarr
+         never requires a separate .NET installation. -->
+    <SelfContained Condition="'$(SonarrOutputType)'=='Exe' Or '$(SonarrOutputType)'=='Update'">true</SelfContained>
+
     <!-- Specifies whether it's one of our own libraries -->
     <SonarrProject>false</SonarrProject>
     <SonarrProject Condition="$(MSBuildProjectName.StartsWith('Sonarr'))">true</SonarrProject>
