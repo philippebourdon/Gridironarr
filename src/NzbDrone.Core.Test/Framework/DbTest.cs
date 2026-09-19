@@ -54,6 +54,7 @@ namespace NzbDrone.Core.Test.Framework
     {
         private ITestDatabase _db;
         private DatabaseType _databaseType;
+        private bool _postgresDbCreated;
 
         protected virtual MigrationType MigrationType => MigrationType.Main;
 
@@ -106,9 +107,10 @@ namespace NzbDrone.Core.Test.Framework
 
         private IDatabase CreateDatabase(MigrationContext migrationContext)
         {
-            if (_databaseType == DatabaseType.PostgreSQL)
+            if (_databaseType == DatabaseType.PostgreSQL && !_postgresDbCreated)
             {
                 CreatePostgresDb();
+                _postgresDbCreated = true;
             }
 
             var factory = Mocker.Resolve<DbFactory>();
@@ -172,6 +174,7 @@ namespace NzbDrone.Core.Test.Framework
         {
             WithTempAsAppPath();
             SetupLogging();
+            _postgresDbCreated = false;
 
             // populate the possible postgres options
             var postgresOptions = PostgresDatabase.GetTestOptions();
