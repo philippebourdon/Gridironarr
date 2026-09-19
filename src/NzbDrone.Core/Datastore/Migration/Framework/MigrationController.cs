@@ -37,7 +37,7 @@ namespace NzbDrone.Core.Datastore.Migration.Framework
 
             ServiceProvider serviceProvider;
 
-            var db = databaseType == DatabaseType.SQLite ? "sqlite" : "PostgreSQL";
+            var db = databaseType == DatabaseType.SQLite ? "sqlite" : "Postgres92";
 
             serviceProvider = new ServiceCollection()
                 .AddLogging(b => b.AddNLog())
@@ -45,7 +45,7 @@ namespace NzbDrone.Core.Datastore.Migration.Framework
                 .Configure<RunnerOptions>(cfg => cfg.IncludeUntaggedMaintenances = true)
                 .ConfigureRunner(
                     builder => builder
-                    .AddPostgres()
+                    .AddPostgres92()
                     .AddNzbDroneSQLite()
                     .WithGlobalConnectionString(connectionString)
                     .ScanIn(Assembly.GetExecutingAssembly()).For.All())
