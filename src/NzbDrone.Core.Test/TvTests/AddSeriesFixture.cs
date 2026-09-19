@@ -144,6 +144,37 @@ namespace NzbDrone.Core.Test.TvTests
         }
 
         [Test]
+        public void should_return_validation_error_when_path_and_root_folder_are_missing()
+        {
+            var newSeries = new Series { TvdbId = 1 };
+
+            GivenValidSeries(newSeries.TvdbId);
+
+            var exception = Assert.Throws<ValidationException>(() => Subject.AddSeries(newSeries));
+
+            exception.Errors.Should().ContainSingle(error =>
+                error.PropertyName == nameof(Series.RootFolderPath) &&
+                error.ErrorMessage == "A root folder or series path is required.");
+            Mocker.GetMock<IBuildFileNames>().Verify(s => s.GetSeriesFolder(It.IsAny<Series>(), null), Times.Never());
+            Mocker.GetMock<ISeriesService>().Verify(s => s.AddSeries(It.IsAny<Series>()), Times.Never());
+        }
+
+        [Test]
+        public void bulk_add_should_skip_missing_paths_when_ignoring_errors()
+        {
+            var newSeries = new Series { TvdbId = 1 };
+
+            GivenValidSeries(newSeries.TvdbId);
+            Mocker.GetMock<ISeriesService>()
+                  .Setup(s => s.AddSeries(It.IsAny<List<Series>>()))
+                  .Returns<List<Series>>(series => series);
+
+            var result = Subject.AddSeries(new List<Series> { newSeries }, true);
+
+            result.Should().BeEmpty();
+        }
+
+        [Test]
         public void should_throw_if_series_cannot_be_found()
         {
             var newSeries = new Series

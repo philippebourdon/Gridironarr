@@ -163,6 +163,14 @@ namespace NzbDrone.Core.Tv
         {
             if (string.IsNullOrWhiteSpace(newSeries.Path))
             {
+                if (string.IsNullOrWhiteSpace(newSeries.RootFolderPath))
+                {
+                    throw new ValidationException(new[]
+                    {
+                        new ValidationFailure(nameof(Series.RootFolderPath), "A root folder or series path is required.")
+                    });
+                }
+
                 var folderName = _fileNameBuilder.GetSeriesFolder(newSeries);
                 newSeries.Path = Path.Combine(newSeries.RootFolderPath, folderName);
             }

@@ -14,6 +14,7 @@ class ImportSeriesTable extends Component {
   componentDidMount() {
     const {
       unmappedFolders,
+      rootFolderPath,
       defaultMonitor,
       defaultQualityProfileId,
       defaultSeriesType,
@@ -23,6 +24,7 @@ class ImportSeriesTable extends Component {
     } = this.props;
 
     const values = {
+      rootFolderPath,
       monitor: defaultMonitor,
       qualityProfileId: defaultQualityProfileId,
       seriesType: defaultSeriesType,
@@ -166,6 +168,7 @@ class ImportSeriesTable extends Component {
 
 ImportSeriesTable.propTypes = {
   rootFolderId: PropTypes.number.isRequired,
+  rootFolderPath: PropTypes.string.isRequired,
   items: PropTypes.arrayOf(PropTypes.object),
   unmappedFolders: PropTypes.arrayOf(PropTypes.object),
   defaultMonitor: PropTypes.string.isRequired,

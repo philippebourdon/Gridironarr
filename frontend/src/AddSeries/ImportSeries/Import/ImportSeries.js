@@ -131,6 +131,7 @@ class ImportSeries extends Component {
             this.scrollerRef.current ?
               <ImportSeriesTableConnector
                 rootFolderId={rootFolderId}
+                rootFolderPath={path}
                 unmappedFolders={unmappedFolders}
                 allSelected={allSelected}
                 allUnselected={allUnselected}
