@@ -26,7 +26,7 @@ namespace NzbDrone.Common.EnvironmentInfo
             Release = $"{Version}-{Branch}";
         }
 
-        public static string AppName { get; } = "Sonarr";
+        public static string AppName { get; } = "Gridironarr";
 
         public static Version Version { get; }
         public static string Branch { get; }
@@ -37,6 +37,12 @@ namespace NzbDrone.Common.EnvironmentInfo
             get
             {
                 var fileLocation = Assembly.GetCallingAssembly().Location;
+
+                if (string.IsNullOrWhiteSpace(fileLocation))
+                {
+                    fileLocation = Environment.ProcessPath;
+                }
+
                 return new FileInfo(fileLocation).LastWriteTimeUtc;
             }
         }

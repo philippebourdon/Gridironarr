@@ -35,7 +35,7 @@ namespace NzbDrone
 
                 if (RuntimeInfo.IsUserInteractive)
                 {
-                    MessageBox.Show($"{e.GetType().Name}: {e.Message}", buttons: MessageBoxButtons.OK, icon: MessageBoxIcon.Error, caption: "Epic Fail!");
+                    MessageBox.Show($"{e.GetType().Name}: {e.Message}", buttons: MessageBoxButtons.OK, icon: MessageBoxIcon.Error, caption: "Gridironarr failed to start");
                 }
             }
         }

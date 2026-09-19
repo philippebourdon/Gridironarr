@@ -19,5 +19,11 @@ namespace NzbDrone.Common.Test.EnvironmentInfo
             BuildInfo.Branch.Should().NotBe("unknow");
             BuildInfo.Branch.Should().NotBeNullOrWhiteSpace();
         }
+
+        [Test]
+        public void should_use_gridironarr_product_name()
+        {
+            BuildInfo.AppName.Should().Be("Gridironarr");
+        }
     }
 }

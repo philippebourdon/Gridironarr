@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Reflection;
 using NLog;
 using NzbDrone.Common.Instrumentation;
 
@@ -34,11 +33,12 @@ namespace NzbDrone.Common.EnvironmentInfo
             }
             else
             {
-                AppDataFolder = Path.Combine(Environment.GetFolderPath(_dataSpecialFolder, Environment.SpecialFolderOption.DoNotVerify), "Sonarr");
+                AppDataFolder = Path.Combine(Environment.GetFolderPath(_dataSpecialFolder, Environment.SpecialFolderOption.DoNotVerify), "Gridironarr");
                 LegacyAppDataFolder = Path.Combine(Environment.GetFolderPath(_dataSpecialFolder, Environment.SpecialFolderOption.DoNotVerify), "NzbDrone");
             }
 
-            StartUpFolder = new FileInfo(Assembly.GetExecutingAssembly().Location).Directory.FullName;
+            var executablePath = Environment.ProcessPath;
+            StartUpFolder = string.IsNullOrWhiteSpace(executablePath) ? AppContext.BaseDirectory : Path.GetDirectoryName(executablePath);
             TempFolder = Path.GetTempPath();
         }
 
