@@ -19,7 +19,7 @@ namespace NzbDrone.Core.Datastore.Migration
         public override void Up()
         {
             IfDatabase("sqlite").Execute.WithConnection(LogSqliteVersion);
-            IfDatabase("postgres").Execute.WithConnection(LogPostgresVersion);
+            IfDatabase("Postgres92", "postgres", "postgresql").Execute.WithConnection(LogPostgresVersion);
         }
 
         public override void Down()
