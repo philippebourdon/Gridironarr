@@ -24,7 +24,8 @@ function NoSeries(props: NoSeriesProps) {
   return (
     <div>
       <div className={styles.message}>
-        {translate('NoSeriesFoundImportOrAdd')}
+        Connect NFLMeta to populate the complete season catalogue automatically,
+        or import an existing NFL library.
       </div>
 
       <div className={styles.buttonContainer}>
@@ -34,8 +35,8 @@ function NoSeries(props: NoSeriesProps) {
       </div>
 
       <div className={styles.buttonContainer}>
-        <Button to="/add/new" kind={kinds.PRIMARY}>
-          {translate('AddNewSeries')}
+        <Button to="/settings/nflmeta" kind={kinds.PRIMARY}>
+          Configure NFLMeta
         </Button>
       </div>
     </div>

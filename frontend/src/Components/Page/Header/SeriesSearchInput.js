@@ -11,8 +11,6 @@ import FuseWorker from './fuse.worker';
 import SeriesSearchResult from './SeriesSearchResult';
 import styles from './SeriesSearchInput.css';
 
-const ADD_NEW_TYPE = 'addNew';
-
 class SeriesSearchInput extends Component {
 
   //
@@ -88,15 +86,7 @@ class SeriesSearchInput extends Component {
     return title;
   }
 
-  renderSuggestion(item, { query }) {
-    if (item.type === ADD_NEW_TYPE) {
-      return (
-        <div className={styles.addNewSeriesSuggestion}>
-          {translate('SearchForQuery', { query })}
-        </div>
-      );
-    }
-
+  renderSuggestion(item) {
     return (
       <SeriesSearchResult
         {...item.item}
@@ -143,10 +133,7 @@ class SeriesSearchInput extends Component {
       return;
     }
 
-    const {
-      suggestions,
-      value
-    } = this.state;
+    const { suggestions } = this.state;
 
     const {
       highlightedSectionIndex,
@@ -154,7 +141,6 @@ class SeriesSearchInput extends Component {
     } = this._autosuggest.state;
 
     if (!suggestions.length || highlightedSectionIndex) {
-      this.props.onGoToAddNewSeries(value);
       this._autosuggest.input.blur();
       this.reset();
 
@@ -251,11 +237,7 @@ class SeriesSearchInput extends Component {
   };
 
   onSuggestionSelected = (event, { suggestion }) => {
-    if (suggestion.type === ADD_NEW_TYPE) {
-      this.props.onGoToAddNewSeries(this.state.value);
-    } else {
-      this.goToSeries(suggestion);
-    }
+    this.goToSeries(suggestion);
   };
 
   //
@@ -278,22 +260,12 @@ class SeriesSearchInput extends Component {
       });
     }
 
-    suggestionGroups.push({
-      title: translate('AddNewSeries'),
-      suggestions: [
-        {
-          type: ADD_NEW_TYPE,
-          title: value
-        }
-      ]
-    });
-
     const inputProps = {
       ref: this.setInputRef,
       className: styles.input,
       name: 'seriesSearch',
       value,
-      placeholder: translate('Search'),
+      placeholder: 'Search NFL seasons',
       autoComplete: 'off',
       spellCheck: false,
       onChange: this.onChange,
@@ -339,7 +311,6 @@ class SeriesSearchInput extends Component {
 SeriesSearchInput.propTypes = {
   series: PropTypes.arrayOf(PropTypes.object).isRequired,
   onGoToSeries: PropTypes.func.isRequired,
-  onGoToAddNewSeries: PropTypes.func.isRequired,
   bindShortcut: PropTypes.func.isRequired
 };
 

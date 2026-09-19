@@ -14,10 +14,32 @@ function NflMetaSettings() {
   const [busy, setBusy] = useState(false);
   const statusRequest = useRef();
   const saveRequest = useRef();
+  const syncRequest = useRef();
+  const hasSyncedCatalogue = useRef(false);
 
   const refreshStatus = useCallback(() => {
     statusRequest.current = createAjaxRequest({ url: '/nflmeta/status' });
-    statusRequest.current.request.done(setStatus).fail((xhr) => {
+    statusRequest.current.request.done((nextStatus) => {
+      setStatus(nextStatus);
+
+      if (nextStatus.connected && !hasSyncedCatalogue.current) {
+        hasSyncedCatalogue.current = true;
+        syncRequest.current = createAjaxRequest({
+          url: '/nflmeta/seasons/sync',
+          method: 'POST',
+          dataType: 'json'
+        });
+        syncRequest.current.request.fail((xhr) => {
+          if (!xhr.aborted) {
+            hasSyncedCatalogue.current = false;
+            setStatus((previous) => ({
+              ...previous,
+              message: `${previous.message} The season catalogue could not be populated; retry Test and Save.`
+            }));
+          }
+        });
+      }
+    }).fail((xhr) => {
       if (!xhr.aborted) {
         setStatus((previous) => ({ ...previous, connected: false, message: 'Unable to check NFLMeta connection.' }));
       }
@@ -29,6 +51,7 @@ function NflMetaSettings() {
     return () => {
       statusRequest.current?.abortRequest();
       saveRequest.current?.abortRequest();
+      syncRequest.current?.abortRequest();
     };
   }, [refreshStatus]);
 
@@ -59,7 +82,7 @@ function NflMetaSettings() {
       <PageContentBody>
         <h2>NFLMeta</h2>
         <Alert kind={status.connected ? kinds.SUCCESS : kinds.WARNING}>{status.message}</Alert>
-        <p>Connect with your NFLMeta API key to search NFL seasons and teams.</p>
+        <p>Connect with your NFLMeta API key to populate the complete published season catalogue. Seasons are added unmonitored; no generic series search is required.</p>
         <label>
           NFLMeta API Key
           <PasswordInput

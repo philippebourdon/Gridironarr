@@ -1,8 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
+using NLog;
+using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Core.MetadataSource.NflMeta;
+using NzbDrone.Core.Profiles.Qualities;
+using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Tv;
 using Sonarr.Http;
 
@@ -14,33 +19,33 @@ namespace Sonarr.Api.V3.NflMeta
         private readonly ISeriesService _seriesService;
         private readonly IEpisodeService _episodeService;
         private readonly IAddSeriesService _addSeriesService;
+        private readonly IRootFolderService _rootFolderService;
+        private readonly IQualityProfileService _qualityProfileService;
+        private readonly IAppFolderInfo _appFolderInfo;
+        private readonly Logger _logger;
 
-        public NflMetaController(ISeriesService seriesService, IEpisodeService episodeService, IAddSeriesService addSeriesService)
+        public NflMetaController(ISeriesService seriesService,
+                                 IEpisodeService episodeService,
+                                 IAddSeriesService addSeriesService,
+                                 IRootFolderService rootFolderService,
+                                 IQualityProfileService qualityProfileService,
+                                 IAppFolderInfo appFolderInfo,
+                                 Logger logger)
         {
             _seriesService = seriesService;
             _episodeService = episodeService;
             _addSeriesService = addSeriesService;
+            _rootFolderService = rootFolderService;
+            _qualityProfileService = qualityProfileService;
+            _appFolderInfo = appFolderInfo;
+            _logger = logger;
         }
 
         [HttpPost("seasons/sync")]
         public IActionResult SyncSeasons()
         {
             var catalog = NflMetaCatalogSource.Load();
-            var existing = _seriesService.AllSeriesTvdbIds().ToHashSet();
-            var root = _seriesService.GetAllSeries().FirstOrDefault(s => NflMetaCatalog.IsSeason(s.TvdbId))?.RootFolderPath;
-            if (string.IsNullOrWhiteSpace(root))
-            {
-                root = "/nfl-library";
-            }
-
-            var missing = catalog.Games.Select(g => g.Year).Distinct().Where(year => !existing.Contains(-year)).Select(year => new NzbDrone.Core.Tv.Series
-            {
-                TvdbId = -year,
-                RootFolderPath = root,
-                AddOptions = new AddSeriesOptions { Monitor = MonitorTypes.None }
-            }).ToList();
-
-            var added = missing.Count == 0 ? new List<NzbDrone.Core.Tv.Series>() : _addSeriesService.AddSeries(missing, true);
+            var added = PopulateSeasons(catalog);
             return Ok(new { Added = added.Select(s => s.Year).OrderBy(y => y).ToList(), Available = catalog.Games.Select(g => g.Year).Distinct().OrderBy(y => y).ToList() });
         }
 
@@ -53,6 +58,7 @@ namespace Sonarr.Api.V3.NflMeta
                 return BadRequest(new { Message = "Live connection storage is not configured on this instance." });
             }
 
+            NflMetaCatalog catalog;
             try
             {
                 // Validate the full response before replacing a working connection.
@@ -62,7 +68,7 @@ namespace Sonarr.Api.V3.NflMeta
                     apiKey = global::System.IO.File.ReadAllText(path).Trim();
                 }
 
-                NflMetaCatalogSource.FetchApiKey(apiKey);
+                catalog = NflMetaCatalogSource.FetchApiKey(apiKey);
                 var temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
                 try
                 {
@@ -76,12 +82,22 @@ namespace Sonarr.Api.V3.NflMeta
                         global::System.IO.File.Delete(temporary);
                     }
                 }
-
-                return Ok(new { Message = "NFLMeta API key verified and saved." });
             }
             catch (Exception)
             {
                 return BadRequest(new { Message = "Could not verify and save the NFLMeta catalogue. Check your API key and account access. The previous connection was preserved." });
+            }
+
+            try
+            {
+                var added = PopulateSeasons(catalog);
+                var available = catalog.Games.Select(game => game.Year).Distinct().Count();
+                return Ok(new { Message = $"NFLMeta API key verified and saved. {available} seasons are available; {added.Count} were added to the library." });
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex, "NFLMeta connected, but the season catalogue could not be populated");
+                return StatusCode(500, new { Message = "NFLMeta connected, but the season catalogue could not be populated. Retry Test and Save." });
             }
         }
 
@@ -181,6 +197,41 @@ namespace Sonarr.Api.V3.NflMeta
             var parts = (title ?? string.Empty).Split(new[] { " at " }, StringSplitOptions.None);
             return parts.Length == 2 && parts.Any(part => string.Equals(part.Trim(), team, StringComparison.OrdinalIgnoreCase) ||
                                                            part.Trim().EndsWith(" " + team, StringComparison.OrdinalIgnoreCase));
+        }
+
+        private List<NzbDrone.Core.Tv.Series> PopulateSeasons(NflMetaCatalog catalog)
+        {
+            var existingSeries = _seriesService.GetAllSeries();
+            var existing = existingSeries.Select(series => series.TvdbId).ToHashSet();
+            var root = existingSeries.FirstOrDefault(series => NflMetaCatalog.IsSeason(series.TvdbId))?.RootFolderPath;
+
+            if (string.IsNullOrWhiteSpace(root))
+            {
+                root = _rootFolderService.All().FirstOrDefault()?.Path;
+            }
+
+            if (string.IsNullOrWhiteSpace(root))
+            {
+                root = Path.Combine(_appFolderInfo.AppDataFolder, "library");
+                Directory.CreateDirectory(root);
+                _rootFolderService.Add(new RootFolder { Path = root });
+            }
+
+            var qualityProfileId = _qualityProfileService.All().OrderBy(profile => profile.Id).Select(profile => profile.Id).FirstOrDefault();
+            var missing = catalog.Games
+                .Select(game => game.Year)
+                .Distinct()
+                .Where(year => !existing.Contains(-year))
+                .Select(year => new NzbDrone.Core.Tv.Series
+                {
+                    TvdbId = -year,
+                    RootFolderPath = root,
+                    QualityProfileId = qualityProfileId,
+                    AddOptions = new AddSeriesOptions { Monitor = MonitorTypes.None }
+                })
+                .ToList();
+
+            return missing.Count == 0 ? new List<NzbDrone.Core.Tv.Series>() : _addSeriesService.AddSeries(missing, true);
         }
     }
 
