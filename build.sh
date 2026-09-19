@@ -209,6 +209,7 @@ PackageWindows()
 
     PackageFiles "$folder" "$framework" "$runtime"
     cp -r $outputFolder/$framework-windows/$runtime/publish/* $folder
+    cp "distribution/windows/Start Gridironarr.cmd" "$folder/Start Gridironarr.cmd"
 
     echo "Removing Sonarr.Mono"
     rm -f $folder/Sonarr.Mono.*

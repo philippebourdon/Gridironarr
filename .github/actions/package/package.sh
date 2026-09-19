@@ -57,6 +57,7 @@ do
 	fi
     
   if [[ "$name" == *"win"* ]]; then
+    cp "distribution/windows/Start Gridironarr.cmd" "$sonarrFolder/Start Gridironarr.cmd"
     if [ "$RUNNER_OS" = "Windows" ]
       then
         (cd $folderName; 7z a -tzip "../../../$artifactsFolder/$archiveName.zip" ./Sonarr)
