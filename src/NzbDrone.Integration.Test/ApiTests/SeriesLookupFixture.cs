@@ -24,6 +24,5 @@ namespace NzbDrone.Integration.Test.ApiTests
             series.Should().NotBeEmpty();
             series.Should().Contain(c => c.Title == "The Blacklist");
         }
-
     }
 }
