@@ -12,8 +12,8 @@ inputs:
 runs:
   using: 'composite'
   steps:
-    - uses: actions/upload-artifact@v4
+    - uses: actions/cache/save@v4
       with:
-        name: tests-${{ inputs.runtime }}
-        retention-days: 1
-        path: _tests/${{ inputs.framework }}/${{ inputs.runtime }}/publish/**/*
+        key: gridironarr-ci-${{ github.run_id }}-tests-${{ inputs.runtime }}
+        path: _tests/${{ inputs.framework }}/${{ inputs.runtime }}/publish
+        enableCrossOsArchive: true

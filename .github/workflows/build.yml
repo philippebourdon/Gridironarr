@@ -37,7 +37,7 @@ jobs:
       actions: write
       contents: read
     steps:
-      - name: Delete temporary artifacts from earlier runs
+      - name: Delete temporary artifacts and caches from earlier runs
         if: ${{ github.event_name == 'push' }}
         uses: actions/github-script@v7
         with:
@@ -66,6 +66,32 @@ jobs:
                   owner: context.repo.owner,
                   repo: context.repo.repo,
                   artifact_id: artifact.id,
+                });
+              } catch (error) {
+                if (error.status !== 404) {
+                  throw error;
+                }
+              }
+            }
+            const caches = await github.paginate(
+              github.rest.actions.getActionsCacheList,
+              {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                per_page: 100,
+              },
+              (response) => response.data.actions_caches,
+            );
+            const temporaryCaches = caches.filter((cache) =>
+              cache.key.startsWith('gridironarr-ci-'),
+            );
+            core.info(`Deleting ${temporaryCaches.length} temporary cache(s) from earlier runs.`);
+            for (const cache of temporaryCaches) {
+              try {
+                await github.rest.actions.deleteActionsCacheById({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  cache_id: cache.id,
                 });
               } catch (error) {
                 if (error.status !== 404) {
@@ -145,29 +171,29 @@ jobs:
       # Build Artifacts (grouped by OS)
 
       - name: Publish FreeBSD Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/cache/save@v4
         with:
-          name: build_freebsd
-          retention-days: 1
-          path: _artifacts/freebsd-*/**/*
+          key: gridironarr-ci-${{ github.run_id }}-build_freebsd
+          path: _artifacts/freebsd-*
+          enableCrossOsArchive: true
       - name: Publish Linux Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/cache/save@v4
         with:
-          name: build_linux
-          retention-days: 1
-          path: _artifacts/linux-*/**/*
+          key: gridironarr-ci-${{ github.run_id }}-build_linux
+          path: _artifacts/linux-*
+          enableCrossOsArchive: true
       - name: Publish macOS Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/cache/save@v4
         with:
-          name: build_macos
-          retention-days: 1
-          path: _artifacts/osx-*/**/*
+          key: gridironarr-ci-${{ github.run_id }}-build_macos
+          path: _artifacts/osx-*
+          enableCrossOsArchive: true
       - name: Publish Windows Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/cache/save@v4
         with:
-          name: build_windows
-          retention-days: 1
-          path: _artifacts/win-*/**/*
+          key: gridironarr-ci-${{ github.run_id }}-build_windows
+          path: _artifacts/win-*
+          enableCrossOsArchive: true
 
   frontend:
     needs: cleanup_artifacts
@@ -192,11 +218,10 @@ jobs:
         run: yarn build --env production
 
       - name: Publish UI Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/cache/save@v4
         with:
-          name: build_ui
-          retention-days: 1
-          path: _output/UI/**/*
+          key: gridironarr-ci-${{ github.run_id }}-build_ui
+          path: _output/UI
 
   unit_test:
     needs: backend
@@ -207,12 +232,15 @@ jobs:
         include:
           - os: ubuntu-latest
             artifact: tests-linux-x64
+            runtime: linux-x64
             filter: TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest
           - os: macos-latest
             artifact: tests-osx-arm64
+            runtime: osx-arm64
             filter: TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest
           - os: windows-latest
             artifact: tests-win-x64
+            runtime: win-x64
             filter: TestCategory!=ManualTest&TestCategory!=LINUX&TestCategory!=IntegrationTest&TestCategory!=AutomationTest
     runs-on: ${{ matrix.os }}
     steps:
@@ -224,6 +252,8 @@ jobs:
         with:
           os: ${{ matrix.os }}
           artifact: ${{ matrix.artifact }}
+          framework: ${{ needs.backend.outputs.framework }}
+          runtime: ${{ matrix.runtime }}
           pattern: Sonarr.*.Test.dll
           filter: ${{ matrix.filter }}
 
@@ -239,6 +269,8 @@ jobs:
         with:
           os: ubuntu-latest
           artifact: tests-linux-x64
+          framework: ${{ needs.backend.outputs.framework }}
+          runtime: linux-x64
           pattern: Sonarr.*.Test.dll
           filter: TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory!=IntegrationTest&TestCategory!=AutomationTest
           use_postgres: true
@@ -252,19 +284,25 @@ jobs:
         include:
           - os: ubuntu-latest
             artifact: tests-linux-x64
+            runtime: linux-x64
             filter: TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory=IntegrationTest
             binary_artifact: build_linux
             binary_path: linux-x64/${{ needs.backend.outputs.framework }}/Sonarr
+            binary_cache_path: _artifacts/linux-*
           - os: macos-latest
             artifact: tests-osx-arm64
+            runtime: osx-arm64
             filter: TestCategory!=ManualTest&TestCategory!=WINDOWS&TestCategory=IntegrationTest
             binary_artifact: build_macos
             binary_path: osx-arm64/${{ needs.backend.outputs.framework }}/Sonarr
+            binary_cache_path: _artifacts/osx-*
           - os: windows-latest
             artifact: tests-win-x64
+            runtime: win-x64
             filter: TestCategory!=ManualTest&TestCategory!=LINUX&TestCategory=IntegrationTest
             binary_artifact: build_windows
             binary_path: win-x64/${{ needs.backend.outputs.framework }}/Sonarr
+            binary_cache_path: _artifacts/win-*
     runs-on: ${{ matrix.os }}
     steps:
       - name: Check out
@@ -275,11 +313,14 @@ jobs:
         with:
           os: ${{ matrix.os }}
           artifact: ${{ matrix.artifact }}
+          framework: ${{ needs.backend.outputs.framework }}
+          runtime: ${{ matrix.runtime }}
           pattern: Sonarr.*.Test.dll
           filter: ${{ matrix.filter }}
           integration_tests: true
           binary_artifact: ${{ matrix.binary_artifact }}
           binary_path: ${{ matrix.binary_path }}
+          binary_cache_path: ${{ matrix.binary_cache_path }}
 
   automation_test:
     needs: [backend, frontend]
@@ -293,10 +334,13 @@ jobs:
         with:
           os: ubuntu-latest
           artifact: tests-linux-x64
+          framework: ${{ needs.backend.outputs.framework }}
+          runtime: linux-x64
           pattern: Sonarr.Automation.Test.dll
           filter: TestCategory=AutomationTest&TestCategory!=ManualTest&TestCategory!=WINDOWS
           integration_tests: true
           binary_artifact: build_linux
           binary_path: linux-x64/${{ needs.backend.outputs.framework }}/Sonarr
+          binary_cache_path: _artifacts/linux-*
           ui_artifact: build_ui
           results_name: automation-tests-linux-x64

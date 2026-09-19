@@ -10,6 +10,12 @@ inputs:
   artifact:
     description: 'Test binary artifact'
     required: true
+  framework:
+    description: '.NET framework containing the test binaries'
+    required: true
+  runtime:
+    description: '.NET runtime containing the test binaries'
+    required: true
   pattern:
     description: 'Pattern for DLLs'
     required: true
@@ -22,6 +28,8 @@ inputs:
     description: 'Binary artifact for application-backed tests'
   binary_path:
     description: 'Path within the binary artifact for application-backed tests'
+  binary_cache_path:
+    description: 'Original cache path containing the application binary'
   ui_artifact:
     description: 'UI artifact for browser automation tests'
   results_name:
@@ -55,35 +63,47 @@ runs:
         echo "Sonarr__Postgres__User=postgres" >> "$GITHUB_ENV"
         echo "Sonarr__Postgres__Password=postgres" >> "$GITHUB_ENV"
 
-    - name: Download Artifact
-      uses: actions/download-artifact@v4
+    - name: Restore test binaries
+      uses: actions/cache/restore@v4
       with:
-        name: ${{ inputs.artifact }}
-        path: _tests
+        key: gridironarr-ci-${{ github.run_id }}-${{ inputs.artifact }}
+        path: _tests/${{ inputs.framework }}/${{ inputs.runtime }}/publish
+        enableCrossOsArchive: true
+        fail-on-cache-miss: true
 
-    - name: Download Binary Artifact
+    - name: Restore application binary
       if: ${{ inputs.integration_tests }}
-      uses: actions/download-artifact@v4
+      uses: actions/cache/restore@v4
       with:
-        name: ${{ inputs.binary_artifact }}
-        path: _output
+        key: gridironarr-ci-${{ github.run_id }}-${{ inputs.binary_artifact }}
+        path: ${{ inputs.binary_cache_path }}
+        enableCrossOsArchive: true
+        fail-on-cache-miss: true
 
     - name: Set up binary artifact
       if: ${{ inputs.binary_path != '' }}
       shell: bash
-      run: mv ./_output/${{inputs.binary_path}} _tests/bin
+      run: mv ./_artifacts/${{ inputs.binary_path }} _tests/bin
 
-    - name: Download UI Artifact
+    - name: Restore UI
       if: ${{ inputs.ui_artifact != '' }}
-      uses: actions/download-artifact@v4
+      uses: actions/cache/restore@v4
       with:
-        name: ${{ inputs.ui_artifact }}
-        path: _tests/bin/UI
+        key: gridironarr-ci-${{ github.run_id }}-${{ inputs.ui_artifact }}
+        path: _output/UI
+        fail-on-cache-miss: true
+
+    - name: Set up UI
+      if: ${{ inputs.ui_artifact != '' }}
+      shell: bash
+      run: mv ./_output/UI _tests/bin/UI
 
     - name: Make executable
       if: startsWith(inputs.os, 'windows') != true
       shell: bash
-      run: chmod +x ./_tests/Sonarr.Test.Dummy && chmod +x ./_tests/ffprobe
+      run: |
+        chmod +x ./_tests/${{ inputs.framework }}/${{ inputs.runtime }}/publish/Sonarr.Test.Dummy
+        chmod +x ./_tests/${{ inputs.framework }}/${{ inputs.runtime }}/publish/ffprobe
 
     - name: Make Sonarr binary executable
       if: ${{ inputs.integration_tests && !startsWith(inputs.os, 'windows') }}
@@ -93,18 +113,10 @@ runs:
     - name: Make Selenium Manager executable
       if: ${{ inputs.ui_artifact != '' && !startsWith(inputs.os, 'windows') }}
       shell: bash
-      run: chmod +x ./_tests/selenium-manager
+      run: chmod +x ./_tests/${{ inputs.framework }}/${{ inputs.runtime }}/publish/selenium-manager
 
     - name: Run tests
       shell: bash
       env:
         GRIDIRONARR_TEST_ALLOW_SKYHOOK: ${{ inputs.integration_tests }}
-      run: dotnet test ./_tests/Sonarr.*.Test.dll --filter "${{ inputs.filter }}" --logger "trx;LogFileName=${{ env.RESULTS_NAME }}.trx" --logger "GitHubActions;summary.includePassedTests=true;summary.includeSkippedTests=true"
-
-    - name: Upload Test Results
-      if: ${{ !cancelled() }}
-      uses: actions/upload-artifact@v4
-      with:
-        name: results-${{ env.RESULTS_NAME }}
-        retention-days: 1
-        path: TestResults/*.trx
+      run: dotnet test ./_tests/${{ inputs.framework }}/${{ inputs.runtime }}/publish/Sonarr.*.Test.dll --filter "${{ inputs.filter }}" --logger "trx;LogFileName=${{ env.RESULTS_NAME }}.trx" --logger "GitHubActions;summary.includePassedTests=true;summary.includeSkippedTests=true"
