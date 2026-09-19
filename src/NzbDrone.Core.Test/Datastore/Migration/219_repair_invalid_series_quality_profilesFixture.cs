@@ -60,7 +60,6 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 SeasonFolder = true,
                 Runtime = 0,
                 SeriesType = 0,
-                BacklogSetting = 0,
                 UseSceneNumbering = false
             };
         }
