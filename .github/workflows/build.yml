@@ -127,10 +127,6 @@ jobs:
           echo "major_version=${{ env.SONARR_MAJOR_VERSION }}" >> "$GITHUB_OUTPUT"
           echo "version=$SONARR_VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Enable Extra Platforms In SDK
-        shell: bash
-        run: ./build.sh --enable-extra-platforms-in-sdk
-
       - name: Reject ignored automated tests
         shell: bash
         run: |
@@ -143,7 +139,7 @@ jobs:
 
       - name: Build Backend
         shell: bash
-        run: ./build.sh --backend --enable-extra-platforms --packages
+        run: ./build.sh --backend --packages
 
       # Test Artifacts
 
@@ -167,12 +163,6 @@ jobs:
 
       # Build Artifacts (grouped by OS)
 
-      - name: Publish FreeBSD Artifact
-        uses: actions/cache/save@v4
-        with:
-          key: gridironarr-ci-${{ github.run_id }}-build_freebsd
-          path: _artifacts/freebsd-*
-          enableCrossOsArchive: true
       - name: Publish Linux Artifact
         uses: actions/cache/save@v4
         with:
