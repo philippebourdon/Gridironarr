@@ -1,0 +1,26 @@
+{
+  "games": [
+    {
+      "key": "game-reg-1",
+      "year": 2024,
+      "title": "Baltimore Ravens at Kansas City Chiefs",
+      "date": "2024-09-05",
+      "filename": "NFL 2024/Season 01/NFL 2024 - S01E01 - 2024-09-05 - BAL at KC.mkv"
+    },
+    {
+      "key": "game-reg-2",
+      "year": 2024,
+      "title": "Green Bay Packers at Philadelphia Eagles",
+      "date": "2024-09-06",
+      "filename": "NFL 2024/Season 01/NFL 2024 - S01E02 - 2024-09-06 - GB at PHI.mkv"
+    },
+    {
+      "key": "game-reg-3",
+      "year": 2023,
+      "title": "Detroit Lions at Kansas City Chiefs",
+      "date": "2023-09-07",
+      "filename": "NFL 2023/Season 01/NFL 2023 - S01E01 - 2023-09-07 - DET at KC.mkv"
+    }
+  ],
+  "seasons": []
+}

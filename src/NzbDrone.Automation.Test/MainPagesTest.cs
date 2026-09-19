@@ -78,17 +78,19 @@ namespace NzbDrone.Automation.Test
         }
 
         [Test]
-        public void add_series_page()
+        public void nflmeta_settings_page()
         {
             _page.SeriesNavIcon.Click();
             _page.WaitForNoSpinner();
 
-            _page.Find(By.LinkText("Add games or seasons")).Click();
+            _page.Find(By.LinkText("Configure NFLMeta")).Click();
+            _page.WaitForNoSpinner();
 
             var imageName = MethodBase.GetCurrentMethod().Name;
             TakeScreenshot(imageName);
 
-            _page.Find(By.CssSelector("input[class*='AddNewSeries-searchInput']")).Should().NotBeNull();
+            _page.Find(By.XPath("//h2[normalize-space()='NFLMeta']")).Should().NotBeNull();
+            _page.Find(By.CssSelector("input[placeholder*='NFLMeta API key']")).Should().NotBeNull();
         }
     }
 }

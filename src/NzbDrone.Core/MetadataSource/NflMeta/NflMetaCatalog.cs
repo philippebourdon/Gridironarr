@@ -30,6 +30,7 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
             var series = new Series
             {
                 TvdbId = -year,
+                TvRageId = -year,
                 Title = title,
                 TitleSlug = $"nfl-{year}",
                 CleanTitle = title.CleanSeriesTitle(),

@@ -6,8 +6,8 @@ namespace NzbDrone.Integration.Test.ApiTests
     [TestFixture]
     public class SeriesLookupFixture : IntegrationTest
     {
-        [TestCase("archer", "Archer (2009)")]
-        [TestCase("90210", "90210")]
+        [TestCase("NFL 2024", "NFL 2024")]
+        [TestCase("2023", "NFL 2023")]
         public void lookup_new_series_by_title(string term, string title)
         {
             var series = Series.Lookup(term);
@@ -17,12 +17,12 @@ namespace NzbDrone.Integration.Test.ApiTests
         }
 
         [Test]
-        public void lookup_new_series_by_tvdbid()
+        public void lookup_new_series_by_season()
         {
-            var series = Series.Lookup("tvdb:266189");
+            var series = Series.Lookup("NFL 2024");
 
             series.Should().NotBeEmpty();
-            series.Should().Contain(c => c.Title == "The Blacklist");
+            series.Should().Contain(c => c.Title == PrimarySeriesTitle);
         }
     }
 }

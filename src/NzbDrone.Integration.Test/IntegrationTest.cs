@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using NLog;
@@ -39,6 +40,11 @@ namespace NzbDrone.Integration.Test
             {
                 CreatePostgresDb(PostgresOptions);
             }
+
+            Environment.SetEnvironmentVariable("GRIDIRONARR_TEST_ALLOW_SKYHOOK", "false");
+            Environment.SetEnvironmentVariable(
+                "GRIDIRONARR_CATALOG_FILE",
+                Path.Combine(TestContext.CurrentContext.TestDirectory, "Files", "nflmeta-integration-catalog.json"));
 
             _runner = new NzbDroneRunner(LogManager.GetCurrentClassLogger(), PostgresOptions, Port);
             _runner.Kill();

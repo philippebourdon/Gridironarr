@@ -44,6 +44,11 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
             {
                 var providerFile = Environment.GetEnvironmentVariable("GRIDIRONARR_API_KEY_FILE");
                 var snapshot = Environment.GetEnvironmentVariable("GRIDIRONARR_CATALOG_FILE");
+                if (!string.IsNullOrWhiteSpace(snapshot))
+                {
+                    return Parse(File.ReadAllText(snapshot));
+                }
+
                 if (!string.IsNullOrWhiteSpace(providerFile))
                 {
                     if (!File.Exists(providerFile))
@@ -71,11 +76,6 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
                     _source = provider;
                     _expires = DateTime.UtcNow.AddMinutes(5);
                     return catalog;
-                }
-
-                if (!string.IsNullOrWhiteSpace(snapshot))
-                {
-                    return Parse(File.ReadAllText(snapshot));
                 }
 
                 throw new InvalidOperationException("NFLMeta is not connected. Enter your API key in Settings → NFLMeta. Catalogue files are only for explicit offline tests.");

@@ -13,7 +13,7 @@ namespace NzbDrone.Integration.Test.ApiTests.WantedTests
         public void cutoff_should_have_monitored_items()
         {
             EnsureQualityProfileCutoff(1, Quality.HDTV720p, true);
-            var series = EnsureSeries(266189, "The Blacklist", true);
+            var series = EnsureSeries(PrimarySeriesTvdbId, PrimarySeriesTitle, true);
             EnsureEpisodeFile(series, 1, 1, Quality.SDTV);
 
             var result = WantedCutoffUnmet.GetPaged(0, 15, "airDateUtc", "desc");
@@ -26,7 +26,7 @@ namespace NzbDrone.Integration.Test.ApiTests.WantedTests
         public void cutoff_should_not_have_unmonitored_items()
         {
             EnsureQualityProfileCutoff(1, Quality.HDTV720p, true);
-            var series = EnsureSeries(266189, "The Blacklist", false);
+            var series = EnsureSeries(PrimarySeriesTvdbId, PrimarySeriesTitle, false);
             EnsureEpisodeFile(series, 1, 1, Quality.SDTV);
 
             var result = WantedCutoffUnmet.GetPaged(0, 15, "airDateUtc", "desc");
@@ -39,13 +39,13 @@ namespace NzbDrone.Integration.Test.ApiTests.WantedTests
         public void cutoff_should_have_series()
         {
             EnsureQualityProfileCutoff(1, Quality.HDTV720p, true);
-            var series = EnsureSeries(266189, "The Blacklist", true);
+            var series = EnsureSeries(PrimarySeriesTvdbId, PrimarySeriesTitle, true);
             EnsureEpisodeFile(series, 1, 1, Quality.SDTV);
 
             var result = WantedCutoffUnmet.GetPaged(0, 15, "airDateUtc", "desc");
 
             result.Records.First().Series.Should().NotBeNull();
-            result.Records.First().Series.Title.Should().Be("The Blacklist");
+            result.Records.First().Series.Title.Should().Be(PrimarySeriesTitle);
         }
 
         [Test]
@@ -53,7 +53,7 @@ namespace NzbDrone.Integration.Test.ApiTests.WantedTests
         public void cutoff_should_have_unmonitored_items()
         {
             EnsureQualityProfileCutoff(1, Quality.HDTV720p, true);
-            var series = EnsureSeries(266189, "The Blacklist", false);
+            var series = EnsureSeries(PrimarySeriesTvdbId, PrimarySeriesTitle, false);
             EnsureEpisodeFile(series, 1, 1, Quality.SDTV);
 
             var result = WantedCutoffUnmet.GetPaged(0, 15, "airDateUtc", "desc", "monitored", false);

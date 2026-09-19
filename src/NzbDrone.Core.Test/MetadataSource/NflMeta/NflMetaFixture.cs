@@ -102,6 +102,7 @@ namespace NzbDrone.Core.Test.MetadataSource.NflMeta
             if (count > 0)
             {
                 Assert.That(results[0].TvdbId, Is.EqualTo(-2025));
+                Assert.That(results[0].TvRageId, Is.EqualTo(-2025));
             }
         }
 

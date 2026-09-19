@@ -20,7 +20,7 @@ namespace NzbDrone.Integration.Test.ApiTests
         [Test]
         public void should_return_no_episode_files_for_a_new_series()
         {
-            var series = EnsureSeries(266189, "The Blacklist");
+            var series = EnsureSeries(PrimarySeriesTvdbId, PrimarySeriesTitle);
 
             var episodeFiles = _episodeFiles.All(new Dictionary<string, object>
             {

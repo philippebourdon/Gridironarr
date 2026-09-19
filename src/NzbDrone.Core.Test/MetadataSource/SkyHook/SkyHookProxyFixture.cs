@@ -14,6 +14,7 @@ namespace NzbDrone.Core.Test.MetadataSource.SkyHook
 {
     [TestFixture]
     [IntegrationTest]
+    [ManualTest]
     public class SkyHookProxyFixture : CoreTest<SkyHookProxy>
     {
         [SetUp]

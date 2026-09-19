@@ -119,6 +119,4 @@ runs:
 
     - name: Run tests
       shell: bash
-      env:
-        GRIDIRONARR_TEST_ALLOW_SKYHOOK: ${{ inputs.integration_tests }}
       run: dotnet test ./_tests/${{ inputs.framework }}/${{ inputs.runtime }}/publish/Sonarr.*.Test.dll --filter "${{ inputs.filter }}" --logger "trx;LogFileName=${{ env.RESULTS_NAME }}.trx" --logger "GitHubActions;summary.includePassedTests=false;summary.includeSkippedTests=true"

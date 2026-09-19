@@ -35,6 +35,11 @@ namespace NzbDrone.Integration.Test
     [IntegrationTest]
     public abstract class IntegrationTestBase
     {
+        protected const int PrimarySeriesTvdbId = -2024;
+        protected const string PrimarySeriesTitle = "NFL 2024";
+        protected const int SecondarySeriesTvdbId = -2023;
+        protected const string SecondarySeriesTitle = "NFL 2023";
+
         protected RestClient RestClient { get; private set; }
 
         public ClientBase<BlocklistResource> Blocklist;
@@ -243,8 +248,7 @@ namespace NzbDrone.Integration.Test
 
             if (result == null)
             {
-                var lookup = Series.Lookup("tvdb:" + tvdbId);
-                var series = lookup.First();
+                var series = Series.Lookup(seriesTitle).Single(v => v.TvdbId == tvdbId);
                 series.QualityProfileId = 1;
                 series.Path = Path.Combine(SeriesRootFolder, series.Title);
                 series.Monitored = true;
@@ -302,7 +306,10 @@ namespace NzbDrone.Integration.Test
 
             if (result.EpisodeFile == null)
             {
-                var path = Path.Combine(SeriesRootFolder, series.Title, string.Format("Series.S{0}E{1}.{2}.mkv", season, episode, quality.Name));
+                var title = !string.IsNullOrWhiteSpace(result.NflMetaFilename)
+                    ? Path.GetFileNameWithoutExtension(result.NflMetaFilename)
+                    : string.Format("{0}.S{1:00}E{2:00}", series.Title, season, episode);
+                var path = Path.Combine(SeriesRootFolder, series.Title, $"{title}.{quality.Name}.mkv");
 
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
                 File.WriteAllText(path, "Fake Episode");

@@ -20,10 +20,10 @@ namespace NzbDrone.Integration.Test.ApiTests
 
         private SeriesResource GivenSeriesWithEpisodes()
         {
-            var newSeries = Series.Lookup("archer").Single(c => c.TvdbId == 110381);
+            var newSeries = Series.Lookup(PrimarySeriesTitle).Single(c => c.TvdbId == PrimarySeriesTvdbId);
 
             newSeries.QualityProfileId = 1;
-            newSeries.Path = @"C:\Test\Archer".AsOsAgnostic();
+            newSeries.Path = @"C:\Test\NFL 2024".AsOsAgnostic();
 
             newSeries = Series.Post(newSeries);
 
@@ -59,8 +59,11 @@ namespace NzbDrone.Integration.Test.ApiTests
         [TearDown]
         public void TearDown()
         {
-            Series.Delete(_series.Id);
-            Thread.Sleep(2000);
+            if (_series != null)
+            {
+                Series.Delete(_series.Id);
+                Thread.Sleep(2000);
+            }
         }
     }
 }

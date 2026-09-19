@@ -13,7 +13,7 @@ namespace NzbDrone.Integration.Test.ApiTests
         {
             WaitForCompletion(() => QualityProfiles.All().Count > 0);
 
-            foreach (var title in new[] { "90210", "Dexter" })
+            foreach (var title in new[] { PrimarySeriesTitle, SecondarySeriesTitle })
             {
                 var newSeries = Series.Lookup(title).First();
 
