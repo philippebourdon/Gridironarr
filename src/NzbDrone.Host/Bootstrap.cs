@@ -51,6 +51,7 @@ namespace NzbDrone.Host
                             Assembly.GetExecutingAssembly().GetName().Version);
 
                 var startupContext = new StartupContext(args);
+                ConfigureNflMetaApiKeyStorage(startupContext);
 
                 Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
 
@@ -201,6 +202,21 @@ namespace NzbDrone.Host
                     });
                     builder.UseStartup<Startup>();
                 });
+        }
+
+        public static string ConfigureNflMetaApiKeyStorage(StartupContext context)
+        {
+            const string variableName = "GRIDIRONARR_API_KEY_FILE";
+            var configuredPath = Environment.GetEnvironmentVariable(variableName);
+            if (!string.IsNullOrWhiteSpace(configuredPath))
+            {
+                return configuredPath;
+            }
+
+            var appFolder = new AppFolderInfo(context);
+            var defaultPath = Path.Combine(appFolder.AppDataFolder, "nflmeta-api-key");
+            Environment.SetEnvironmentVariable(variableName, defaultPath);
+            return defaultPath;
         }
 
         public static ApplicationModes GetApplicationMode(IStartupContext startupContext)
