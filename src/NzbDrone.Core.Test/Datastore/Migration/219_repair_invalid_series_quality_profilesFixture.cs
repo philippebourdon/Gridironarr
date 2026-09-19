@@ -60,7 +60,9 @@ namespace NzbDrone.Core.Test.Datastore.Migration
                 SeasonFolder = true,
                 Runtime = 0,
                 SeriesType = 0,
-                UseSceneNumbering = false
+                UseSceneNumbering = false,
+                TvMazeId = 0,
+                OriginalLanguage = 1
             };
         }
     }
