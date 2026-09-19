@@ -26,8 +26,56 @@ env:
   SONARR_MAJOR_VERSION: 4
   VERSION: 4.0.19
 
+permissions:
+  contents: read
+
 jobs:
+  cleanup_artifacts:
+    name: Remove artifacts from earlier builds
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Delete temporary artifacts from earlier runs
+        if: ${{ github.event_name == 'push' }}
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const temporaryNames = [
+              'build_',
+              'release_',
+              'results-',
+              'tests-',
+            ];
+            const artifacts = await github.paginate(
+              github.rest.actions.listArtifactsForRepo,
+              {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                per_page: 100,
+              },
+            );
+            const temporaryArtifacts = artifacts.filter((artifact) =>
+              temporaryNames.some((prefix) => artifact.name.startsWith(prefix)),
+            );
+            core.info(`Deleting ${temporaryArtifacts.length} temporary artifact(s) from earlier runs.`);
+            for (const artifact of temporaryArtifacts) {
+              try {
+                await github.rest.actions.deleteArtifact({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  artifact_id: artifact.id,
+                });
+              } catch (error) {
+                if (error.status !== 404) {
+                  throw error;
+                }
+              }
+            }
+
   backend:
+    needs: cleanup_artifacts
     runs-on: windows-latest
     outputs:
       framework: ${{ steps.variables.outputs.framework }}
@@ -100,24 +148,29 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: build_freebsd
+          retention-days: 1
           path: _artifacts/freebsd-*/**/*
       - name: Publish Linux Artifact
         uses: actions/upload-artifact@v4
         with:
           name: build_linux
+          retention-days: 1
           path: _artifacts/linux-*/**/*
       - name: Publish macOS Artifact
         uses: actions/upload-artifact@v4
         with:
           name: build_macos
+          retention-days: 1
           path: _artifacts/osx-*/**/*
       - name: Publish Windows Artifact
         uses: actions/upload-artifact@v4
         with:
           name: build_windows
+          retention-days: 1
           path: _artifacts/win-*/**/*
 
   frontend:
+    needs: cleanup_artifacts
     runs-on: ubuntu-latest
     steps:
       - name: Check out
@@ -142,6 +195,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: build_ui
+          retention-days: 1
           path: _output/UI/**/*
 
   unit_test:
