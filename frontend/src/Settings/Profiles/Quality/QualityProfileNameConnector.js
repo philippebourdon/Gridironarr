@@ -3,13 +3,14 @@ import React from 'react';
 import { connect } from 'react-redux';
 import { createSelector } from 'reselect';
 import createQualityProfileSelector from 'Store/Selectors/createQualityProfileSelector';
+import translate from 'Utilities/String/translate';
 
 function createMapStateToProps() {
   return createSelector(
     createQualityProfileSelector(),
     (qualityProfile) => {
       return {
-        name: qualityProfile.name
+        name: qualityProfile?.name ?? translate('Unknown')
       };
     }
   );
