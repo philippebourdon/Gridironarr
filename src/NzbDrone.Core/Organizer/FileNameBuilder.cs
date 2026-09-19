@@ -250,7 +250,7 @@ namespace NzbDrone.Core.Organizer
                 }
 
                 var canonical = episodes[0].NflMetaFilename;
-                var relative = canonical.Substring(canonical.IndexOf('/') + 1);
+                var relative = canonical.Substring(canonical.IndexOf('/') + 1).Replace('/', Path.DirectorySeparatorChar);
                 return Path.Combine(series.Path, Path.ChangeExtension(relative, extension));
             }
 

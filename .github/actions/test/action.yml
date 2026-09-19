@@ -83,7 +83,7 @@ runs:
     - name: Set up binary artifact
       if: ${{ inputs.binary_path != '' }}
       shell: bash
-      run: mv ./_artifacts/${{ inputs.binary_path }} _tests/bin
+      run: mv ./_artifacts/${{ inputs.binary_path }} ./_tests/${{ inputs.framework }}/${{ inputs.runtime }}/publish/bin
 
     - name: Restore UI
       if: ${{ inputs.ui_artifact != '' }}
@@ -96,7 +96,7 @@ runs:
     - name: Set up UI
       if: ${{ inputs.ui_artifact != '' }}
       shell: bash
-      run: mv ./_output/UI _tests/bin/UI
+      run: mv ./_output/UI ./_tests/${{ inputs.framework }}/${{ inputs.runtime }}/publish/bin/UI
 
     - name: Make executable
       if: startsWith(inputs.os, 'windows') != true
@@ -108,7 +108,7 @@ runs:
     - name: Make Sonarr binary executable
       if: ${{ inputs.integration_tests && !startsWith(inputs.os, 'windows') }}
       shell: bash
-      run: chmod +x ./_tests/bin/Sonarr
+      run: chmod +x ./_tests/${{ inputs.framework }}/${{ inputs.runtime }}/publish/bin/Sonarr
 
     - name: Make Selenium Manager executable
       if: ${{ inputs.ui_artifact != '' && !startsWith(inputs.os, 'windows') }}
@@ -119,4 +119,4 @@ runs:
       shell: bash
       env:
         GRIDIRONARR_TEST_ALLOW_SKYHOOK: ${{ inputs.integration_tests }}
-      run: dotnet test ./_tests/${{ inputs.framework }}/${{ inputs.runtime }}/publish/Sonarr.*.Test.dll --filter "${{ inputs.filter }}" --logger "trx;LogFileName=${{ env.RESULTS_NAME }}.trx" --logger "GitHubActions;summary.includePassedTests=true;summary.includeSkippedTests=true"
+      run: dotnet test ./_tests/${{ inputs.framework }}/${{ inputs.runtime }}/publish/Sonarr.*.Test.dll --filter "${{ inputs.filter }}" --logger "trx;LogFileName=${{ env.RESULTS_NAME }}.trx" --logger "GitHubActions;summary.includePassedTests=false;summary.includeSkippedTests=true"

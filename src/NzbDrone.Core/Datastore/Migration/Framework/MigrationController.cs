@@ -37,7 +37,7 @@ namespace NzbDrone.Core.Datastore.Migration.Framework
 
             ServiceProvider serviceProvider;
 
-            var db = databaseType == DatabaseType.SQLite ? "sqlite" : "postgres";
+            var db = databaseType == DatabaseType.SQLite ? "sqlite" : "PostgreSQL";
 
             serviceProvider = new ServiceCollection()
                 .AddLogging(b => b.AddNLog())
