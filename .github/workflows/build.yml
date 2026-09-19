@@ -73,15 +73,12 @@ jobs:
                 }
               }
             }
-            const caches = await github.paginate(
-              github.rest.actions.getActionsCacheList,
-              {
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                per_page: 100,
-              },
-              (response) => response.data.actions_caches,
-            );
+            const cacheResponse = await github.rest.actions.getActionsCacheList({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              per_page: 100,
+            });
+            const caches = cacheResponse.data.actions_caches ?? [];
             const temporaryCaches = caches.filter((cache) =>
               cache.key.startsWith('gridironarr-ci-'),
             );
