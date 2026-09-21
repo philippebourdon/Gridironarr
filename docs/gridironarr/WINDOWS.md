@@ -1,0 +1,70 @@
+# Windows preview
+
+The Windows x64 preview is portable and self-contained. It includes the required
+.NET runtime, so a supported package does not require a separate .NET install.
+
+## Install or update
+
+1. Stop the currently running Gridironarr preview.
+2. Extract the self-contained Windows x64 ZIP into a new, empty application
+   folder. Do not merge it over an older extraction.
+3. Double-click **Start Gridironarr.cmd** in that folder.
+4. Open `http://localhost:9191` if the browser does not open automatically.
+
+The launcher creates and uses this persistent data folder:
+
+```text
+%LOCALAPPDATA%\GridironarrPreview
+```
+
+Its NFLMeta key file is:
+
+```text
+%LOCALAPPDATA%\GridironarrPreview\nflmeta-api-key
+```
+
+Replacing the extracted application folder does not erase settings. Do not
+delete the persistent data folder during a normal update. Back it up before an
+upgrade if the data matters.
+
+## Use the launcher
+
+For this preview workflow, start **Start Gridironarr.cmd**, not
+`Gridironarr.exe`. The launcher supplies the dedicated data path and NFLMeta key
+location and then starts `Gridironarr.exe`. Launching the executable directly
+does not establish that preview configuration.
+
+The launcher is tracked at `distribution/windows/Start Gridironarr.cmd` and is
+included by both local and GitHub Windows packaging paths.
+
+## Expected interface behavior
+
+The NFLMeta search field is intentional. It finds individual games and seasons;
+its presence does not mean an old build is installed. Selecting a game loads the
+full season schedule as metadata while monitoring only the requested scope.
+
+Library Import must have a selected root folder. Current builds pass that path
+through the import table and reject a missing path with a validation message.
+They no longer fail with `Value cannot be null. (Parameter 'path1')` from
+`AddSeriesService`.
+
+## Troubleshooting
+
+If Windows asks to install .NET, the extracted package is framework-dependent or
+stale. Delete only that extracted application folder, obtain a current
+self-contained Windows x64 package, extract it into a fresh folder, and use the
+launcher. Keep `%LOCALAPPDATA%\GridironarrPreview` unless you intentionally want
+to reset the preview.
+
+If the launcher window closes immediately, run it from Command Prompt so the
+error remains visible:
+
+```bat
+cd /d C:\path\to\extracted\Gridironarr
+"Start Gridironarr.cmd"
+```
+
+The package should contain `Start Gridironarr.cmd`, `Gridironarr.exe`, and runtime
+files including `coreclr.dll`, `hostfxr.dll`, and `hostpolicy.dll`. If any are
+missing, use a newly generated package rather than installing dependencies into
+the old folder.

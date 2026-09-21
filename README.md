@@ -2,8 +2,8 @@
 
 Gridironarr is an NFL recording manager built as a Sonarr fork, powered by
 NFLMeta's schedules, game identities, artwork, and Plex-compatible filenames.
-It is currently a working Docker preview with manual release selection and
-automatic completed-download imports.
+It currently has a working Docker preview and a self-contained Windows x64
+preview, with manual release selection and automatic completed-download imports.
 
 ### What works today
 
@@ -20,8 +20,10 @@ searched. Completed Download Handling renames and moves successful imports into
 the NFL library. Interactive search remains available when you want to choose a
 specific release.
 
-Start with the [user guide](docs/gridironarr/USER_GUIDE.md). Release builds and
-Docker updates are described in the [release guide](docs/gridironarr/RELEASING.md).
+Start with the [user guide](docs/gridironarr/USER_GUIDE.md). For Windows, follow
+the [Windows preview guide](docs/gridironarr/WINDOWS.md), including its update
+and troubleshooting instructions. Release builds and Docker updates are
+described in the [release guide](docs/gridironarr/RELEASING.md).
 See [TODO.md](TODO.md) for priorities and [HANDOFF.md](HANDOFF.md) for current
 implementation, validation, deployment, and production boundaries.
 
@@ -37,6 +39,16 @@ season schedule from NFLMeta so games can be identified and organized by week.
 Seeing every game in the season is schedule metadata, not a request to download
 the season. Only the game you selected is monitored until you explicitly change
 monitoring settings.
+
+### Windows preview
+
+Windows x64 packages include the .NET runtime. Extract the ZIP into a fresh
+folder and double-click **Start Gridironarr.cmd**; do not launch
+`Gridironarr.exe` directly for the preview setup. The launcher opens the server
+at `http://localhost:9191` and keeps settings under
+`%LOCALAPPDATA%\GridironarrPreview`, separately from the application files.
+A request to install .NET means the package is an older framework-dependent
+build. The NFLMeta search remains part of the current interface and is expected.
 
 See [development instructions](docs/gridironarr/DEVELOPMENT.md), the
 [architecture note](docs/gridironarr/ARCHITECTURE.md), and the [Unraid preview

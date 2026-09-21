@@ -42,12 +42,33 @@ _temp/gridironarr-tools/dotnet/dotnet test src/NzbDrone.Core.Test/Sonarr.Core.Te
 Run builds/tests sequentially because upstream projects share output directories.
 The regression run also covers `FileNameBuilderTests`, `DownloadDecisionMakerFixture`,
 `MoveEpisodeFileFixture`, `ImportApprovedEpisodesFixture`, and
-`DownloadedEpisodesImportServiceFixture` (433 passed, five existing skips).
+`DownloadedEpisodesImportServiceFixture`.
 The test logger initializes its factory before installing targets to avoid losing
 error records in the first fixture.
 
 After building tests, rebuild the console host before launching the lab if shared
 runtime dependency files were changed.
+
+## Continuous integration
+
+Required integration tests use deterministic local catalogue data. They do not
+depend on live SkyHook availability. Live SkyHook coverage is opt-in and must not
+be restored as a dependency of the normal multi-platform CI gate. The build
+workflow covers frontend and backend builds, automation tests, Windows/macOS/Linux
+unit and integration jobs, and PostgreSQL unit tests.
+
+## Windows package
+
+Executable and updater publish outputs are self-contained. Keep
+`SelfContained=true` for the `Exe` and `Update` output types when changing the
+shared build properties; otherwise a preview package can incorrectly ask the
+user to install .NET.
+
+Both `build.sh` and `.github/actions/package/package.sh` copy
+`distribution/windows/Start Gridironarr.cmd` into Windows packages. Verify a
+Windows x64 package contains the launcher, `Gridironarr.exe`, `coreclr.dll`,
+`hostfxr.dll`, and `hostpolicy.dll`. User operation is documented in
+[WINDOWS.md](WINDOWS.md).
 
 ## Provider catalogue
 
@@ -70,18 +91,17 @@ keep seasons unmonitored, use interactive game search, and review completed
 recordings through Manual Import. The adapter rejects invalid identities, duplicate
 slots, malformed paths, and refreshes that lose existing games or move their slots.
 
-The first implementation preserves sources and refuses replacements. Its import
-receipts live in the instance's `gridironarr-imports/` folder. If a copy is
-interrupted after publishing its destination but before recording the database
-entry, retrying the same source verifies the receipt and full SHA-256 before
-reusing the owned destination. An unrelated destination is refused even when its
-bytes match. A process killed during staging may leave a `.partial` file; it is
-never imported as video and the original source remains intact.
+NFL imports use Sonarr's native `IDiskTransferService`. The canonical NFL
+destination is chosen before transfer; same-filesystem moves can rename directly,
+while cross-filesystem moves copy to the final destination, verify its size, and
+only then remove the source. The retired custom receipt and
+`.gridironarr-*.partial` workflow must not be reintroduced. Existing NFL files
+remain protected from replacement.
 
 The fixture proves plumbing, not real broadcast completeness. Human review is
 still needed for short recordings, historical aliases, ambiguous names, and
-alternate editions. A live provider connection, real indexer/download integration,
-container release, and production rollout remain separate milestones.
+alternate editions. Full multi-platform release publication and production
+rollout remain separate milestones.
 
 ## Provider transport verification
 

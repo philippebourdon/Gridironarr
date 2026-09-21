@@ -36,6 +36,28 @@ Raw logs, generated media, config, import receipts, and `report.json` remain in
 ignored `_temp/gridironarr-lab/` directories. Reproduce with the commands in
 [DEVELOPMENT.md](DEVELOPMENT.md).
 
+## CI, Library Import, and Windows packaging
+
+Verified September 19–20, 2026:
+
+- The complete 11-job GitHub Actions build passed on Windows, macOS, Linux, and
+  PostgreSQL after required integration tests were changed to deterministic local
+  NFLMeta catalogue data. Live SkyHook tests are no longer part of the required
+  gate.
+- The Library Import frontend passes the selected root-folder path with each
+  import row. Backend validation returns a useful error for a missing path, and
+  bulk import with `ignoreErrors` skips a malformed row instead of throwing from
+  `Path.Combine`. The focused `AddSeriesFixture` run passed all 9 tests; the
+  frontend lint and production build also passed.
+- The Windows x64 packaging paths include `Start Gridironarr.cmd`.
+- A default Windows x64 publish was inspected and contained `coreclr.dll`,
+  `hostfxr.dll`, and `hostpolicy.dll`, confirming the application output is
+  self-contained without requiring a `--self-contained` command-line override.
+
+The CI evidence above applies to commit `14e554a8b`; the self-contained publish
+check for commit `8dd1575d6` was performed locally. Publishing and installation
+testing of the full release matrix remain open.
+
 ## .NET 10 runtime upgrade
 
 Verified September 18, 2026 in isolation:
