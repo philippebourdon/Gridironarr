@@ -3,6 +3,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends libsqlite3-0 cu
     && rm -rf /var/lib/apt/lists/*
 ARG REVISION
 LABEL org.opencontainers.image.title="Gridironarr preview" \
+      net.unraid.docker.webui="http://[IP]:[PORT:9191]/" \
       org.opencontainers.image.source="https://github.com/philippebourdon/Gridironarr" \
       org.opencontainers.image.revision="$REVISION"
 COPY app/ /opt/gridironarr/bin/

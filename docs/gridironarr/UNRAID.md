@@ -41,6 +41,12 @@ The owner's authorized preview uses container `gridironarr-preview`, port
 Create them owned by `99:100`. Use `--restart unless-stopped`,
 `--cap-drop ALL`, `--security-opt no-new-privileges`, and `--init`.
 Set the Unraid `net.unraid.docker.webui` label to `http://[IP]:[PORT:9191]/`.
+New images include this label by default. On the Unraid Docker page, click the
+container icon and select **WebUI** to open Gridironarr. **Console** opens a shell.
+For an existing manually created container, save a matching Unraid user template
+with `<WebUI>http://[IP]:[PORT:9191]/</WebUI>`; Unraid uses this as the fallback
+when the container has no WebUI label. Preserve its existing image, ports,
+mounts, environment and runtime options when creating the template.
 No production media paths, host networking, Docker socket, devices, or live
 indexer/download-client credentials are required. Updates and analytics are off.
 The app generates its own API key in appdata. Private LAN addresses bypass login;
