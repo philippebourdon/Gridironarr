@@ -1,9 +1,7 @@
+using System;
+using System.IO;
 using NzbDrone.Common.Disk;
-using NzbDrone.Common.EnvironmentInfo;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats.Jpeg;
-using SixLabors.ImageSharp.Memory;
-using SixLabors.ImageSharp.Processing;
+using SkiaSharp;
 
 namespace NzbDrone.Core.MediaCover
 {
@@ -15,36 +13,26 @@ namespace NzbDrone.Core.MediaCover
     public class ImageResizer : IImageResizer
     {
         private readonly IDiskProvider _diskProvider;
-        private readonly bool _enabled;
 
-        public ImageResizer(IDiskProvider diskProvider, IPlatformInfo platformInfo)
+        public ImageResizer(IDiskProvider diskProvider)
         {
             _diskProvider = diskProvider;
-
-            _enabled = true;
-
-            // More conservative memory allocation
-            SixLabors.ImageSharp.Configuration.Default.MemoryAllocator = new SimpleGcMemoryAllocator();
-
-            // Thumbnails don't need super high quality
-            SixLabors.ImageSharp.Configuration.Default.ImageFormatsManager.SetEncoder(JpegFormat.Instance, new JpegEncoder
-            {
-                Quality = 92
-            });
         }
 
         public void Resize(string source, string destination, int height)
         {
-            if (!_enabled)
-            {
-                return;
-            }
-
             try
             {
-                using var image = Image.Load(source);
-                image.Mutate(x => x.Resize(0, height));
-                image.Save(destination);
+                using var image = SKBitmap.Decode(source) ?? throw new InvalidDataException("Cannot decode media cover.");
+                var width = Math.Max(1, checked((int)Math.Round((double)image.Width * height / image.Height)));
+                using var resized = image.Resize(new SKImageInfo(width, height), new SKSamplingOptions(SKFilterMode.Linear))
+                    ?? throw new InvalidDataException("Cannot resize media cover.");
+                var format = Path.GetExtension(destination).Equals(".png", StringComparison.OrdinalIgnoreCase)
+                    ? SKEncodedImageFormat.Png
+                    : SKEncodedImageFormat.Jpeg;
+                using var data = resized.Encode(format, 92) ?? throw new InvalidDataException("Cannot encode media cover.");
+                using var output = File.Create(destination);
+                data.SaveTo(output);
             }
             catch
             {

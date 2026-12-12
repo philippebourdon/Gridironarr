@@ -4,9 +4,8 @@ using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Disk;
-using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Core.Test.Framework;
-using SixLabors.ImageSharp;
+using SkiaSharp;
 
 namespace NzbDrone.Core.Test.MediaCoverTests
 {
@@ -16,11 +15,6 @@ namespace NzbDrone.Core.Test.MediaCoverTests
         [SetUp]
         public void SetUp()
         {
-            if (PlatformInfo.GetVersion() < new Version(5, 8))
-            {
-                Assert.Inconclusive("Not supported on Mono < 5.8");
-            }
-
             Mocker.GetMock<IDiskProvider>()
                   .Setup(v => v.FileExists(It.IsAny<string>()))
                   .Returns<string>(s => File.Exists(s));
@@ -28,8 +22,6 @@ namespace NzbDrone.Core.Test.MediaCoverTests
             Mocker.GetMock<IDiskProvider>()
                   .Setup(v => v.DeleteFile(It.IsAny<string>()))
                   .Callback<string>(s => File.Delete(s));
-
-            Mocker.SetConstant<IPlatformInfo>(Mocker.Resolve<PlatformInfo>());
         }
 
         [Test]
@@ -46,10 +38,37 @@ namespace NzbDrone.Core.Test.MediaCoverTests
             fileInfo.Exists.Should().BeTrue();
             fileInfo.Length.Should().BeInRange(1000, 30000);
 
-            using (var image = Image.Load(resizedFile))
+            using (var image = SKBitmap.Decode(resizedFile))
             {
                 image.Height.Should().Be(170);
                 image.Width.Should().Be(170);
+            }
+        }
+
+        [TestCase(".jpg", SKEncodedImageFormat.Jpeg)]
+        [TestCase(".png", SKEncodedImageFormat.Png)]
+        public void should_preserve_aspect_ratio_and_encode_the_destination_format(string extension, SKEncodedImageFormat format)
+        {
+            var source = Path.Combine(TempFolder, "wide.png");
+            var target = Path.Combine(TempFolder, "cover" + extension);
+            using var bitmap = new SKBitmap(120, 80);
+            bitmap.Erase(SKColors.Transparent);
+            using (var stream = File.Create(source))
+            using (var data = bitmap.Encode(SKEncodedImageFormat.Png, 100))
+            {
+                data.SaveTo(stream);
+            }
+
+            Subject.Resize(source, target, 40);
+
+            using var result = SKCodec.Create(target);
+            result.EncodedFormat.Should().Be(format);
+            result.Info.Width.Should().Be(60);
+            result.Info.Height.Should().Be(40);
+            if (format == SKEncodedImageFormat.Png)
+            {
+                using var logo = SKBitmap.Decode(target);
+                logo.GetPixel(0, 0).Alpha.Should().Be(0);
             }
         }
 
