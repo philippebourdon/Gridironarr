@@ -1,0 +1,30 @@
+services:
+  gridironarr:
+    image: ${GRIDIRONARR_IMAGE:?Set GRIDIRONARR_IMAGE to the exact image tag or digest}
+    pull_policy: never
+    user: "99:100"
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 1m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "127.0.0.1:9191:9191"
+    volumes:
+      - type: bind
+        source: ${GRIDIRONARR_CONFIG:?Choose a private app data directory}
+        target: /config
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${GRIDIRONARR_LIBRARY:?Choose the recordings directory}
+        target: /library
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${GRIDIRONARR_DOWNLOADS:?Choose a dedicated completed downloads directory}
+        target: /downloads
+        bind:
+          create_host_path: false

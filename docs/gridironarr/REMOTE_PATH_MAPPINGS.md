@@ -10,11 +10,11 @@ directory in Gridironarr at `/downloads/complete/gridironarr` as well. No
 mapping is needed in that arrangement.
 
 If SAB reports `/downloads/complete/gridironarr` but Gridironarr sees the same
-files at `/sab-downloads`, create a mapping with:
+files at `/downloads`, create a mapping with:
 
-- **Host:** the SABnzbd host, such as `192.168.1.10`
+- **Host:** the SABnzbd host, such as `sabnzbd`
 - **Remote Path:** `/downloads/complete/gridironarr`
-- **Local Path:** `/sab-downloads`
+- **Local Path:** `/downloads`
 
 The local path must be the path inside the Gridironarr container, not the
 Unraid host path. The mapped directory must contain the completed download and

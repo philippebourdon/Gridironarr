@@ -163,6 +163,19 @@ def configure_provider(lab, kind, implementation, values, **properties):
     return lab.api(kind, provider)
 
 
+def check_diagnostics(lab, library, expected_storage, automatic):
+    report = lab.api('nflmeta/diagnostics')
+    allowed = {'schemaVersion', 'version', 'revision', 'platform', 'database', 'storage',
+               'lastCatalogRefresh', 'interactiveIndexers', 'automaticIndexers', 'rssIndexers',
+               'downloadClients', 'completedHandling', 'warnings', 'errors'}
+    assert set(report) <= allowed
+    assert report['schemaVersion'] == 1 and report['storage'] == expected_storage
+    assert report['downloadClients'] == 1 and report['interactiveIndexers'] == 1
+    assert report['automaticIndexers'] == int(automatic) and report['completedHandling'] is False
+    for secret in (lab.key, str(library), 'fixture-key', TITLE, '127.0.0.1', 'Gridironarr fixture'):
+        assert secret not in json.dumps(report), 'Private data leaked into support summary'
+
+
 def exercise_failures(lab, library, video, destination, game, config, source_hash):
     def check_source():
         assert hashlib.sha256(video.read_bytes()).hexdigest() == source_hash
@@ -288,6 +301,7 @@ def main():
         lab.api('nflmeta/seasons/sync', selection)
         assert lab.api('nflmeta/storage')['root'] == str(library)
         assert (library / '.gridironarr-root').is_file()
+        check_diagnostics(lab, library, 'verified', options.reliability)
         fixture.state['queries'].clear()  # Exclude the indexer's connection-test RSS request.
         releases = lab.api('release?episodeId=' + str(game['id']))
         directory.joinpath('search-results.json').write_text(json.dumps(releases, indent=2))
@@ -347,6 +361,7 @@ def main():
             offline_marker = library / '.offline-marker'
             marker.rename(offline_marker)
             try:
+                check_diagnostics(lab, library, 'unavailable', False)
                 lab.command('ManualImport', files=[request], importMode='move')
                 assert video.exists() and digest(video) == source_hash
                 assert not list(library.rglob('*.mkv'))

@@ -28,6 +28,7 @@ check_login() {
                 expect_status / 302
                 expect_status /login 200
                 expect_status /api/v3/system/status 401
+                expect_status /api/v3/nflmeta/diagnostics 401
                 curl -fs -c /tmp/login-cookie --data username=admin --data-urlencode password@/config/initial-admin-password "$base/login" >/dev/null
                 test "$(curl -s -b /tmp/login-cookie -o /dev/null -w "%{http_code}" "$base/")" = 200
                 rm /tmp/login-cookie

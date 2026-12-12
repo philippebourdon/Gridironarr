@@ -1,9 +1,15 @@
-# Security Policy
+# Gridironarr security reports
 
-## Reporting a Vulnerability
+Gridironarr is in private preview. Send a suspected vulnerability directly
+to the preview maintainer through the private channel used for your invitation.
+If you lack a private contact, ask the distributor for a confidential reporting
+route before sending details. Keep security reports out of issue trackers,
+community chats and upstream Sonarr support channels.
 
-Please report (suspected) security vulnerabilities on Discord (preferred) to
-either markus101
-#2148 or Taloth#7357 or via email: security@sonarr.tv. You will receive a response from
-us within 72 hours. If the issue is confirmed, we will release a patch as soon
-as possible depending on complexity/severity.
+Include the affected image tag or build, deployment type, impact and a minimal
+reproduction with disposable data. Remove keys, cookies, account details,
+hostnames and paths. Never send a database, backup, config file or unreviewed
+log. The maintainer may request a small sanitized excerpt privately.
+
+The preview has no guaranteed response time. A monitored reporting address
+and a published support policy are required before public distribution.

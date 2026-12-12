@@ -92,6 +92,7 @@ class Page extends Component {
 
           <div className={styles.main}>
             <PageSidebar
+              key={isSmallScreen ? 'mobile' : 'desktop'}
               location={location}
               isSmallScreen={isSmallScreen}
               isSidebarVisible={isSidebarVisible}

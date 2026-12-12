@@ -1,16 +1,40 @@
-# Gridironarr preview: games and imports
+# Set up your NFL library
 
-See [first login, storage and recovery](RECOVERY.md) for current builds.
-Sign in as **admin** with the generated password on fresh installs. Verify
-your NFLMeta key, then confirm a library and quality profile to sync seasons.
+Install the preview with [Docker Compose](DOCKER.md), [Unraid](UNRAID.md)
+or the [Windows launcher](WINDOWS.md). Follow [first login](RECOVERY.md)
+and change the generated password.
+
+## First sync
+
+1. In **Settings → Media Management**, add a writable recordings folder
+   outside app data. In the example Docker setup, choose `/library`.
+2. Open **Settings → NFLMeta**, enter your key and select **Test and Save**.
+   Keep a protected copy of your key. The SQLite backup excludes it.
+3. Select the library and quality profile. Check free space and the example
+   filename before choosing **Confirm Storage and Sync**. This writes the
+   volume marker and adds missing seasons unmonitored. It leaves existing
+   season paths unchanged.
+
+## Choose how downloads work
+
+| Goal | Settings |
+| --- | --- |
+| Browse schedules | Leave indexers and download clients unconfigured. |
+| Pick every release | Enable interactive search on the indexer. Disable automatic search and RSS. Connect your download client. |
+| Find missing games automatically | Enable automatic search on the indexer and monitor the games and season. RSS is a separate feed setting. |
+| Review files before importing | Turn off Completed Download Handling under **Settings → Download Clients**. Review **Activity → Queue** and select Manual Import. Choose Copy to retain the original. |
+
+Use a dedicated client category such as `gridironarr`. Check that the completed
+path is visible to both applications. If paths differ, set up a
+[remote path mapping](REMOTE_PATH_MAPPINGS.md). Test with a disposable file
+before enabling automatic moves.
 
 ## Add a game
 
 Connect your NFLMeta key in **Settings → NFLMeta**, search for a matchup, and
 choose **Add game**. The full season schedule appears for context, but only the
 selected game is monitored. Other games, weeks, and newly announced games remain
-unmonitored unless you explicitly change monitoring. Adding starts no search or
-download. Use **View game → Search** to choose a release.
+unmonitored unless you explicitly change monitoring. When automation is enabled, monitored games can download without another prompt. Use **View game → Search** to choose a release.
 
 ## Dates and kickoff times
 
@@ -30,36 +54,16 @@ using NFLMeta's canonical filename, and moves it into the season's library folde
 The move verifies the destination before deleting the downloaded source. It refuses
 to replace existing NFL recordings; ambiguous matches remain in Queue for review.
 
-RSS and automatic searching are separate settings. In the preview, connected
-indexers have both enabled, so monitored NFL games are searched after airing;
-unmonitored games remain excluded. There is no Gridironarr-triggered Plex scan.
+Automatic searches consider monitored games with a published date that has
+arrived and no recording. The schedule provides dates without kickoff times.
+A release still has to appear and pass matching and quality checks. An
+interactive search lets you review other games. Gridironarr does not trigger
+a Plex scan.
 
-If completed handling is disabled, downloads wait in **Activity → Queue**. Use
-**Manual Import** to confirm the season, week, game and quality. Folder imports
-allow **Move** or **Copy**; Copy preserves the downloaded source. Completed SAB
-imports use Move, while seeding torrents keep their source.
-
-## Which library receives the recording?
-
-Each NFL season has one configured destination. Existing NFL seasons use
-`/nfl-library/NFL <year>`, backed by `/mnt/user/TV Shows/NFL`. The owner authorized
-writable access for completed imports on September 16, 2026; the earlier browse-only
-arrangement is superseded. Dedicated SAB category files are visible at `/sab-downloads`
-with write access so successful moves can remove their source.
-
-New seasons may still use `/library/NFL <year>`, the separate preview destination.
-Choose the intended root when adding a season. The folder groups recordings; it
-does not select the entire season for download. Imports require a writable
-destination and enough space for a verified copy before source removal.
-
-## Validation
-
-The isolated fixture suite covers manual Copy with completed handling off and
-automatic rename/Move when enabled, including checksums and restart behavior.
-A real Patriots–Seahawks download (September 9, 2026) was also automatically
-renamed and moved into the NFL library, with matching before/after checksums and
-source removal verified. Other releases can still fail in Usenet or require
-manual matching.
+With completed handling on, SABnzbd moves normally remove the downloaded
+source after transfer. Seeding torrents retain the source. A file can appear
+at its final name during a cross-volume copy. Wait for completion in Activity.
+For an interrupted copy or a conflict, follow [recovery](RECOVERY.md).
 
 ## Monitoring controls
 
@@ -90,24 +94,10 @@ selections are retained.
   season. The right-hand monitoring panel groups follows by season; expand a
   season to see individual team checkboxes, clear one season, or clear all
   monitoring.
-- The large monitor icon on an NFL season is a whole-season override. Turning it
-  on monitors every game in that season; turning it off unmonitors every game,
-  including teams previously selected on the Follow NFL Teams page. Reapply the
-  desired team selection afterward if you want a selective follow again.
 
-Changing monitoring defines which games are wanted. With automatic search/RSS
-enabled, already-aired monitored games can download and future monitored games
-are picked up when releases appear. Interactive search remains available when
-you want to choose a specific release.
+## Get help
 
-## Operating mode and health
-
-**System → Status** separates informational **Operating mode** notices from
-**Needs attention**. Automatic monitored-game searching, interactive search, and
-completed-download review are described as operating modes when the required
-connections are present.
-Missing or failed indexers and download clients remain actionable issues.
-
-A read-only destination remains an import error unless explicitly designated for
-browse-only use with `GRIDIRONARR_READ_ONLY_LIBRARY`. The owner's current import
-library is writable and no longer uses that designation.
+**Settings → NFLMeta → Downloads and support** shows enabled indexers, clients,
+storage status and whether completed handling is on. Refresh the summary after
+changes. Check **System → Status** for details and see [support](SUPPORT.md)
+before sharing a diagnostic file.

@@ -162,7 +162,10 @@ export const reducers = createHandleActions({
 
     const dimensions = getDimensions(width, height);
 
-    return Object.assign({}, state, { dimensions });
+    const isSidebarVisible = dimensions.isSmallScreen === state.dimensions.isSmallScreen ?
+      state.isSidebarVisible : !dimensions.isSmallScreen;
+
+    return Object.assign({}, state, { dimensions, isSidebarVisible });
   },
 
   [SHOW_MESSAGE]: function(state, { payload }) {

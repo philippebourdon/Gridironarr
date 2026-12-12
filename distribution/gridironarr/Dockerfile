@@ -2,6 +2,7 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0.12-noble@sha256:6a94333d37514e385650a3
 RUN apt-get update && apt-get install -y --no-install-recommends libsqlite3-0 curl \
     && rm -rf /var/lib/apt/lists/*
 ARG REVISION
+ENV GRIDIRONARR_REVISION=$REVISION
 LABEL org.opencontainers.image.title="Gridironarr preview" \
       net.unraid.docker.webui="http://[IP]:[PORT:9191]/" \
       org.opencontainers.image.source="https://github.com/philippebourdon/Gridironarr" \
@@ -9,7 +10,9 @@ LABEL org.opencontainers.image.title="Gridironarr preview" \
 COPY app/ /opt/gridironarr/bin/
 # The tested Debug host resolves its UI one directory above the executable.
 COPY UI/ /opt/gridironarr/UI/
-COPY LICENSE.md /opt/gridironarr/LICENSE.md
+COPY LICENSE.md COPYRIGHT.md SECURITY.md /opt/gridironarr/
+COPY guides/ /opt/gridironarr/docs/gridironarr/
+COPY compose.yaml /opt/gridironarr/distribution/gridironarr/compose.yaml
 COPY entrypoint.sh /opt/gridironarr/entrypoint.sh
 ENV GRIDIRONARR_API_KEY_FILE=/config/nflmeta-api-key
 USER 99:100

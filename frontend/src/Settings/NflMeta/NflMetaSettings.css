@@ -1,0 +1,33 @@
+.settings {
+  max-width: 780px;
+  padding-bottom: 40px;
+  overflow-wrap: anywhere;
+}
+
+.section {
+  margin-top: 28px;
+  border-top: 1px solid var(--borderColor);
+}
+
+.field {
+  display: block;
+  margin-bottom: 14px;
+  max-width: 540px;
+}
+
+.select {
+  composes: select from '~Components/Form/SelectInput.css';
+
+  margin-top: 5px;
+}
+
+.summary {
+  padding-left: 20px;
+  line-height: 1.9;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}

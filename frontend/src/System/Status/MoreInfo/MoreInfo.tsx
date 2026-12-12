@@ -22,10 +22,12 @@ function MoreInfo() {
             Gridironarr user guide
           </Link>
         </DescriptionListItemDescription>
-        <DescriptionListItemTitle>Report a problem</DescriptionListItemTitle>
+        <DescriptionListItemTitle>Get help</DescriptionListItemTitle>
         <DescriptionListItemDescription>
+          <Link to="/settings/nflmeta">Download a support summary</Link>
+          {' · '}
           <Link to="https://github.com/philippebourdon/Gridironarr/issues">
-            Gridironarr issues
+            Preview issues (repository access required)
           </Link>
         </DescriptionListItemDescription>
         <DescriptionListItemTitle>Football metadata</DescriptionListItemTitle>
