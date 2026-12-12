@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.Threading;
 using NLog;
 using NzbDrone.Common;
@@ -18,6 +19,7 @@ namespace NzbDrone.Core.Messaging.Commands
         private readonly IManageCommandQueue _commandQueueManager;
         private readonly IEventAggregator _eventAggregator;
 
+        private static readonly Thread[] Workers = new Thread[THREAD_LIMIT];
         private static CancellationTokenSource _cancellationTokenSource;
 
         public CommandExecutor(IServiceFactory serviceFactory,
@@ -129,15 +131,27 @@ namespace NzbDrone.Core.Messaging.Commands
 
             for (var i = 0; i < THREAD_LIMIT; i++)
             {
-                var thread = new Thread(ExecuteCommands);
-                thread.Start();
+                Workers[i] = new Thread(ExecuteCommands);
+                Workers[i].Start();
             }
         }
 
         public void Handle(ApplicationShutdownRequested message)
         {
             _logger.Info("Shutting down task execution");
-            _cancellationTokenSource.Cancel(true);
+            _cancellationTokenSource?.Cancel(true);
+
+            // A running handler may still publish events that resolve services.
+            // Allow it to finish before the host disposes the container.
+            var elapsed = Stopwatch.StartNew();
+            foreach (var worker in Workers)
+            {
+                var remaining = TimeSpan.FromSeconds(5) - elapsed.Elapsed;
+                if (worker != null && worker != Thread.CurrentThread && worker.IsAlive && remaining > TimeSpan.Zero)
+                {
+                    worker.Join(remaining);
+                }
+            }
         }
     }
 }

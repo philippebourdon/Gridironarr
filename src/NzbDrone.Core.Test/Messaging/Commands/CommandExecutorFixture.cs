@@ -47,7 +47,7 @@ namespace NzbDrone.Core.Test.Messaging.Commands
 
             Mocker.GetMock<IManageCommandQueue>()
                   .Setup(s => s.Queue(It.IsAny<CancellationToken>()))
-                  .Returns(_commandQueue.GetConsumingEnumerable);
+                  .Returns<CancellationToken>(token => _commandQueue.GetConsumingEnumerable(token));
         }
 
         private void QueueAndWaitForExecution(CommandModel commandModel, bool waitPublish = false)

@@ -64,6 +64,14 @@ namespace NzbDrone.Core.Jobs
 
         public void Handle(ApplicationStartedEvent message)
         {
+            lock (_cache)
+            {
+                InitializeTasks();
+            }
+        }
+
+        private void InitializeTasks()
+        {
             var defaultTasks = new List<ScheduledTask>
                 {
                     new ScheduledTask
@@ -221,6 +229,21 @@ namespace NzbDrone.Core.Jobs
 
         public void HandleAsync(ConfigSavedEvent message)
         {
+            lock (_cache)
+            {
+                // A settings request can arrive before ApplicationStarted.
+                // Initialization reads the latest intervals in that case.
+                if (_cache.Count == 0)
+                {
+                    return;
+                }
+
+                UpdateIntervals();
+            }
+        }
+
+        private void UpdateIntervals()
+        {
             var rss = _scheduledTaskRepository.GetDefinition(typeof(RssSyncCommand));
             rss.Interval = GetRssSyncInterval();
 
@@ -229,8 +252,8 @@ namespace NzbDrone.Core.Jobs
 
             _scheduledTaskRepository.UpdateMany(new List<ScheduledTask> { rss, backup });
 
-            _cache.Find(rss.TypeName).Interval = rss.Interval;
-            _cache.Find(backup.TypeName).Interval = backup.Interval;
+            _cache.Get(rss.TypeName, () => rss).Interval = rss.Interval;
+            _cache.Get(backup.TypeName, () => backup).Interval = backup.Interval;
         }
     }
 }
