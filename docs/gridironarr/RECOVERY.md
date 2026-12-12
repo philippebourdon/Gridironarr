@@ -70,3 +70,29 @@ Check login, library paths, the marker, monitored games and history before
 reconnecting downloads. For rollback, stop the new version and restore the
 previous package together with its matching pre-upgrade data and database.
 Never run two instances against the same app data.
+
+### PostgreSQL recovery
+
+Stop Gridironarr before taking a matching app data snapshot and database dumps.
+Record the configured main and log database names, PostgreSQL version and
+application role. Use `pg_dump -Fc` on each database and store the two dumps
+with the protected app data snapshot. Preserve the role and its permissions
+separately. The SQLite backup ZIP cannot restore PostgreSQL data.
+
+Restore each dump with `pg_restore --exit-on-error` into a separate empty
+database owned by the application role. Point the isolated instance at the
+restored pair and confirm its connection settings before startup. Keep live
+clients disconnected. Check that existing seasons, monitored games, library
+paths and history match the snapshot. Retain the original databases until the
+restored instance passes verification.
+
+### Queue warnings after a storage failure
+
+A low-space warning includes the recording size plus the configured reserve.
+Free space on the destination volume and retry. For a permission warning,
+check the container user, mount mode, download directory and library permissions.
+If the destination already exists, automatic import leaves it in place and
+does not request a rescan. Pause processing and inspect both files before
+any scan. Move a verified partial file outside the library, preserve the full
+download and retry the existing queue item. If the download is missing or
+its integrity is uncertain, preserve both paths and check backups first.

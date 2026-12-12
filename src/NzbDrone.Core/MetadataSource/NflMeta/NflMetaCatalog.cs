@@ -36,7 +36,7 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
                 CleanTitle = title.CleanSeriesTitle(),
                 SortTitle = title,
                 Year = year,
-                Overview = "NFL season. Powered by NFLMeta. Manual searches and approved imports only.",
+                Overview = "NFL season. Powered by NFLMeta. Automatic searches target monitored games without recordings.",
                 Ratings = new Ratings(),
                 Images = artwork?.ToImages() ?? new List<MediaCover.MediaCover>(),
                 Runtime = 180,

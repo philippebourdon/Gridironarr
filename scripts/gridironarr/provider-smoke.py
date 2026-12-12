@@ -39,6 +39,9 @@ def main():
                 self.send_response(302)
                 self.send_header('Location', '/must-not-follow')
                 body = b''
+            elif mode[0] == 'limited':
+                self.send_response(429)
+                body = b'private-response-rate-limit'
             elif mode[0] == 'invalid':
                 self.send_response(200)
                 body = b'private-response-not-json'
@@ -75,14 +78,16 @@ def main():
             result = lab.api('series/lookup?term=' + urllib.parse.quote(term))
             assert [s['tvdbId'] for s in result] == expected, term
         assert len(requests) == count, 'Search did not reuse the short-lived validated cache'
-        for suffix in ['redirect', 'invalid', 'denied']:
+        for suffix, expected in [('redirect', 'HTTP 302'), ('invalid', 'invalid catalogue'),
+                                 ('denied', 'denied access'), ('limited', 'limiting requests')]:
             mode[0] = suffix
             try:
                 lab.api('nflmeta/connection', {'apiKey': 'invalid-api-key'})
                 raise AssertionError('Invalid provider was saved')
             except RuntimeError as exc:
                 assert 'HTTP 400' in str(exc)
-                assert 'private-response' not in str(exc)
+                assert expected in str(exc), str(exc)
+                assert 'private-response' not in str(exc) and 'invalid-api-key' not in str(exc)
             assert provider_file.read_text() == api_key
         mode[0] = 'valid'
         lab.api('nflmeta/connection', {'apiKey': ''})
@@ -91,7 +96,7 @@ def main():
         lab.start(offline=False)
         assert lab.api('nflmeta/status')['gameCount'] == 2
         assert api_key not in directory.joinpath('application.log').read_text()
-        print('HTTPS fixture passed: connection, season/team search, cache, redirect refusal, invalid/auth failure preservation, restart, secret-free logs.')
+        print('HTTPS fixture passed: connection, season/team search, cache, redirect refusal, invalid response, authentication and rate-limit diagnostics, restart, secret-free logs.')
         print('This verifies transport against a local fixture, not access to the real NFLMeta service.')
     finally:
         lab.stop()

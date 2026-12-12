@@ -82,16 +82,17 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
             {
                 var localEpisode = importDecision.LocalEpisode;
                 var oldFiles = new List<DeletedEpisodeFile>();
+                var nfl = MetadataSource.NflMeta.NflMetaCatalog.IsSeason(localEpisode.Series.TvdbId);
 
                 try
                 {
-                    if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(localEpisode.Series.TvdbId) && newDownload &&
+                    if (nfl && newDownload &&
                         _diskProvider.GetMount(localEpisode.Series.Path) is { MountOptions.IsReadOnly: true })
                     {
-                        throw new IOException("This NFL season is in a read-only library. Import cannot write there. The download has been preserved; configure a writable destination before importing.");
+                        throw new UnauthorizedAccessException("NFL library is read-only.");
                     }
 
-                    if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(localEpisode.Series.TvdbId) && newDownload && !manualApproval && !_configService.EnableCompletedDownloadHandling)
+                    if (nfl && newDownload && !manualApproval && !_configService.EnableCompletedDownloadHandling)
                     {
                         throw new InvalidOperationException("Automatic NFL import is disabled. Enable Completed Download Handling or approve a manual import.");
                     }
@@ -220,7 +221,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
                     _logger.Warn(e, "Couldn't import episode " + localEpisode);
                     _eventAggregator.PublishEvent(new EpisodeImportFailedEvent(e, localEpisode, newDownload, downloadClientItem));
 
-                    var message = MetadataSource.NflMeta.NflMetaCatalog.IsSeason(localEpisode.Series.TvdbId)
+                    var message = nfl
                         ? "NFL import paused. Check the library mount and storage settings. " + e.Message
                         : "Failed to import episode, Root folder missing.";
                     importResults.Add(new ImportResult(importDecision, message));
@@ -228,6 +229,14 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
                 catch (DestinationAlreadyExistsException e)
                 {
                     _logger.Warn(e, "Couldn't import episode " + localEpisode);
+                    if (nfl)
+                    {
+                        // An interrupted copy can leave a partial recording with its final name.
+                        // Do not automatically register it via a rescan.
+                        importResults.Add(new ImportResult(importDecision, "NFL recording already exists. Compare the library file with the download before retrying. Move any incomplete file outside the library."));
+                        continue;
+                    }
+
                     importResults.Add(new ImportResult(importDecision, "Failed to import episode, Destination already exists."));
 
                     _commandQueueManager.Push(new RescanSeriesCommand(localEpisode.Series.Id));
@@ -238,6 +247,14 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
                     _eventAggregator.PublishEvent(new EpisodeImportFailedEvent(e, localEpisode, newDownload, downloadClientItem));
 
                     importResults.Add(new ImportResult(importDecision, "Failed to import episode, unable to move existing file to the Recycle Bin."));
+                }
+                catch (Exception e) when (nfl && e is IOException or UnauthorizedAccessException)
+                {
+                    _logger.Warn(e, "NFL import failed for {0}", localEpisode);
+                    var message = e is UnauthorizedAccessException
+                        ? "NFL import paused. Check write access to the library and permissions on the download."
+                        : "NFL import paused. Check free space and both mounts. Compare any partial recording with the download before retrying.";
+                    importResults.Add(new ImportResult(importDecision, message));
                 }
                 catch (Exception e)
                 {

@@ -13,6 +13,7 @@ using NzbDrone.Core.History;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.EpisodeImport;
 using NzbDrone.Core.MediaFiles.Events;
+using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Qualities;
@@ -229,8 +230,28 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
             Mocker.GetMock<IDiskProvider>().Setup(d => d.GetMount(decision.LocalEpisode.Series.Path)).Returns(mount.Object);
             var result = Subject.Import(new List<ImportDecision> { decision }, true, _downloadClientItem, ImportMode.Copy, true);
             result.Should().OnlyContain(r => r.Result != ImportResultType.Imported);
+            result.Single().Errors.Single().Should().Contain("write access");
             Mocker.GetMock<IUpgradeMediaFiles>().VerifyNoOtherCalls();
             Mocker.GetMock<IMediaFileService>().Verify(s => s.Add(It.IsAny<EpisodeFile>()), Times.Never());
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [TestCase(true, "already exists")]
+        [TestCase(false, "free space")]
+        public void nfl_transfer_failure_gives_recovery_steps_without_registering_the_target(bool conflict, string hint)
+        {
+            GivenNewDownload();
+            var decision = _approvedDecisions.First();
+            decision.LocalEpisode.Series.TvdbId = -2025;
+            var error = conflict ? new DestinationAlreadyExistsException("private-path") : new IOException("private-path");
+            Mocker.GetMock<IUpgradeMediaFiles>()
+                  .Setup(v => v.UpgradeEpisodeFile(It.IsAny<EpisodeFile>(), decision.LocalEpisode, It.IsAny<bool>()))
+                  .Throws(error);
+
+            var result = Subject.Import(new List<ImportDecision> { decision }, true, _downloadClientItem, ImportMode.Move, true);
+            result.Single().Errors.Single().Should().Contain(hint).And.NotContain("private-path");
+            Mocker.GetMock<IMediaFileService>().Verify(s => s.Add(It.IsAny<EpisodeFile>()), Times.Never());
+            Mocker.GetMock<IManageCommandQueue>().VerifyNoOtherCalls();
             ExceptionVerification.ExpectedWarns(1);
         }
 

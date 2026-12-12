@@ -157,11 +157,29 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         }
 
         [Test]
-        public void nfl_week_search_refuses_unattended_download_selection()
+        public async Task automatic_nfl_search_only_requests_missing_followed_games_that_have_aired()
         {
             _xemSeries.TvdbId = -2025;
-            WithEpisode(90, 1, null, null, "2026-01-12");
-            Assert.ThrowsAsync<InvalidOperationException>(() => Subject.SeasonSearch(_xemSeries.Id, 90, false, false, true, false));
+            for (var i = 1; i <= 5; i++)
+            {
+                WithEpisode(90, i, null, null, $"2020-01-0{i}");
+                _xemEpisodes.Last().EpisodeFileId = 0;
+                _xemEpisodes.Last().NflMetaGameKey = $"game-{i}";
+            }
+
+            _xemEpisodes[1].Monitored = false;
+            _xemEpisodes[2].EpisodeFileId = 123;
+            _xemEpisodes[3].AirDateUtc = DateTime.UtcNow.AddDays(30);
+            _xemEpisodes[4].NflMetaGameKey = null;
+            var criteria = WatchForSearchCriteria();
+            await Subject.SeasonSearch(_xemSeries.Id, 90, false, false, false, false);
+            Assert.That(criteria.Single().Episodes, Is.EqualTo(_xemEpisodes.Take(1)));
+            Assert.That(criteria.Single().InteractiveSearch, Is.False);
+            Assert.That(criteria.Single().UserInvokedSearch, Is.False);
+
+            _xemSeries.Monitored = false;
+            await Subject.EpisodeSearch(_xemEpisodes.First(), true, false);
+            Assert.That(criteria.Count, Is.EqualTo(1));
         }
 
         [Test]

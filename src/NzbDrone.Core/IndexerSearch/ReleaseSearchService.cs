@@ -11,6 +11,7 @@ using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.IndexerSearch.Definitions;
+using NzbDrone.Core.MetadataSource.NflMeta;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Tv;
@@ -60,9 +61,9 @@ namespace NzbDrone.Core.IndexerSearch
         {
             var series = _seriesService.GetSeries(episode.SeriesId);
 
-            if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(series.TvdbId))
+            if (NflMetaCatalog.IsSeason(series.TvdbId))
             {
-                return await SearchNfl(series, new List<Episode> { episode }, MetadataSource.NflMeta.NflMetaSearchQueries.Game(episode), interactiveSearch);
+                return await SearchNfl(series, new List<Episode> { episode }, false, userInvokedSearch, interactiveSearch);
             }
 
             if (series.SeriesType == SeriesTypes.Daily)
@@ -114,9 +115,9 @@ namespace NzbDrone.Core.IndexerSearch
         {
             var series = _seriesService.GetSeries(seriesId);
 
-            if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(series.TvdbId))
+            if (NflMetaCatalog.IsSeason(series.TvdbId))
             {
-                return await SearchNfl(series, episodes, MetadataSource.NflMeta.NflMetaSearchQueries.Week(episodes), interactiveSearch);
+                return await SearchNfl(series, episodes, true, userInvokedSearch, interactiveSearch);
             }
 
             if (series.SeriesType == SeriesTypes.Anime)
@@ -164,11 +165,14 @@ namespace NzbDrone.Core.IndexerSearch
             return DeDupeDecisions(downloadDecisions);
         }
 
-        private async Task<List<DownloadDecision>> SearchNfl(Series series, List<Episode> episodes, string[] queries, bool interactiveSearch)
+        private async Task<List<DownloadDecision>> SearchNfl(Series series, List<Episode> episodes, bool week, bool userInvokedSearch, bool interactiveSearch)
         {
             if (!interactiveSearch)
             {
-                throw new InvalidOperationException("NFL game searches require interactive release selection.");
+                // Even an explicitly triggered automatic search can only grab missing, followed games.
+                episodes = episodes.Where(e => series.Monitored && e.Monitored && !e.HasFile &&
+                                               e.AirDateUtc <= DateTime.UtcNow && !string.IsNullOrWhiteSpace(e.NflMetaGameKey))
+                                   .ToList();
             }
 
             if (episodes.Count == 0)
@@ -181,8 +185,8 @@ namespace NzbDrone.Core.IndexerSearch
                 Series = series,
                 Episodes = episodes,
                 SceneTitles = new List<string> { series.Title },
-                EpisodeQueryTitles = queries,
-                UserInvokedSearch = interactiveSearch,
+                EpisodeQueryTitles = week ? NflMetaSearchQueries.Week(episodes) : NflMetaSearchQueries.Game(episodes.Single()),
+                UserInvokedSearch = userInvokedSearch,
                 InteractiveSearch = interactiveSearch
             };
             return DeDupeDecisions(await Dispatch(indexer => indexer.Fetch(search), search));

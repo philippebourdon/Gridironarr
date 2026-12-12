@@ -6,6 +6,8 @@ import json
 import os
 from pathlib import Path
 import secrets
+import shutil
+import signal
 import socket
 import sqlite3
 import subprocess
@@ -15,6 +17,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from xml.sax.saxutils import escape
 
@@ -80,7 +83,7 @@ class Fixture(BaseHTTPRequestHandler):
         items = []
         for index, title in enumerate([TITLE, TITLE.replace('Baltimore.Ravens', 'Cleveland.Browns'), TITLE + '.Highlights']):
             link = f'http://127.0.0.1:{self.server.server_port}/download?id={index}'
-            items.append(f'<item><title>{escape(title)}</title><guid isPermaLink="false">fixture-{index}</guid><link>{escape(link)}</link><pubDate>Mon, 08 Dec 2025 12:00:00 +0000</pubDate><category>TV &gt; HD</category><enclosure url="{escape(link)}" length="1000000000" type="application/x-nzb"/><newznab:attr name="size" value="1000000000"/><newznab:attr name="category" value="5040"/></item>')
+            items.append(f'<item><title>{escape(title)}</title><guid isPermaLink="false">fixture-{index}</guid><link>{escape(link)}</link><pubDate>Mon, 08 Dec 2025 12:00:00 +0000</pubDate><category>TV &gt; HD</category><enclosure url="{escape(link)}" length="620000000" type="application/x-nzb"/><newznab:attr name="size" value="620000000"/><newznab:attr name="category" value="5040"/></item>')
         self.send('<rss version="2.0" xmlns:newznab="http://www.newznab.com/DTD/2010/feeds/attributes/"><channel><title>Gridironarr fixtures</title><description>Disposable fixtures</description><link>http://127.0.0.1</link><newznab:response offset="0" total="3"/>' + ''.join(items) + '</channel></rss>', 'application/xml')
 
 
@@ -160,13 +163,79 @@ def configure_provider(lab, kind, implementation, values, **properties):
     return lab.api(kind, provider)
 
 
+def exercise_failures(lab, library, video, destination, game, config, source_hash):
+    def check_source():
+        assert hashlib.sha256(video.read_bytes()).hexdigest() == source_hash
+        assert not lab.api('episode/' + str(game['id']))['hasFile']
+
+    def process():
+        lab.command('RefreshMonitoredDownloads')
+        lab.command('ProcessMonitoredDownloads')
+
+    def warning(expected):
+        queue = lab.api('queue?page=1&pageSize=100')['records']
+        row = next(q for q in queue if q.get('downloadId') == 'GRIDIRONARR_FIXTURE_1')
+        messages = json.dumps(row.get('statusMessages'))
+        assert expected in messages, messages
+
+    # Only fill the size-limited private /dev/shm provided by the lab runner.
+    space = shutil.disk_usage(library)
+    assert library.parent == Path('/dev/shm') and space.total <= 768 * 1024**2
+    with tempfile.TemporaryFile(dir=library) as filler:
+        os.posix_fallocate(filler.fileno(), 0, space.free - 4096)
+        config['enableCompletedDownloadHandling'] = True
+        lab.api('config/downloadclient', config, 'PUT')
+        process()
+        warning('including the reserve')
+        check_source()
+        assert not destination.exists()
+    print('Full library blocked import with a free-space diagnostic and preserved source.', flush=True)
+
+    # Stop the disposable app after the native cross-mount copy has started.
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    stop = threading.Event()
+    def interrupt():
+        while not stop.is_set():
+            if destination.exists() and destination.stat().st_size > 0:
+                lab.process.send_signal(signal.SIGSTOP)
+                lab.process.kill()
+                return
+            time.sleep(0.001)
+
+    watcher = threading.Thread(target=interrupt)
+    watcher.start()
+    try:
+        process()
+    except (OSError, RuntimeError):
+        pass
+    finally:
+        stop.set()
+        watcher.join()
+    assert lab.process.wait(timeout=10) == -signal.SIGKILL
+    partial = destination.read_bytes()
+    assert 0 < len(partial) < video.stat().st_size
+    lab.start()
+    process()
+    check_source()
+    warning('NFL recording already exists')
+    assert destination.read_bytes() == partial
+    # Simulate operator review. Never let an unattended retry overwrite an unknown file.
+    destination.rename(library / 'quarantined.partial')
+    print('Killed during copy. The conflict stayed unregistered and both files survived restart.', flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--keep-running', action='store_true', help='Keep the loopback lab open after validation, until interrupted')
     parser.add_argument('--reuse-baseline', action='store_true', help='Seed from the verified empty local baseline for faster reruns')
     parser.add_argument('--automatic-import', action='store_true', help='Verify completed handling renames/moves the fixture without manual import')
     parser.add_argument('--cross-mount', action='store_true', help='Use a disposable Linux tmpfs library on /dev/shm')
+    parser.add_argument('--reliability', action='store_true', help='Docker lab only: monitored search, full disk, interrupted move, retry and restore')
     options = parser.parse_args()
+    if options.reliability:
+        if not Path('/.dockerenv').exists() or os.environ.get('GRIDIRONARR_DISPOSABLE_LAB') != '1':
+            parser.error('Run --reliability with docker-reliability.sh')
+        options.cross_mount = options.automatic_import = True
     directory = ROOT / '_temp/gridironarr-lab' / ('smoke-' + time.strftime('%Y%m%d-%H%M%S'))
     directory.mkdir(parents=True)
     downloads = directory / 'downloads'
@@ -174,7 +243,7 @@ def main():
     video = downloads / (TITLE + '.mkv')
     duration = 610 if options.automatic_import else 5
     video_input = 'color=c=blue:size=1280x720:rate=1' if options.automatic_import else 'testsrc2=size=1280x720:rate=30'
-    subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', video_input, '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=48000', '-t', str(duration), '-c:v', 'libx264', '-preset', 'ultrafast', '-c:a', 'aac', str(video)], check=True)
+    subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', video_input, '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=48000', '-t', str(duration), '-c:v', 'libx264', '-preset', 'ultrafast', '-c:a', 'pcm_s16le' if options.reliability else 'aac', str(video)], check=True)
     fixture = ThreadingHTTPServer(('127.0.0.1', 0), Fixture)
     fixture.state = dict(downloads=downloads, video=video, video_size=video.stat().st_size, submitted=0, complete=False, calls=[], queries=[])
     threading.Thread(target=fixture.serve_forever, daemon=True).start()
@@ -199,7 +268,7 @@ def main():
         config['removeCompletedDownloads'] = False
         config['autoRedownloadFailed'] = False
         lab.api('config/downloadclient', config, 'PUT')
-        indexer = configure_provider(lab, 'indexer', 'Newznab', {'baseUrl': f'http://127.0.0.1:{fixture.server_port}', 'apiPath': '/api', 'apiKey': 'fixture-key', 'categories': [5040]}, enableRss=False, enableAutomaticSearch=False, enableInteractiveSearch=True)
+        indexer = configure_provider(lab, 'indexer', 'Newznab', {'baseUrl': f'http://127.0.0.1:{fixture.server_port}', 'apiPath': '/api', 'apiKey': 'fixture-key', 'categories': [5040]}, enableRss=False, enableAutomaticSearch=options.reliability, enableInteractiveSearch=True)
         configure_provider(lab, 'downloadclient', 'Sabnzbd', {'host': '127.0.0.1', 'port': fixture.server_port, 'apiKey': 'fixture-key', 'tvCategory': 'gridironarr'}, enable=True, removeCompletedDownloads=False, removeFailedDownloads=False)
         profiles = lab.api('qualityprofile')
         series = lab.api('series/lookup?term=nfl%3A2025')[0]
@@ -236,9 +305,22 @@ def main():
         assert 'NFL 2025 Steelers Ravens' in queries and 'NFL 2025 Ravens Steelers' in queries
         assert 'NFL 2025.12.07' in queries
         print('NFLMeta game/week text queries and football release matching verified', flush=True)
-        lab.api('release', {'guid': selected['guid'], 'indexerId': indexer['id']})
-        assert fixture.state['submitted'] == 1
+        if options.reliability:
+            fixture.state['queries'].clear()
+            lab.command('EpisodeSearch', episodeIds=[game['id']])
+            assert not fixture.state['queries'] and not fixture.state['submitted']
+            followed = lab.api(f"nflmeta/series/{series['id']}/follow-team", {'teams': ['Pittsburgh Steelers', 'Baltimore Ravens']})
+            assert followed['monitoredGames'] == 1
+            lab.command('EpisodeSearch', episodeIds=[game['id']])
+            assert fixture.state['queries']
+        else:
+            lab.api('release', {'guid': selected['guid'], 'indexerId': indexer['id']})
+        assert fixture.state['submitted'] == 1, selected.get('rejections')
         lab.command('RefreshMonitoredDownloads')
+        if options.reliability:
+            lab.command('MissingEpisodeSearch', seriesId=series['id'], monitored=True)
+            assert fixture.state['submitted'] == 1, selected.get('rejections')
+            print('Following both teams submitted one game. Unmonitored and already queued searches submitted none.', flush=True)
         fixture.state['complete'] = True
         lab.command('RefreshMonitoredDownloads')
         assert 'history' in fixture.state['calls'] and 'queue' in fixture.state['calls']
@@ -252,6 +334,9 @@ def main():
         request = dict(path=str(video), folderName=TITLE, seriesId=series['id'], episodeIds=[game['id']], quality=selected['quality'], languages=[{'id': 1, 'name': 'English'}], releaseGroup='LAB', downloadId='GRIDIRONARR_FIXTURE_1')
         digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
         source_hash = digest(video)
+        destination = library / json.loads(CATALOG.read_text())['games'][0]['filename']
+        if options.reliability:
+            exercise_failures(lab, library, video, destination, game, config, source_hash)
         if options.automatic_import:
             config['enableCompletedDownloadHandling'] = True
             lab.api('config/downloadclient', config, 'PUT')
@@ -270,7 +355,6 @@ def main():
             finally:
                 offline_marker.rename(marker)
             lab.command('ManualImport', files=[request], importMode='copy')
-        destination = library / json.loads(CATALOG.read_text())['games'][0]['filename']
         assert destination.exists(), 'Import did not create canonical destination: ' + str([{k: q.get(k) for k in ['trackedDownloadState', 'statusMessages']} for q in lab.api('queue?page=1&pageSize=100')['records']])
         assert digest(destination) == source_hash
         assert video.exists() is not options.automatic_import
@@ -282,7 +366,19 @@ def main():
         assert media['mediaInfo']['resolution'] == '1280x720'
         subprocess.run(['ffmpeg', '-hide_banner', '-v', 'error', '-i', str(destination), '-f', 'null', '-'], check=True)
         before = digest(destination)
+        if options.reliability:
+            lab.command('Backup')
+            history = lab.api('history?page=1&pageSize=100')['records']
+            assert sum(row['eventType'] == 'grabbed' for row in history) == 1
+            assert sum(row['eventType'] == 'downloadFolderImported' for row in history) == 1
         lab.stop()
+        if options.reliability:
+            restored = directory / 'clean-restore'
+            restored.mkdir()
+            with zipfile.ZipFile(next(lab.appdata.rglob('sonarr_backup_*.zip'))) as backup:
+                for name in ['config.xml', 'sonarr.db']:
+                    backup.extract(name, restored)
+            lab.appdata = restored
         lab.start()
         assert lab.api('nflmeta/storage')['root'] == str(library)
         lab.command('RefreshMonitoredDownloads')
@@ -291,6 +387,13 @@ def main():
         assert len(list(library.rglob('*.mkv'))) == 1 and digest(destination) == before
         assert video.exists() is not options.automatic_import
         assert len(lab.api('episodefile?seriesId=' + str(series['id']))) == 1
+        if options.reliability:
+            lab.command('EpisodeSearch', episodeIds=[game['id']])
+            assert lab.api('episode/' + str(game['id']))['monitored']
+            restored_history = lab.api('history?page=1&pageSize=100')['records']
+            assert {row['id'] for row in history} == {row['id'] for row in restored_history}
+            assert fixture.state['submitted'] == 1, selected.get('rejections')
+            print('Clean SQLite restore preserved monitoring, history and one recording without resubmission.')
         report = {'result': 'passed', 'gameKey': game['nflMetaGameKey'], 'canonicalFilename': str(destination.relative_to(library)), 'sha256': before, 'sourcePreserved': video.exists(), 'automaticMove': options.automatic_import, 'restartRepeatPreservedSingleFile': True, 'sabSubmissions': fixture.state['submitted'], 'resolution': media['mediaInfo']['resolution'], 'videoCodec': media['mediaInfo']['videoCodec'], 'videoFps': media['mediaInfo']['videoFps'], 'audioCodec': media['mediaInfo']['audioCodec'], 'durationSeconds': duration, 'note': 'Generated test video; automatic fixture exceeds sample threshold without bypassing validation', 'appUrl': f'http://127.0.0.1:{lab.port}'}
         directory.joinpath('report.json').write_text(json.dumps(report, indent=2) + '\n')
         print(json.dumps(report, indent=2), flush=True)

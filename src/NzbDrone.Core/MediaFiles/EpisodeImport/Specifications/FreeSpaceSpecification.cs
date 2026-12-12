@@ -47,10 +47,14 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Specifications
                     return ImportSpecDecision.Accept();
                 }
 
-                if (freeSpace < localEpisode.Size + _configService.MinimumFreeSpaceWhenImporting.Megabytes())
+                var required = localEpisode.Size + _configService.MinimumFreeSpaceWhenImporting.Megabytes();
+                if (freeSpace < required)
                 {
                     _logger.Warn("Not enough free space ({0}) to import: {1} ({2})", freeSpace, localEpisode, localEpisode.Size);
-                    return ImportSpecDecision.Reject(ImportRejectionReason.MinimumFreeSpace, "Not enough free space");
+                    var message = MetadataSource.NflMeta.NflMetaCatalog.IsSeason(localEpisode.Series.TvdbId)
+                        ? $"Not enough free space for NFL import. Need {required.SizeSuffix()} including the reserve, have {freeSpace.Value.SizeSuffix()}. Free space on the library volume and retry."
+                        : "Not enough free space";
+                    return ImportSpecDecision.Reject(ImportRejectionReason.MinimumFreeSpace, message);
                 }
             }
             catch (DirectoryNotFoundException ex)

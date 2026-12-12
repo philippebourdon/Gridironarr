@@ -134,3 +134,42 @@ the login redirect, API authentication, private file permissions and restart.
 The recovery test rotates the generated password, extracts the app's SQLite
 backup into a clean instance and repeats catalogue sync. Neither test needs
 real recordings or credentials.
+
+## Phase 2 Docker checks
+
+Use a local Phase 1 image and a new Linux x64 candidate. Keep the previous
+image under a separate tag. The test scripts never publish images or start CI.
+
+```sh
+scripts/gridironarr/build.sh --backend
+docker build -t gridironarr-phase2:candidate "$(scripts/gridironarr/package-preview.sh)"
+scripts/gridironarr/docker-smoke.sh gridironarr-phase2:candidate
+scripts/gridironarr/docker-upgrade.sh gridironarr-phase1:781d3f0a0 gridironarr-phase2:candidate
+scripts/gridironarr/docker-reliability.sh gridironarr-phase2:candidate
+```
+
+Build the frontend first on a fresh checkout. The upgrade test creates three
+temporary volumes. It starts the previous image, creates a tag, stops the app,
+copies the entire config volume, tests the candidate on the original volume
+and starts the previous image on a separate copy of the snapshot. Each step
+checks the original password, API key and tag.
+
+The reliability script downloads Ubuntu test dependencies into a separate
+local test image. Test containers have no external network, host media mounts
+or real credentials. Allow room for a 768 MiB shared memory volume and 1 GiB
+of temporary storage. Run on a host that can provide at least 3 GiB of free
+memory. The tests do the following.
+
+- Submit a monitored game through automatic search using simulated Newznab and
+  SABnzbd. Check that following both teams, searching while queued, restarting
+  and searching after restore produce one submission.
+- Fill the disposable destination, verify the queue warning, then release space
+  and kill the app during a real cross-volume transfer. Check the original
+  checksum and partial file before simulating operator review and retry.
+- Verify the complete recording and its checksum. Restore the SQLite ZIP into
+  empty app data and compare monitoring, file count and history.
+- Check manual copy, missing mount protection, password rotation, PostgreSQL
+  dump and restore, and NFLMeta errors against a loopback HTTPS fixture.
+
+The interruption test requires observing a partial file. A completed copy
+before interruption fails the test. It does not simulate a host losing power.

@@ -144,6 +144,18 @@ namespace Sonarr.Api.V3.NflMeta
                     }
                 }
             }
+            catch (NflMetaConnectionException ex)
+            {
+                return BadRequest(new { Message = ex.Message + " The previous connection was preserved." });
+            }
+            catch (InvalidDataException)
+            {
+                return BadRequest(new { Message = "NFLMeta returned an invalid catalogue. Retry later. The previous connection was preserved." });
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                return BadRequest(new { Message = "Could not read or save the NFLMeta key. Check app data permissions and free space." });
+            }
             catch (Exception)
             {
                 return BadRequest(new { Message = "Could not verify and save the NFLMeta catalogue. Check your API key and account access. The previous connection was preserved." });

@@ -46,7 +46,7 @@ namespace NzbDrone.Core.MediaFiles
 
             if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(localEpisode.Series.TvdbId) && existingFiles.Any())
             {
-                throw new IOException("An NFL recording already exists. Replacements and alternate editions require review.");
+                throw new DestinationAlreadyExistsException("An NFL recording already exists. Replacements and alternate editions require review.");
             }
 
             var rootFolder = _diskProvider.GetParentFolder(localEpisode.Series.Path);

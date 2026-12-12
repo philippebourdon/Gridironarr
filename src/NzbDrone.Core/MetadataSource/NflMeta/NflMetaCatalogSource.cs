@@ -1,11 +1,21 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
 using Newtonsoft.Json;
 
 namespace NzbDrone.Core.MetadataSource.NflMeta
 {
+    // Only fixed local messages may cross the API boundary. Never forward a provider body or credentials.
+    public sealed class NflMetaConnectionException : InvalidOperationException
+    {
+        internal NflMetaConnectionException(string message)
+            : base(message)
+        {
+        }
+    }
+
     public static class NflMetaCatalogSource
     {
         private static readonly HttpClient Client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, CheckCertificateRevocationList = true })
@@ -84,18 +94,23 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
                 using var response = Client.SendAsync(request).GetAwaiter().GetResult();
                 if (!response.IsSuccessStatusCode)
                 {
-                    throw new InvalidOperationException($"NFLMeta catalogue request failed (HTTP {(int)response.StatusCode}). Check your API key and NFLMeta account access.");
+                    throw new NflMetaConnectionException(response.StatusCode switch
+                    {
+                        HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden => "NFLMeta denied access. Check your API key and account access.",
+                        HttpStatusCode.TooManyRequests => "NFLMeta is limiting requests. Wait before trying again.",
+                        _ => $"NFLMeta catalogue request failed (HTTP {(int)response.StatusCode}). Retry later."
+                    });
                 }
 
                 json = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
             }
             catch (HttpRequestException)
             {
-                throw new InvalidOperationException("NFLMeta is unreachable. Check the NFLMeta connection and retry.");
+                throw new NflMetaConnectionException("NFLMeta is unreachable. Check the NFLMeta connection and retry.");
             }
             catch (OperationCanceledException)
             {
-                throw new InvalidOperationException("NFLMeta catalogue request timed out. Retry shortly.");
+                throw new NflMetaConnectionException("NFLMeta catalogue request timed out. Retry shortly.");
             }
 
             return Parse(json);
