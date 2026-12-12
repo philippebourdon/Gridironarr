@@ -9,6 +9,7 @@ import secrets
 import socket
 import sqlite3
 import subprocess
+import tempfile
 import threading
 import time
 import urllib.error
@@ -116,8 +117,12 @@ class Lab:
             # Requests carry only generated lab credentials; do not print response config.
             raise RuntimeError(f'{method or ("POST" if data is not None else "GET")} {path}: HTTP {exc.code}: {exc.read().decode()[:1500]}') from None
 
-    def start(self):
-        env = dict(os.environ, DOTNET_ROOT=str(ROOT / '_temp/gridironarr-tools/dotnet-10.0.401'), GRIDIRONARR_CATALOG_FILE=str(CATALOG))
+    def start(self, offline=True):
+        env = dict(os.environ, DOTNET_ROOT=str(ROOT / '_temp/gridironarr-tools/dotnet-10.0.401'))
+        if offline:
+            env['GRIDIRONARR_CATALOG_FILE'] = str(CATALOG)
+        else:
+            env.pop('GRIDIRONARR_CATALOG_FILE', None)
         self.process = subprocess.Popen([str(ROOT / '_output/net10.0/linux-x64/Sonarr'), '-nobrowser', '-data=' + str(self.appdata)], cwd=ROOT, env=env, stdout=self.log, stderr=subprocess.STDOUT)
         for _ in range(240):
             if self.process.poll() is not None:
@@ -160,6 +165,7 @@ def main():
     parser.add_argument('--keep-running', action='store_true', help='Keep the loopback lab open after validation, until interrupted')
     parser.add_argument('--reuse-baseline', action='store_true', help='Seed from the verified empty local baseline for faster reruns')
     parser.add_argument('--automatic-import', action='store_true', help='Verify completed handling renames/moves the fixture without manual import')
+    parser.add_argument('--cross-mount', action='store_true', help='Use a disposable Linux tmpfs library on /dev/shm')
     options = parser.parse_args()
     directory = ROOT / '_temp/gridironarr-lab' / ('smoke-' + time.strftime('%Y%m%d-%H%M%S'))
     directory.mkdir(parents=True)
@@ -174,13 +180,19 @@ def main():
     threading.Thread(target=fixture.serve_forever, daemon=True).start()
     lab = Lab(directory, free_port(), options.reuse_baseline)
     print('Lab artifacts:', directory, flush=True)
+    other_volume = None
     try:
         lab.start()
         print('Application and API ready', flush=True)
         with urllib.request.urlopen(f'http://127.0.0.1:{lab.port}/') as response:
             assert response.status == 200
-        library = directory / 'library'
-        library.mkdir()
+        if options.cross_mount:
+            other_volume = tempfile.TemporaryDirectory(prefix='gridironarr-', dir='/dev/shm')
+            library = Path(other_volume.name)
+            assert library.stat().st_dev != downloads.stat().st_dev, 'Expected two separate filesystems'
+        else:
+            library = directory / 'library'
+            library.mkdir()
         lab.api('rootfolder', {'path': str(library)})
         config = lab.api('config/downloadclient')
         config['enableCompletedDownloadHandling'] = False
@@ -203,6 +215,10 @@ def main():
         assert 'DTEND;VALUE=DATE:20251208' in feed, feed
         print('NFL calendar feed preserves the published date as an all-day event', flush=True)
         game = episodes[0]
+        selection = {'rootFolderId': lab.api('rootfolder')[0]['id'], 'qualityProfileId': profiles[0]['id']}
+        lab.api('nflmeta/seasons/sync', selection)
+        assert lab.api('nflmeta/storage')['root'] == str(library)
+        assert (library / '.gridironarr-root').is_file()
         fixture.state['queries'].clear()  # Exclude the indexer's connection-test RSS request.
         releases = lab.api('release?episodeId=' + str(game['id']))
         directory.joinpath('search-results.json').write_text(json.dumps(releases, indent=2))
@@ -242,6 +258,17 @@ def main():
             lab.command('RefreshMonitoredDownloads')
             lab.command('ProcessMonitoredDownloads')
         else:
+            marker = library / '.gridironarr-root'
+            offline_marker = library / '.offline-marker'
+            marker.rename(offline_marker)
+            try:
+                lab.command('ManualImport', files=[request], importMode='move')
+                assert video.exists() and digest(video) == source_hash
+                assert not list(library.rglob('*.mkv'))
+                assert not lab.api('episode/' + str(game['id']))['hasFile']
+                print('Missing volume marker blocked Move and retained the full source', flush=True)
+            finally:
+                offline_marker.rename(marker)
             lab.command('ManualImport', files=[request], importMode='copy')
         destination = library / json.loads(CATALOG.read_text())['games'][0]['filename']
         assert destination.exists(), 'Import did not create canonical destination: ' + str([{k: q.get(k) for k in ['trackedDownloadState', 'statusMessages']} for q in lab.api('queue?page=1&pageSize=100')['records']])
@@ -257,6 +284,7 @@ def main():
         before = digest(destination)
         lab.stop()
         lab.start()
+        assert lab.api('nflmeta/storage')['root'] == str(library)
         lab.command('RefreshMonitoredDownloads')
         if not options.automatic_import:
             lab.command('ManualImport', files=[request], importMode='copy')
@@ -274,6 +302,8 @@ def main():
         lab.stop()
         fixture.shutdown()
         lab.log.close()
+        if other_volume:
+            other_volume.cleanup()
 
 
 if __name__ == '__main__':

@@ -12,7 +12,7 @@ using Sonarr.Http.Frontend.Mappers;
 namespace Sonarr.Http.Frontend
 {
     [Authorize(Policy="UI")]
-    [ApiController]
+    [ApiExplorerSettings(IgnoreApi = true)]
     public class StaticResourceController : Controller
     {
         private readonly IEnumerable<IMapHttpRequestsToDisk> _requestMappers;

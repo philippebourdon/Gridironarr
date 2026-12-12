@@ -1,5 +1,9 @@
 # Gridironarr — Powered by NFLMeta
 
+See [first login, storage and recovery](docs/gridironarr/RECOVERY.md) for current builds.
+Sign in as **admin** with the generated password on fresh installs. Verify
+your NFLMeta key, then confirm a library and quality profile to sync seasons.
+
 Gridironarr is an NFL recording manager built as a Sonarr fork, powered by
 NFLMeta's schedules, game identities, artwork, and Plex-compatible filenames.
 It currently has a working Docker preview and a self-contained Windows x64

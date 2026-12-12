@@ -43,7 +43,7 @@ namespace NzbDrone.Common.Test
                 .Returns<string>(p => _configFileContents);
 
             Mocker.GetMock<IDiskProvider>()
-                .Setup(v => v.WriteAllText(configFile, It.IsAny<string>()))
+                .Setup(v => v.WritePrivateFile(configFile, It.IsAny<string>()))
                 .Callback<string, string>((p, t) => _configFileContents = t);
 
             Mocker.GetMock<IOptions<AuthOptions>>()
@@ -158,7 +158,7 @@ namespace NzbDrone.Common.Test
         {
             var result = Subject.AuthenticationMethod;
 
-            result.Should().Be(AuthenticationType.None);
+            result.Should().Be(AuthenticationType.Forms);
         }
 
         [Test]

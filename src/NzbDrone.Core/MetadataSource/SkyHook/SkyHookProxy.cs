@@ -114,7 +114,7 @@ namespace NzbDrone.Core.MetadataSource.SkyHook
         {
             if (!NflMetaCatalogSource.TestSkyHookEnabled())
             {
-                return NflMetaCatalogSource.Load().Search(title);
+                return NflMetaCatalogSource.Load(browseOnly: true).Search(title);
             }
 
             try

@@ -34,7 +34,7 @@ it uses external authentication mode only on 127.0.0.1 and generated local API k
 ## Focused tests
 
 ```sh
-_temp/gridironarr-tools/dotnet/dotnet test src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj \
+_temp/gridironarr-tools/dotnet-10.0.401/dotnet test src/NzbDrone.Core.Test/Sonarr.Core.Test.csproj \
   -c Debug -p:RuntimeIdentifiers=linux-x64 -p:RuntimeIdentifier=linux-x64 \
   -p:SolutionDir="$PWD/src/" --filter FullyQualifiedName~NflMetaFixture
 ```
@@ -111,3 +111,25 @@ connection persistence, season/team search, cache use, redirect refusal, rejecte
 credentials, invalid responses, and secret-free logs. The temporary certificate
 is trusted only by the child application through `SSL_CERT_FILE`. This is a
 transport test, not evidence of access to the real NFLMeta service.
+
+
+## Phase 1 checks
+
+After building the UI and Linux backend, run the following in sequence.
+The cross-mount test needs a Linux tmpfs on a different device. The provider
+and recovery checks use the lab's empty baseline when available.
+
+```sh
+python3 scripts/gridironarr/smoke.py
+python3 scripts/gridironarr/smoke.py --automatic-import --cross-mount
+python3 scripts/gridironarr/provider-smoke.py
+python3 scripts/gridironarr/recovery-smoke.py
+docker build -t gridironarr-candidate:local "$(scripts/gridironarr/package-preview.sh)"
+scripts/gridironarr/docker-smoke.sh gridironarr-candidate:local
+```
+
+The Docker test creates a temporary volume and isolated container. It checks
+the login redirect, API authentication, private file permissions and restart.
+The recovery test rotates the generated password, extracts the app's SQLite
+backup into a clean instance and repeats catalogue sync. Neither test needs
+real recordings or credentials.

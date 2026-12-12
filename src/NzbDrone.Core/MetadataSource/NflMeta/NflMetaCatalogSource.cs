@@ -8,16 +8,17 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
 {
     public static class NflMetaCatalogSource
     {
-        private static readonly object Gate = new object();
         private static readonly HttpClient Client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, CheckCertificateRevocationList = true })
         {
             Timeout = TimeSpan.FromSeconds(30),
             MaxResponseContentBufferSize = 32 * 1024 * 1024
         };
 
-        private static NflMetaCatalog _catalog;
-        private static string _source;
-        private static DateTime _expires;
+        private static readonly NflMetaCatalogCache Cache = new NflMetaCatalogCache(FetchApiKey, () => DateTime.UtcNow);
+
+        public static DateTime? LastSuccess => Cache.LastSuccess;
+
+        public static void Remember(string key, NflMetaCatalog catalog) => Cache.Remember(key, catalog);
 
         public static bool TestSkyHookEnabled()
         {
@@ -38,48 +39,31 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
             return uri;
         }
 
-        public static NflMetaCatalog Load()
+        public static NflMetaCatalog Load(bool browseOnly = false)
         {
-            lock (Gate)
+            var snapshot = Environment.GetEnvironmentVariable("GRIDIRONARR_CATALOG_FILE");
+            if (!string.IsNullOrWhiteSpace(snapshot))
             {
-                var providerFile = Environment.GetEnvironmentVariable("GRIDIRONARR_API_KEY_FILE");
-                var snapshot = Environment.GetEnvironmentVariable("GRIDIRONARR_CATALOG_FILE");
-                if (!string.IsNullOrWhiteSpace(snapshot))
-                {
-                    return Parse(File.ReadAllText(snapshot));
-                }
-
-                if (!string.IsNullOrWhiteSpace(providerFile))
-                {
-                    if (!File.Exists(providerFile))
-                    {
-                        throw new InvalidOperationException("NFLMeta is not connected. Enter your API key in Settings → NFLMeta.");
-                    }
-
-                    string provider;
-                    try
-                    {
-                        provider = File.ReadAllText(providerFile).Trim();
-                    }
-                    catch (IOException)
-                    {
-                        throw new InvalidOperationException("Cannot read the saved NFLMeta API key.");
-                    }
-
-                    if (_source == provider && _catalog != null && DateTime.UtcNow < _expires)
-                    {
-                        return _catalog;
-                    }
-
-                    var catalog = FetchApiKey(provider);
-                    _catalog = catalog;
-                    _source = provider;
-                    _expires = DateTime.UtcNow.AddMinutes(5);
-                    return catalog;
-                }
-
-                throw new InvalidOperationException("NFLMeta is not connected. Enter your API key in Settings → NFLMeta. Catalogue files are only for explicit offline tests.");
+                return Parse(File.ReadAllText(snapshot));
             }
+
+            var path = Environment.GetEnvironmentVariable("GRIDIRONARR_API_KEY_FILE");
+            if (!File.Exists(path))
+            {
+                throw new InvalidOperationException("NFLMeta is not connected. Enter your API key in Settings → NFLMeta.");
+            }
+
+            string key;
+            try
+            {
+                key = File.ReadAllText(path).Trim();
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                throw new InvalidOperationException("Cannot read the saved NFLMeta API key.");
+            }
+
+            return Cache.Load(key, browseOnly);
         }
 
         public static NflMetaCatalog FetchApiKey(string apiKey)

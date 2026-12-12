@@ -1,5 +1,9 @@
 # Gridironarr preview: games and imports
 
+See [first login, storage and recovery](RECOVERY.md) for current builds.
+Sign in as **admin** with the generated password on fresh installs. Verify
+your NFLMeta key, then confirm a library and quality profile to sync seasons.
+
 ## Add a game
 
 Connect your NFLMeta key in **Settings → NFLMeta**, search for a matchup, and
@@ -59,8 +63,7 @@ manual matching.
 
 ## Monitoring controls
 
-NFL seasons are catalog-backed. Opening the NFL season or team-follow views
-syncs every season available from NFLMeta into the local library, including
+NFL seasons are catalog-backed. After storage confirmation, catalogue sync adds all available seasons, including
 historical seasons that have no recordings yet. The NFL **Add New** workflow is
 not needed; new seasons appear when NFLMeta publishes them. This does not
 monitor games or start downloads by itself.

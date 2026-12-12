@@ -1,5 +1,9 @@
 # Current writable import deployment — September 16, 2026
 
+See [first login, storage and recovery](RECOVERY.md) for current builds.
+Sign in as **admin** with the generated password on fresh installs. Verify
+your NFLMeta key, then confirm a library and quality profile to sync seasons.
+
 The owner explicitly requested completed files be renamed and moved. This
 supersedes the earlier browse-only/manual-copy preview below. Preserve the five
 mounts, but `/nfl-library` and the dedicated `/sab-downloads` category are now
@@ -17,9 +21,7 @@ used to recreate the current import-capable container without these overrides.
 
 # Isolated Unraid preview
 
-This preview packages the tested Linux x64 Debug build with its self-contained
-.NET 6 runtime. It retains Sonarr's current UI. This is a development preview,
-not a production release; the inherited runtime needs upgrading before release.
+Current Linux x64 preview builds use .NET 10. The deployment details below describe the original development environment.
 
 For published versions, use the image tag from [RELEASING.md](RELEASING.md) and
 recreate the container with the same `/config` mount. Do not enable the
@@ -49,8 +51,7 @@ when the container has no WebUI label. Preserve its existing image, ports,
 mounts, environment and runtime options when creating the template.
 No production media paths, host networking, Docker socket, devices, or live
 indexer/download-client credentials are required. Updates and analytics are off.
-The app generates its own API key in appdata. Private LAN addresses bypass login;
-other addresses require forms authentication. Do not publish this preview through
+The app generates its own API key in appdata. Fresh installs require forms authentication on the LAN. Older previews may still bypass login locally. Do not publish this preview through
 a public reverse proxy or port forward.
 
 Seed the native API with `/library` as a root and the unmonitored `nfl:2025`

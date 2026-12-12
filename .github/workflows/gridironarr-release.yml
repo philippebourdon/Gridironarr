@@ -12,34 +12,45 @@ on:
         type: string
 
 permissions:
+  actions: read
   contents: write
   packages: write
 
 env:
+  RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
   IMAGE_NAME: ghcr.io/philippebourdon/gridironarr
 
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
-
-      - name: Set version
-        id: version
+      - name: Validate stable version
         shell: bash
         run: |
-          tag="${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}"
-          version="${tag#v}"
-          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
-            echo "Invalid release tag: $tag" >&2
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Only stable vMAJOR.MINOR.PATCH tags can promote latest." >&2
             exit 1
           fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "GRIDIRONARR_VERSION=$version" >> "$GITHUB_ENV"
-          echo "SONARR_VERSION=$version" >> "$GITHUB_ENV"
+          echo "GRIDIRONARR_VERSION=${RELEASE_TAG#v}" >> "$GITHUB_ENV"
+          echo "SONARR_VERSION=${RELEASE_TAG#v}" >> "$GITHUB_ENV"
+
+      - name: Check out tag
+        uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          persist-credentials: false
+
+      - name: Require successful branch CI for the tagged commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          revision=$(git rev-parse HEAD)
+          result=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/runs?event=push&branch=gridironarr&head_sha=$revision&per_page=1" --jq '.workflow_runs[0].conclusion')
+          if [[ "$result" != success ]]; then
+            echo "Wait for the gridironarr build of $revision to pass and rerun this workflow." >&2
+            exit 1
+          fi
+          echo "REVISION=$revision" >> "$GITHUB_ENV"
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -64,6 +75,15 @@ jobs:
       - name: Build frontend
         run: yarn build --env production
 
+      - name: Build and test the release image
+        run: |
+          context=$(scripts/gridironarr/package-preview.sh)
+          docker build --build-arg REVISION="$REVISION" \
+            --label org.opencontainers.image.title=Gridironarr \
+            --label org.opencontainers.image.version="$GRIDIRONARR_VERSION" \
+            -t "$IMAGE_NAME:$GRIDIRONARR_VERSION" "$context"
+          scripts/gridironarr/docker-smoke.sh "$IMAGE_NAME:$GRIDIRONARR_VERSION"
+
       - name: Log in to GHCR
         uses: docker/login-action@v3
         with:
@@ -71,30 +91,15 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Package Docker context
-        id: package
-        shell: bash
-        run: echo "context=$(scripts/gridironarr/package-preview.sh)" >> "$GITHUB_OUTPUT"
-
-      - name: Build and publish Docker image
-        uses: docker/build-push-action@v6
-        with:
-          context: ${{ steps.package.outputs.context }}
-          push: true
-          platforms: linux/amd64
-          build-args: REVISION=${{ github.sha }}
-          tags: |
-            ${{ env.IMAGE_NAME }}:${{ steps.version.outputs.version }}
-            ${{ env.IMAGE_NAME }}:latest
-          labels: |
-            org.opencontainers.image.title=Gridironarr
-            org.opencontainers.image.version=${{ steps.version.outputs.version }}
-            org.opencontainers.image.revision=${{ github.sha }}
-            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+      - name: Publish the tested image
+        run: |
+          docker push "$IMAGE_NAME:$GRIDIRONARR_VERSION"
+          docker tag "$IMAGE_NAME:$GRIDIRONARR_VERSION" "$IMAGE_NAME:latest"
+          docker push "$IMAGE_NAME:latest"
 
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ steps.version.outputs.version }}
-          name: Gridironarr v${{ steps.version.outputs.version }}
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: Gridironarr ${{ env.RELEASE_TAG }}
           generate_release_notes: true

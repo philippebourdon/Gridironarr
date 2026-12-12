@@ -40,6 +40,7 @@ namespace NzbDrone.Host
             _logger = logger;
 
             appLifetime.ApplicationStarted.Register(OnAppStarted);
+            appLifetime.ApplicationStopping.Register(OnAppStopping);
             appLifetime.ApplicationStopped.Register(OnAppStopped);
         }
 
@@ -65,6 +66,17 @@ namespace NzbDrone.Host
             }
 
             _eventAggregator.PublishEvent(new ApplicationStartedEvent());
+        }
+
+        private void OnAppStopping()
+        {
+            // Docker sends SIGTERM directly. Stop the scheduler and queue before
+            // the host disposes services, just as an in-app shutdown does.
+            if (!_runtimeInfo.IsExiting && !_runtimeInfo.IsStarting)
+            {
+                _runtimeInfo.IsExiting = true;
+                _eventAggregator.PublishEvent(new ApplicationShutdownRequested());
+            }
         }
 
         private void OnAppStopped()
@@ -102,7 +114,7 @@ namespace NzbDrone.Host
 
         public void Handle(ApplicationShutdownRequested message)
         {
-            if (!_runtimeInfo.IsWindowsService)
+            if (!_runtimeInfo.IsWindowsService && !_runtimeInfo.IsExiting)
             {
                 if (message.Restarting)
                 {

@@ -33,7 +33,7 @@ namespace Sonarr.Api.V3.Series
                 return resources;
             }
 
-            var games = NflMetaCatalogSource.Load().SearchGames(term);
+            var games = NflMetaCatalogSource.Load(browseOnly: true).SearchGames(term);
             foreach (var resource in resources)
             {
                 resource.NflMetaGames = games.Where(g => g.Year == resource.Year).ToList();

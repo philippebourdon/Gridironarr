@@ -220,7 +220,10 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
                     _logger.Warn(e, "Couldn't import episode " + localEpisode);
                     _eventAggregator.PublishEvent(new EpisodeImportFailedEvent(e, localEpisode, newDownload, downloadClientItem));
 
-                    importResults.Add(new ImportResult(importDecision, "Failed to import episode, Root folder missing."));
+                    var message = MetadataSource.NflMeta.NflMetaCatalog.IsSeason(localEpisode.Series.TvdbId)
+                        ? "NFL import paused. Check the library mount and storage settings. " + e.Message
+                        : "Failed to import episode, Root folder missing.";
+                    importResults.Add(new ImportResult(importDecision, message));
                 }
                 catch (DestinationAlreadyExistsException e)
                 {

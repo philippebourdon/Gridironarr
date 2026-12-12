@@ -54,16 +54,18 @@ def main():
     tls.load_cert_chain(cert, key)
     server.socket = tls.wrap_socket(server.socket, server_side=True)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    lab = Lab(directory, free_port(), reuse_baseline=True)
+    lab = Lab(directory, free_port(), reuse_baseline=(ROOT / '_temp/gridironarr-lab/baseline/sonarr.db').is_file())
     provider_file = lab.appdata / 'nflmeta-api-key'
     os.environ['GRIDIRONARR_API_KEY_FILE'] = str(provider_file)
     os.environ['SSL_CERT_FILE'] = str(cert)
     os.environ['GRIDIRONARR_TEST_CATALOG_ENDPOINT'] = f'https://localhost:{server.server_port}/api/catalog'
     try:
-        lab.start()
+        lab.start(offline=False)
         assert not lab.api('nflmeta/status')['connected'], 'Must not fall back to the bundled fixture'
         lab.api('nflmeta/connection', {'apiKey': api_key})
         assert provider_file.read_text() == api_key
+        assert provider_file.stat().st_mode & 0o777 == 0o600
+        assert not lab.api('series') and not lab.api('rootfolder')
         status = lab.api('nflmeta/status')
         assert status['connected'] and status['gameCount'] == 2 and status['seasonCount'] == 2
         assert api_key not in json.dumps(status)
@@ -86,7 +88,7 @@ def main():
         lab.api('nflmeta/connection', {'apiKey': ''})
         assert '/must-not-follow' not in requests
         lab.stop()
-        lab.start()
+        lab.start(offline=False)
         assert lab.api('nflmeta/status')['gameCount'] == 2
         assert api_key not in directory.joinpath('application.log').read_text()
         print('HTTPS fixture passed: connection, season/team search, cache, redirect refusal, invalid/auth failure preservation, restart, secret-free logs.')

@@ -8,6 +8,7 @@ using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.EpisodeImport;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Organizer;
@@ -64,6 +65,16 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeFileMovingServiceTests
             Mocker.GetMock<IDiskProvider>()
                   .Setup(s => s.FileExists(It.IsAny<string>()))
                   .Returns(true);
+        }
+
+        [Test]
+        public void should_stop_before_creating_folders_if_nfl_root_disappears()
+        {
+            _series.TvdbId = -2025;
+            Mocker.GetMock<IDiskProvider>().Setup(d => d.FolderExists(It.IsAny<string>())).Returns(false);
+            Assert.Throws<RootFolderNotFoundException>(() => Subject.MoveEpisodeFile(_episodeFile, _localEpisode));
+            Mocker.GetMock<IDiskProvider>().Verify(d => d.CreateFolder(It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<IDiskTransferService>().VerifyNoOtherCalls();
         }
 
         [Test]

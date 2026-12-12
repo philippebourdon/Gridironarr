@@ -1,5 +1,9 @@
 # Windows preview
 
+See [first login, storage and recovery](RECOVERY.md) for current builds.
+Sign in as **admin** with the generated password on fresh installs. Verify
+your NFLMeta key, then confirm a library and quality profile to sync seasons.
+
 The Windows x64 preview is portable and self-contained. It includes the required
 .NET runtime, so a supported package does not require a separate .NET install.
 

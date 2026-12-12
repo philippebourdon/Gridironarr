@@ -80,6 +80,12 @@ namespace NzbDrone.Core.Configuration
             return _repository.Get(key.ToLower()) != null;
         }
 
+        public string NflLibrary
+        {
+            get { return GetValue("NflLibrary"); }
+            set { SetValue("NflLibrary", value); }
+        }
+
         public bool AutoUnmonitorPreviouslyDownloadedEpisodes
         {
             get { return GetValueBoolean("AutoUnmonitorPreviouslyDownloadedEpisodes"); }

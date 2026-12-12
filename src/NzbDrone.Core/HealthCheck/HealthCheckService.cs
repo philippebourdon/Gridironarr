@@ -30,6 +30,7 @@ namespace NzbDrone.Core.HealthCheck
         private readonly Dictionary<Type, IEventDrivenHealthCheck[]> _eventDrivenHealthChecks;
         private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
+        private readonly IRuntimeInfo _runtimeInfo;
 
         private readonly ICached<HealthCheck> _healthCheckResults;
         private readonly HashSet<IProvideHealthCheck> _pendingHealthChecks;
@@ -48,6 +49,7 @@ namespace NzbDrone.Core.HealthCheck
             _healthChecks = healthChecks.ToArray();
             _eventAggregator = eventAggregator;
             _logger = logger;
+            _runtimeInfo = runtimeInfo;
 
             _healthCheckResults = cacheManager.GetCache<HealthCheck>(GetType());
             _pendingHealthChecks = new HashSet<IProvideHealthCheck>();
@@ -92,7 +94,7 @@ namespace NzbDrone.Core.HealthCheck
 
             try
             {
-                var results = healthChecks.Select(c =>
+                var results = healthChecks.TakeWhile(_ => !_runtimeInfo.IsExiting).Select(c =>
                     {
                         _logger.Trace("Check health -> {0}", c.GetType().Name);
                         var result = c.Check();
@@ -101,6 +103,11 @@ namespace NzbDrone.Core.HealthCheck
                         return result;
                     })
                     .ToList();
+
+                if (_runtimeInfo.IsExiting)
+                {
+                    return;
+                }
 
                 foreach (var result in results)
                 {
@@ -164,7 +171,7 @@ namespace NzbDrone.Core.HealthCheck
 
         public void HandleAsync(IEvent message)
         {
-            if (message is HealthCheckCompleteEvent || message is ApplicationStartedEvent)
+            if (_runtimeInfo.IsExiting || message is HealthCheckCompleteEvent || message is ApplicationStartedEvent)
             {
                 return;
             }

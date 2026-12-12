@@ -4,6 +4,7 @@ using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Cache;
+using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Messaging;
 using NzbDrone.Common.TPL;
 using NzbDrone.Core.HealthCheck;
@@ -27,6 +28,14 @@ namespace NzbDrone.Core.Test.HealthCheck
 
             Mocker.GetMock<IDebounceManager>().Setup(s => s.CreateDebouncer(It.IsAny<Action>(), It.IsAny<TimeSpan>()))
                 .Returns<Action, TimeSpan>((a, t) => new MockDebouncer(a, t));
+        }
+
+        [Test]
+        public void should_stop_scheduling_checks_when_the_host_is_exiting()
+        {
+            Mocker.GetMock<IRuntimeInfo>().SetupGet(r => r.IsExiting).Returns(true);
+            Subject.HandleAsync(new FakeEvent2());
+            _healthCheck.Executed.Should().BeFalse();
         }
 
         [Test]

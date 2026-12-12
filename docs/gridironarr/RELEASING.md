@@ -1,7 +1,12 @@
 # Releasing Gridironarr
 
-Gridironarr releases are published from Git tags. Create and push a semantic
-version tag such as `v0.1.0`:
+Wait for the **Build** workflow on the gridironarr branch to pass for the
+exact commit. Only stable vMAJOR.MINOR.PATCH tags are eligible for publication.
+The release workflow checks the resolved tag commit against branch CI and tests
+login, file permissions and restart on the candidate image before uploading it.
+If CI was pending, rerun the release workflow after CI passes.
+
+When a release has been approved, use a tag such as `v0.1.0`:
 
 ```sh
 git tag -a v0.1.0 -m "Gridironarr 0.1.0"

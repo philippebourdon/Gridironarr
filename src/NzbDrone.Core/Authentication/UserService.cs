@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Xml.Linq;
@@ -65,14 +66,25 @@ namespace NzbDrone.Core.Authentication
                 return Add(username, password);
             }
 
-            if (user.Password != password)
+            var changed = user.Password != password;
+            if (changed)
             {
                 SetUserHashedPassword(user, password);
             }
 
             user.Username = username.ToLowerInvariant();
 
-            return Update(user);
+            var saved = Update(user);
+            if (changed && !string.IsNullOrWhiteSpace(_appFolderInfo.AppDataFolder))
+            {
+                var initialPassword = Path.Combine(_appFolderInfo.AppDataFolder, "initial-admin-password");
+                if (_diskProvider.FileExists(initialPassword))
+                {
+                    _diskProvider.DeleteFile(initialPassword);
+                }
+            }
+
+            return saved;
         }
 
         public User FindUser()

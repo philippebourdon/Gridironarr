@@ -10,6 +10,7 @@ using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MediaFiles.EpisodeImport;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
+using NzbDrone.Core.MetadataSource.NflMeta;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.RootFolders;
@@ -204,6 +205,29 @@ namespace NzbDrone.Core.MediaFiles
             if (!_diskProvider.FolderExists(rootFolder))
             {
                 throw new RootFolderNotFoundException($"Root folder '{rootFolder}' was not found.");
+            }
+
+            if (NflMetaCatalog.IsSeason(series.TvdbId))
+            {
+                if (!_rootFolderService.All().Any(folder => folder.Path.PathEquals(rootFolder)) ||
+                    NflLibrary.InAppData(filePath, _appFolderInfo.AppDataFolder) ||
+                    NflLibrary.InAppData(rootFolder, _appFolderInfo.AppDataFolder))
+                {
+                    throw new RootFolderNotFoundException("Choose a registered NFL library outside application data before importing.");
+                }
+
+                var library = NflLibrary.Load(_configService);
+                if (library != null && library.Root.PathEquals(rootFolder))
+                {
+                    try
+                    {
+                        library.Verify();
+                    }
+                    catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                    {
+                        throw new RootFolderNotFoundException("Check the NFL library mount and .gridironarr-root marker before retrying.", ex);
+                    }
+                }
             }
 
             var changed = false;

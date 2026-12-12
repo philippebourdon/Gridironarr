@@ -348,6 +348,24 @@ namespace NzbDrone.Common.Disk
             return File.ReadAllText(filePath);
         }
 
+        public void WritePrivateFile(string filename, string contents)
+        {
+            var options = new FileStreamOptions { Mode = FileMode.Create, Access = FileAccess.Write, Share = FileShare.None };
+            if (!OperatingSystem.IsWindows())
+            {
+                const UnixFileMode mode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+                options.UnixCreateMode = mode;
+                if (File.Exists(filename))
+                {
+                    File.SetUnixFileMode(filename, mode);
+                }
+            }
+
+            using var stream = new FileStream(filename, options);
+            using var writer = new StreamWriter(stream);
+            writer.Write(contents);
+        }
+
         public void WriteAllText(string filename, string contents)
         {
             Ensure.That(filename, () => filename).IsValidPath(PathValidationType.CurrentOs);

@@ -211,7 +211,7 @@ namespace NzbDrone.Core.Configuration
 
                 return Enum.TryParse<AuthenticationType>(_authOptions.Method, out var enumValue)
                     ? enumValue
-                    : GetValueEnum("AuthenticationMethod", AuthenticationType.None);
+                    : GetValueEnum("AuthenticationMethod", AuthenticationType.Forms);
             }
         }
 
@@ -280,7 +280,7 @@ namespace NzbDrone.Core.Configuration
             }
         }
 
-        public bool UpdateAutomatically => _updateOptions.Automatically ?? GetValueBoolean("UpdateAutomatically", OsInfo.IsWindows, false);
+        public bool UpdateAutomatically => _updateOptions.Automatically ?? GetValueBoolean("UpdateAutomatically", false, false);
 
         public UpdateMechanism UpdateMechanism =>
             Enum.TryParse<UpdateMechanism>(_updateOptions.Mechanism, out var enumValue)
@@ -456,7 +456,7 @@ namespace NzbDrone.Core.Configuration
         {
             lock (Mutex)
             {
-                _diskProvider.WriteAllText(_configFile, xDoc.ToString());
+                _diskProvider.WritePrivateFile(_configFile, xDoc.ToString());
             }
         }
 
