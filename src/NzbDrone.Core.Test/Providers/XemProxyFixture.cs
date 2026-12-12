@@ -8,6 +8,7 @@ namespace NzbDrone.Core.Test.Providers
 {
     [TestFixture]
     [IntegrationTest]
+    [ManualTest]
     public class XemProxyFixture : CoreTest<XemProxy>
     {
         [SetUp]

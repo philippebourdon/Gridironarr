@@ -51,9 +51,10 @@ runtime dependency files were changed.
 
 ## Continuous integration
 
-Required integration tests use deterministic local catalogue data. They do not
-depend on live SkyHook availability. Live SkyHook coverage is opt-in and must not
-be restored as a dependency of the normal multi-platform CI gate. The build
+Integration jobs install the built UI beside the application binary so the
+homepage checks exercise the packaged frontend. Required tests use local
+catalogue data and sample TheXEM responses. Live SkyHook and TheXEM checks
+are opt-in under the `ManualTest` category. The build
 workflow covers frontend and backend builds, automation tests, Windows/macOS/Linux
 unit and integration jobs, and PostgreSQL unit tests.
 

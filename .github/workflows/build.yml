@@ -209,6 +209,7 @@ jobs:
         with:
           key: gridironarr-ci-${{ github.run_id }}-build_ui
           path: _output/UI
+          enableCrossOsArchive: true
 
   unit_test:
     needs: backend
@@ -263,7 +264,7 @@ jobs:
           use_postgres: true
 
   integration_test:
-    needs: backend
+    needs: [backend, frontend]
     strategy:
       fail-fast: false
       matrix:
@@ -308,6 +309,7 @@ jobs:
           binary_artifact: ${{ matrix.binary_artifact }}
           binary_path: ${{ matrix.binary_path }}
           binary_cache_path: ${{ matrix.binary_cache_path }}
+          ui_artifact: build_ui
 
   automation_test:
     needs: [backend, frontend]

@@ -31,7 +31,7 @@ inputs:
   binary_cache_path:
     description: 'Original cache path containing the application binary'
   ui_artifact:
-    description: 'UI artifact for browser automation tests'
+    description: 'UI artifact for integration and browser automation tests'
   results_name:
     description: 'Optional unique test result name'
 
@@ -91,6 +91,7 @@ runs:
       with:
         key: gridironarr-ci-${{ github.run_id }}-${{ inputs.ui_artifact }}
         path: _output/UI
+        enableCrossOsArchive: true
         fail-on-cache-miss: true
 
     - name: Set up UI
@@ -113,7 +114,7 @@ runs:
         chmod +x ./_tests/${{ inputs.framework }}/${{ inputs.runtime }}/publish/bin/ffprobe
 
     - name: Make Selenium Manager executable
-      if: ${{ inputs.ui_artifact != '' && !startsWith(inputs.os, 'windows') }}
+      if: ${{ inputs.pattern == 'Sonarr.Automation.Test.dll' && !startsWith(inputs.os, 'windows') }}
       shell: bash
       run: chmod +x ./_tests/${{ inputs.framework }}/${{ inputs.runtime }}/publish/selenium-manager
 
