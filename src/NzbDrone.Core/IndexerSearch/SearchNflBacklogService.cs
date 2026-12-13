@@ -20,6 +20,7 @@ namespace NzbDrone.Core.IndexerSearch
 {
     public class SearchNflBacklogCommand : Command
     {
+        public const int IntervalMinutes = 15;
         public override bool IsLongRunning => true;
     }
 
@@ -77,7 +78,7 @@ namespace NzbDrone.Core.IndexerSearch
 
             // One exact-date request can cover multiple games in the same football season.
             var first = eligible.FirstOrDefault();
-            return eligible.Where(e => e.SeriesId == first.SeriesId && e.AirDate == first.AirDate).Take(10).ToList();
+            return eligible.Where(e => e.SeriesId == first.SeriesId && e.AirDate == first.AirDate).ToList();
         }
 
         private HashSet<int> Queued() => _queue.GetQueue().Where(q => q.Episode != null).Select(q => q.Episode.Id).ToHashSet();
@@ -101,9 +102,9 @@ namespace NzbDrone.Core.IndexerSearch
         {
             var now = DateTime.UtcNow;
             var stamp = _config.Get(LastAttempt)?.Value;
-            if (stamp != null && (!long.TryParse(stamp, out var ticks) || ticks > now.AddHours(-6).Ticks))
+            if (stamp != null && (!long.TryParse(stamp, out var ticks) || ticks > now.AddMinutes(-SearchNflBacklogCommand.IntervalMinutes).Ticks))
             {
-                _logger.ProgressInfo("NFL backlog search skipped during the six-hour cooldown.");
+                _logger.ProgressInfo("NFL backlog search skipped during the 15-minute cooldown.");
                 return;
             }
 
@@ -142,6 +143,13 @@ namespace NzbDrone.Core.IndexerSearch
             var available = providers.Where(p => MatchesTags(p, series)).ToList();
             int.TryParse(_config.Get(LastProvider)?.Value, out var previous);
             var provider = available.FirstOrDefault(p => p.Definition.Id > previous) ?? available.First();
+            var settings = (NewznabSettings)provider.Definition.Settings;
+            var metered = IndexerBudgetInterceptor.Metered(new Uri(settings.BaseUrl).Host);
+            if (metered)
+            {
+                IndexerBudgetInterceptor.Check(_config, now);
+            }
+
             var criteria = new SpecialEpisodeSearchCriteria
             {
                 Series = series,
@@ -162,20 +170,46 @@ namespace NzbDrone.Core.IndexerSearch
                 return;
             }
 
-            batch.ForEach(e => e.LastSearchTime = now);
-            _episodes.UpdateLastSearchTime(batch);
             var queued = Queued();
+            var ids = batch.Select(e => e.Id).ToHashSet();
             var approved = _decisions.GetSearchDecision(reports.ToList(), criteria)
                 .Where(d => d.Approved && d.RemoteEpisode.Episodes.Count == 1 &&
-                    !queued.Contains(d.RemoteEpisode.Episodes[0].Id)).ToList();
-            var best = _priority.PrioritizeDecisions(approved)
-                .OrderBy(d => d.RemoteEpisode.Episodes[0].HasFile).FirstOrDefault();
-            if (best != null)
+                    ids.Contains(d.RemoteEpisode.Episodes[0].Id) && !queued.Contains(d.RemoteEpisode.Episodes[0].Id)).ToList();
+            var matches = _priority.PrioritizeDecisions(approved)
+                .OrderBy(d => d.RemoteEpisode.Episodes[0].HasFile)
+                .DistinctBy(d => d.RemoteEpisode.Episodes[0].Id).ToList();
+            var pending = matches.Select(d => d.RemoteEpisode.Episodes[0].Id).ToHashSet();
+            var grabbed = 0;
+            try
             {
-                _processor.ProcessDecision(best, null).GetAwaiter().GetResult();
+                foreach (var match in matches)
+                {
+                    if (metered)
+                    {
+                        IndexerBudgetInterceptor.Check(_config, DateTime.UtcNow);
+                    }
+
+                    if (_processor.ProcessDecision(match, null).GetAwaiter().GetResult() != ProcessedDecisionResult.Grabbed)
+                    {
+                        break;
+                    }
+
+                    pending.Remove(match.RemoteEpisode.Episodes[0].Id);
+                    grabbed++;
+                }
+            }
+            finally
+            {
+                // Keep unprocessed matches eligible if the shared budget ran out mid-date.
+                var checkedGames = batch.Where(e => !pending.Contains(e.Id)).ToList();
+                if (checkedGames.Count > 0)
+                {
+                    checkedGames.ForEach(e => e.LastSearchTime = now);
+                    _episodes.UpdateLastSearchTime(checkedGames);
+                }
             }
 
-            _logger.ProgressInfo("NFL backlog checked {0} games on {1} using one date query.", batch.Count, batch[0].AirDate);
+            _logger.ProgressInfo("NFL backlog checked {0} games on {1} and grabbed {2}.", batch.Count, batch[0].AirDate, grabbed);
         }
 
         private static bool MatchesTags(IIndexer provider, Series series) =>

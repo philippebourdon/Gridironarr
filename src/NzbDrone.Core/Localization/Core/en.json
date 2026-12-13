@@ -1649,7 +1649,7 @@
   "RefreshAndScan": "Refresh & Scan",
   "RefreshAndScanTooltip": "Refresh information and scan disk",
   "NflBacklog": "Scheduled NFL backlog (Newznab only)",
-  "NflBacklogHelpText": "Requires automatic search. One indexer is selected every six hours for one date query and at most one grab. Check account limits across all apps before enabling.",
+  "NflBacklogHelpText": "Requires automatic search. Checks one game date every 15 minutes, with at most one grab per game. OMG and NZB.life share 50 requests per rolling day. Check account limits across all apps before enabling.",
   "SearchNflBacklog": "Search monitored NFL backlog",
   "DiscoverNflSeason": "Discover NFL season",
   "RefreshNflSchedule": "Refresh NFL schedule and results",

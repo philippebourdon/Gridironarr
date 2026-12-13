@@ -44,7 +44,7 @@ def main():
                 if any(t['taskName'] == 'SearchNflBacklog' for t in lab.api('system/task')):
                     break
                 time.sleep(0.2)
-            assert any(t['taskName'] == 'SearchNflBacklog' and t['interval'] == 360 for t in lab.api('system/task'))
+            assert any(t['taskName'] == 'SearchNflBacklog' and t['interval'] == 15 for t in lab.api('system/task'))
             lab.api('rootfolder', {'path': str(root / 'library')})
             indexer = smoke.configure_provider(lab, 'indexer', 'Newznab',
                                                {'baseUrl': f'http://127.0.0.1:{provider.server_port}', 'apiKey': 'fixture-key', 'categories': [5040]},

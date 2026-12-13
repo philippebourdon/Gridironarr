@@ -1,4 +1,5 @@
 using System;
+using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using Moq;
@@ -20,9 +21,27 @@ namespace NzbDrone.Core.Test.IndexerTests
         {
             _config = new Mock<IConfigRepository>(MockBehavior.Strict);
             _history = null;
+            Config pause = null;
+            _config.Setup(c => c.Get("nflindexerpauseuntil")).Returns(() => pause);
+            _config.Setup(c => c.Upsert("nflindexerpauseuntil", It.IsAny<string>()))
+                .Returns((string key, string value) => pause = new Config { Key = key, Value = value });
             _config.Setup(c => c.Get("nflindexerrequestticks")).Returns(() => _history);
             _config.Setup(c => c.Upsert("nflindexerrequestticks", It.IsAny<string>()))
                 .Returns((string key, string value) => _history = new Config { Key = key, Value = value });
+        }
+
+        [Test]
+        public void pauses_both_hosts_across_restart_and_preserves_longer_retry()
+        {
+            var request = new HttpRequest("https://api.nzb.life/api");
+            var subject = new IndexerBudgetInterceptor(_config.Object);
+            var headers = new HttpHeader { ["Retry-After"] = "129600" };
+            subject.PostResponse(new HttpResponse(request, headers, "", HttpStatusCode.TooManyRequests));
+            subject.PostResponse(new HttpResponse(request, new HttpHeader(), "", HttpStatusCode.TooManyRequests));
+            var restarted = new IndexerBudgetInterceptor(_config.Object);
+            Assert.Throws<IndexerBudgetExceededException>(() => restarted.PreRequest(new HttpRequest("https://api.omgwtfnzbs.org/api")));
+            Assert.Throws<IndexerBudgetExceededException>(() => restarted.Reserve(DateTime.UtcNow.AddHours(35)));
+            restarted.Reserve(DateTime.UtcNow.AddHours(37));
         }
 
         [Test]

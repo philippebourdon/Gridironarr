@@ -107,7 +107,7 @@ namespace NzbDrone.Core.Jobs
 
                     new ScheduledTask
                     {
-                        Interval = 6 * 60,
+                        Interval = IndexerSearch.SearchNflBacklogCommand.IntervalMinutes,
                         TypeName = typeof(IndexerSearch.SearchNflBacklogCommand).FullName
                     },
 

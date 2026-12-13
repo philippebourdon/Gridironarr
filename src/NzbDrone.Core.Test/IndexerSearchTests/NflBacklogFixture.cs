@@ -30,7 +30,41 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         };
 
         [Test]
-        public void limits_batch_and_skips_unfinished_queued_unmonitored_and_recent_games()
+        public void walks_all_dates_once_across_the_calendar_year_boundary()
+        {
+            var counts = new[] { 2, 1, 11, 2, 1, 7, 2, 1, 1, 11, 2, 1, 13, 1, 1, 2, 11, 1, 2, 12, 1, 1, 13, 1, 2, 11, 1, 11, 1, 1 };
+            var games = new List<Episode>();
+            var day = new DateTime(2026, 1, 17, 0, 0, 0, DateTimeKind.Utc);
+            foreach (var count in counts)
+            {
+                for (var i = 0; i < count; i++)
+                {
+                    var game = Game(games.Count + 1);
+                    game.AirDateUtc = day;
+                    game.AirDate = day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+                    games.Add(game);
+                }
+
+                day = day.AddDays(-4);
+            }
+
+            var now = Now;
+            var dates = new HashSet<string>();
+            foreach (var count in counts)
+            {
+                var batch = SearchNflBacklogService.SelectGames(games, new HashSet<int>(), now);
+                Assert.That(batch, Has.Count.EqualTo(count));
+                Assert.That(dates.Add(batch.Select(g => g.AirDate).Distinct().Single()), Is.True);
+                batch.ForEach(game => game.LastSearchTime = now);
+                now = now.AddMinutes(SearchNflBacklogCommand.IntervalMinutes);
+            }
+
+            Assert.That(games.Count(g => g.LastSearchTime.HasValue), Is.EqualTo(128));
+            Assert.That(SearchNflBacklogService.SelectGames(games, new HashSet<int>(), now), Is.Empty);
+        }
+
+        [Test]
+        public void covers_full_date_and_skips_unfinished_queued_unmonitored_and_recent_games()
         {
             var games = Enumerable.Range(1, 25).Select(Game).ToList();
             games[0].NflGameStatus = "inProgress";
@@ -44,7 +78,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             games[9].AirDate = "2025-12-08";
             games[9].LastSearchTime = Now.AddDays(-20);
             var batch = SearchNflBacklogService.SelectGames(games, new HashSet<int> { 8 }, Now);
-            Assert.That(batch.Select(g => g.Id), Is.EqualTo(Enumerable.Range(11, 10)));
+            Assert.That(batch.Select(g => g.Id), Is.EqualTo(Enumerable.Range(11, 15)));
         }
 
         [Test]

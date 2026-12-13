@@ -100,21 +100,20 @@ indexer. **Scheduled NFL backlog** is off by default. Enable it only when
 automatic search is on and your account has enough API and download allowance
 across all apps. An enabled Usenet client is required.
 
-**System → Tasks → Search monitored NFL backlog** runs every six hours.
-One run uses one participating indexer and one page of results for one game
-date. It checks up to ten eligible games and attempts at most one grab.
-Providers rotate when several are available. Missing games take priority
-over upgrades. The task skips queued games, games without a confirmed or
-historical result and games searched in the past seven days. Manual runs of
-this task share the six-hour cooldown, which persists across restarts.
+**System → Tasks → Search monitored NFL backlog** checks for work every
+15 minutes. Each run queries one date on one participating indexer and
+checks every eligible game on that date against one page of results.
+The next run advances to the next due date, rotating indexers. It searches
+missing games first, including playoff dates in the next calendar year,
+then looks for higher-resolution copies. Each grab must match both teams
+and the exact game date. The task selects at most one release per game.
 
-The task can issue at most four search queries in 24 hours across all
-participating indexers. Grabs, RSS, interactive searches, tests, other tasks
-and other applications may consume additional requests. Gridironarr cannot
-see the total remaining allowance on shared accounts. An HTTP 429 during an
-indexer search or feed check pauses the indexer for at least 24 hours or
-the longer provider Retry-After interval. Keep backlog participation off
-when the available allowance is unknown.
+The task skips queued games, games without a confirmed or historical result
+and games searched in the past seven days. Manual runs share the 15-minute
+cooldown, which persists across restarts. With no remaining budget, the
+task waits without marking games searched. HTTP 429 from OMG or NZB.life
+pauses requests to both for at least 24 hours, respecting longer Retry-After
+intervals. Other opted-in providers may have their own limits.
 
 ### Shared limit for OMG and NZB.life
 
