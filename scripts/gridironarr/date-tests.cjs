@@ -26,6 +26,9 @@ for (const zone of ['America/New_York', 'America/Los_Angeles', 'UTC', 'Pacific/A
   assert.equal(getDate(timed), timed.nflKickoffUtc, zone);
   const day = moment(getDate(nfl));
   const originalNow = moment.now;
+  for (const [state, expected] of Object.entries({inProgress:'onAir',scheduled:'unaired',unknown:'unaired',final:'missing',result:'missing'})) {
+    assert.equal(getStatus(false, false, day, day.clone().add(3, 'hours'), true, false, state), expected);
+  }
   moment.now = () => day.clone().hour(12).valueOf();
   assert.equal(getStatus(false, false, day, day.clone().endOf('day'), true, true), 'unaired');
   assert.equal(getStatus(false, false, day, day.clone().endOf('day'), false, true), 'unmonitored');

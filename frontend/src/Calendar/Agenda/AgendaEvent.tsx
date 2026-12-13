@@ -4,6 +4,7 @@ import React, { useCallback, useState } from 'react';
 import { useSelector } from 'react-redux';
 import AppState from 'App/State/AppState';
 import CalendarEventQueueDetails from 'Calendar/Events/CalendarEventQueueDetails';
+import formatCalendarTime from 'Calendar/formatCalendarTime';
 import getStatusStyle from 'Calendar/getStatusStyle';
 import Icon from 'Components/Icon';
 import Link from 'Components/Link/Link';
@@ -15,7 +16,6 @@ import { icons, kinds } from 'Helpers/Props';
 import useSeries from 'Series/useSeries';
 import { createQueueItemSelectorForHook } from 'Store/Selectors/createQueueItemSelector';
 import createUISettingsSelector from 'Store/Selectors/createUISettingsSelector';
-import formatTime from 'Utilities/Date/formatTime';
 import getEpisodeDisplayDate from 'Utilities/Date/getEpisodeDisplayDate';
 import padNumber from 'Utilities/Number/padNumber';
 import translate from 'Utilities/String/translate';
@@ -120,17 +120,12 @@ function AgendaEvent(props: AgendaEventProps) {
           )}
         >
           <div className={styles.time}>
-            {dateOnly ? (
-              'Kickoff time unavailable'
-            ) : props.nflKickoffUtc ? (
-              formatTime(airDateUtc, timeFormat)
-            ) : (
-              <>
-                {formatTime(airDateUtc, timeFormat)} -{' '}
-                {formatTime(endTime.toISOString(), timeFormat, {
-                  includeMinuteZero: true,
-                })}
-              </>
+            {formatCalendarTime(
+              airDateUtc,
+              endTime.toISOString(),
+              timeFormat,
+              dateOnly,
+              props.nflKickoffUtc
             )}
           </div>
 

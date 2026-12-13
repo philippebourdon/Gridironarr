@@ -4,6 +4,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { createSelector } from 'reselect';
 import AppState from 'App/State/AppState';
+import formatCalendarTime from 'Calendar/formatCalendarTime';
 import getStatusStyle from 'Calendar/getStatusStyle';
 import Icon from 'Components/Icon';
 import Link from 'Components/Link/Link';
@@ -12,7 +13,6 @@ import { icons, kinds } from 'Helpers/Props';
 import useSeries from 'Series/useSeries';
 import createUISettingsSelector from 'Store/Selectors/createUISettingsSelector';
 import { CalendarItem } from 'typings/Calendar';
-import formatTime from 'Utilities/Date/formatTime';
 import getEpisodeDisplayDate from 'Utilities/Date/getEpisodeDisplayDate';
 import padNumber from 'Utilities/Number/padNumber';
 import translate from 'Utilities/String/translate';
@@ -213,17 +213,12 @@ function CalendarEventGroup({
 
       <div className={styles.airingInfo}>
         <div className={styles.airTime}>
-          {dateOnly ? (
-            'Kickoff time unavailable'
-          ) : firstEpisode.nflKickoffUtc ? (
-            formatTime(airDateUtc, timeFormat)
-          ) : (
-            <>
-              {formatTime(airDateUtc, timeFormat)} -{' '}
-              {formatTime(endTime.toISOString(), timeFormat, {
-                includeMinuteZero: true,
-              })}
-            </>
+          {formatCalendarTime(
+            airDateUtc,
+            endTime.toISOString(),
+            timeFormat,
+            dateOnly,
+            firstEpisode.nflKickoffUtc
           )}
         </div>
 
