@@ -1,0 +1,69 @@
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using Moq;
+using NUnit.Framework;
+using NzbDrone.Common.Http;
+using NzbDrone.Core.Configuration;
+using NzbDrone.Core.Http;
+
+namespace NzbDrone.Core.Test.IndexerTests
+{
+    [TestFixture]
+    public class IndexerBudgetFixture
+    {
+        private Mock<IConfigRepository> _config;
+        private Config _history;
+
+        [SetUp]
+        public void Setup()
+        {
+            _config = new Mock<IConfigRepository>(MockBehavior.Strict);
+            _history = null;
+            _config.Setup(c => c.Get("nflindexerrequestticks")).Returns(() => _history);
+            _config.Setup(c => c.Upsert("nflindexerrequestticks", It.IsAny<string>()))
+                .Returns((string key, string value) => _history = new Config { Key = key, Value = value });
+        }
+
+        [Test]
+        public void shares_fifty_slots_across_hosts_and_instances()
+        {
+            var allowed = 0;
+            Parallel.For(0, 100, i =>
+            {
+                var interceptor = new IndexerBudgetInterceptor(_config.Object);
+                try
+                {
+                    interceptor.PreRequest(new HttpRequest(i % 2 == 0 ? "https://api.nzb.life/api" : "https://api.omgwtfnzbs.org/api"));
+                    Interlocked.Increment(ref allowed);
+                }
+                catch (IndexerBudgetExceededException)
+                {
+                }
+            });
+            Assert.That(allowed, Is.EqualTo(50));
+            var restarted = new IndexerBudgetInterceptor(_config.Object);
+            Assert.Throws<IndexerBudgetExceededException>(() => restarted.PreRequest(new HttpRequest("https://NZB.LIFE./get")));
+            Assert.Throws<IndexerBudgetExceededException>(() => restarted.PreRequest(new HttpRequest("https://omgwtfnzbs.org/")));
+            restarted.PreRequest(new HttpRequest("https://othernzb.life/api"));
+            restarted.PreRequest(new HttpRequest("https://nzb.life.example.com/"));
+        }
+
+        [Test]
+        public void releases_only_expired_slots_and_fails_closed_on_invalid_history()
+        {
+            var interceptor = new IndexerBudgetInterceptor(_config.Object);
+            var start = DateTime.UtcNow;
+            for (var i = 0; i < 50; i++)
+            {
+                interceptor.Reserve(start.AddMinutes(i));
+            }
+
+            Assert.Throws<IndexerBudgetExceededException>(() => interceptor.Reserve(start.AddHours(24).AddTicks(-1)));
+            interceptor.Reserve(start.AddHours(24));
+            Assert.Throws<IndexerBudgetExceededException>(() => interceptor.Reserve(start.AddHours(24)));
+            _history.Value = "broken";
+            Assert.Throws<FormatException>(() => interceptor.Reserve(start.AddDays(2)));
+        }
+    }
+}

@@ -116,6 +116,20 @@ indexer search or feed check pauses the indexer for at least 24 hours or
 the longer provider Retry-After interval. Keep backlog participation off
 when the available allowance is unknown.
 
+### Shared limit for OMG and NZB.life
+
+Gridironarr allows 50 outgoing requests in a rolling 24 hours across
+`omgwtfnzbs.org` and `nzb.life`, including their subdomains. Each RSS page,
+capability check, search, test, redirect to these hosts and direct NZB
+request counts, even on failure. The shared history survives restarts.
+Slots reopen individually after 24 hours. A backlog query blocked by this
+limit leaves games eligible for a later run.
+
+For two feeds, a 120-minute RSS interval allows 24 scheduled first pages
+per day. Extra pages and other requests share the remaining allowance.
+Requests from other apps, download clients fetching URLs independently,
+or indexer proxies on different domains are outside this counter.
+
 ## Monitoring controls
 
 After storage confirmation, the initial catalogue sync adds all available seasons.

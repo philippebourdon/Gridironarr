@@ -7,6 +7,7 @@ using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Download;
+using NzbDrone.Core.Http;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Indexers.Newznab;
 using NzbDrone.Core.IndexerSearch.Definitions;
@@ -85,7 +86,14 @@ namespace NzbDrone.Core.IndexerSearch
         {
             lock (Gate)
             {
-                Search();
+                try
+                {
+                    Search();
+                }
+                catch (IndexerBudgetExceededException ex)
+                {
+                    _logger.ProgressInfo(ex.Message);
+                }
             }
         }
 

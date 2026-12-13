@@ -9,6 +9,7 @@ using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
 using NzbDrone.Core.Configuration;
+using NzbDrone.Core.Http;
 using NzbDrone.Core.Http.CloudFlare;
 using NzbDrone.Core.Indexers.Exceptions;
 using NzbDrone.Core.IndexerSearch.Definitions;
@@ -260,6 +261,15 @@ namespace NzbDrone.Core.Indexers
                 {
                     _logger.Warn("{0} {1}", this, ex.Message);
                 }
+            }
+            catch (IndexerBudgetExceededException ex)
+            {
+                if (singlePageGenerator != null)
+                {
+                    throw;
+                }
+
+                _logger.Info(ex.Message);
             }
             catch (RequestLimitReachedException ex)
             {
