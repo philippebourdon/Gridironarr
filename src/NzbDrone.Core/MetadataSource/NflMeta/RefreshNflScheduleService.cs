@@ -2,8 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Net.Http;
-using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Tv;
@@ -17,13 +15,6 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
 
     public class RefreshNflScheduleService : IExecute<RefreshNflScheduleCommand>
     {
-        private static readonly HttpClient Client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, CheckCertificateRevocationList = true })
-        {
-            BaseAddress = new Uri("https://nflmeta.org/api/v1/"),
-            Timeout = TimeSpan.FromSeconds(15),
-            MaxResponseContentBufferSize = 8 * 1024 * 1024
-        };
-
         private readonly ISeriesService _series;
         private readonly IEpisodeRepository _episodes;
 
@@ -35,26 +26,24 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
 
         public void Execute(RefreshNflScheduleCommand message)
         {
-            var file = Environment.GetEnvironmentVariable("GRIDIRONARR_API_KEY_FILE");
-            if (!File.Exists(file) || !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("GRIDIRONARR_CATALOG_FILE")) ||
-                !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("GRIDIRONARR_TEST_CATALOG_ENDPOINT")))
-            {
-                return;
-            }
-
-            var key = File.ReadAllText(file).Trim();
-            if (key.Length == 0 || key.Length > 512 || key.Any(char.IsControl))
-            {
-                return;
-            }
-
             var now = DateTime.UtcNow;
+            if (message.Trigger != CommandTrigger.Manual && !NflSeasonDiscovery.InSeason(now))
+            {
+                return;
+            }
+
+            var key = NflScheduleClient.ReadKey();
+            if (key == null)
+            {
+                return;
+            }
+
             var seasons = _series.GetAllSeries().Where(s => NflMetaCatalog.IsSeason(s.TvdbId))
                 .OrderByDescending(s => s.Monitored).ThenByDescending(s => s.Year);
             JToken[] scores = null;
             foreach (var season in seasons)
             {
-                var current = season.Year == now.Year || (now.Month <= 2 && season.Year == now.Year - 1);
+                var current = season.Year == NflSeasonDiscovery.SeasonYear(now);
                 if (!current && !season.Monitored)
                 {
                     continue;
@@ -66,7 +55,7 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
                 var recent = games.Where(e => e.AirDateUtc >= now.AddDays(-2) && e.AirDateUtc <= now.AddHours(1)).ToList();
                 if (recent.Any(e => e.NflGameStatus != "final") && scores == null)
                 {
-                    var response = Read(key, "live-scores");
+                    var response = NflScheduleClient.Read(key, "live-scores");
                     scores = (bool?)response["meta"]?["available"] == true && (bool?)response["meta"]?["stale"] == false
                         ? response["data"].ToArray()
                         : Array.Empty<JToken>();
@@ -113,7 +102,7 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
             var games = new Dictionary<string, JToken>();
             for (var offset = 0; offset < 500; offset += 100)
             {
-                var page = Read(key, $"games?season={year}&limit=100&offset={offset}");
+                var page = NflScheduleClient.Read(key, $"games?season={year}&limit=100&offset={offset}");
                 foreach (var row in page["data"])
                 {
                     if ((int?)row["seasonYear"] != year || !games.TryAdd(NflSchedule.Key(row), row))
@@ -129,17 +118,6 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
             }
 
             throw new InvalidDataException("NFLMeta returned an incomplete schedule.");
-        }
-
-        private static JObject Read(string key, string path)
-        {
-            using var request = new HttpRequestMessage(HttpMethod.Get, path);
-            request.Headers.Add("X-NFLMeta-Key", key);
-            using var response = Client.Send(request);
-            response.EnsureSuccessStatusCode();
-            using var body = new StreamReader(response.Content.ReadAsStream());
-            using var reader = new JsonTextReader(body) { DateParseHandling = DateParseHandling.None };
-            return JObject.Load(reader);
         }
     }
 }

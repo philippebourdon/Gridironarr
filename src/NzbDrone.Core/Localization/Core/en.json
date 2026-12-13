@@ -1648,6 +1648,7 @@
   "Refresh": "Refresh",
   "RefreshAndScan": "Refresh & Scan",
   "RefreshAndScanTooltip": "Refresh information and scan disk",
+  "DiscoverNflSeason": "Discover NFL season",
   "RefreshNflSchedule": "Refresh NFL schedule and results",
   "RefreshSeries": "Refresh Series",
   "RegularExpression": "Regular Expression",

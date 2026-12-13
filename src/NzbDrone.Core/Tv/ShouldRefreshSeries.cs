@@ -23,6 +23,12 @@ namespace NzbDrone.Core.Tv
 
         public bool ShouldRefresh(Series series)
         {
+            if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(series.TvdbId) &&
+                !MetadataSource.NflMeta.NflSeasonDiscovery.InSeason(DateTime.UtcNow))
+            {
+                return false;
+            }
+
             if (series.LastInfoSync < DateTime.UtcNow.AddDays(-30))
             {
                 _logger.Trace("Series {0} last updated more than 30 days ago, should refresh.", series.Title);

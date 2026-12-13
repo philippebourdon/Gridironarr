@@ -43,8 +43,10 @@ seasons. The calendar shows local times. The published game date stays in
 filenames and search queries. Games without a verified kickoff remain all-day
 entries. Calendar subscriptions use an estimated three-hour duration.
 
-The **Refresh NFL schedule and results** task runs every 15 minutes. It checks
-live results around game time and refreshes current schedules every six hours.
+From August through February, **Refresh NFL schedule and results** checks
+every 15 minutes whether a game needs live results. It refreshes the current
+season schedule every six hours. January and February belong to the previous
+season year. Scheduled game and catalogue refreshes pause from March through July.
 You can run it under **System → Tasks** after monitoring an older season.
 Historical schedules are fetched once unless the catalogue adds or moves a game.
 
@@ -78,10 +80,17 @@ For an interrupted copy or a conflict, follow [recovery](RECOVERY.md).
 
 ## Monitoring controls
 
-NFL seasons are catalog-backed. After storage confirmation, catalogue sync adds all available seasons, including
-historical seasons that have no recordings yet. The NFL **Add New** workflow is
-not needed; new seasons appear when NFLMeta publishes them. This does not
-monitor games or start downloads by itself.
+After storage confirmation, the initial catalogue sync adds all available seasons.
+From May 1 through February, **System → Tasks → Discover NFL season** checks
+daily for a missing season. It requests one game before loading the catalogue.
+Discovery requires a published game with a canonical catalogue entry. It adds
+only the target season and leaves its games unmonitored. The task makes no
+further requests once that season is present.
+
+March and April have no scheduled NFLMeta discovery. Manual refresh, **Follow
+NFL Teams** and settings pages can still contact NFLMeta year-round. You can
+run discovery manually under **System → Tasks**. Use **Confirm Storage and
+Sync** to add missing historical seasons.
 
 The season page displays the **effective monitored-game count**. Adding a single
 matchup still displays the full season schedule; only the selected game is

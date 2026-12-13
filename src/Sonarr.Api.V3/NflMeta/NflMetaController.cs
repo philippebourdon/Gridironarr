@@ -271,13 +271,7 @@ namespace Sonarr.Api.V3.NflMeta
                 .Select(game => game.Year)
                 .Distinct()
                 .Where(year => !existing.Contains(-year))
-                .Select(year => new NzbDrone.Core.Tv.Series
-                {
-                    TvdbId = -year,
-                    RootFolderPath = library.Root,
-                    QualityProfileId = library.QualityProfileId,
-                    AddOptions = new AddSeriesOptions { Monitor = MonitorTypes.None }
-                })
+                .Select(year => NflSeasonDiscovery.NewSeason(year, library))
                 .ToList();
 
             return missing.Count == 0 ? new List<NzbDrone.Core.Tv.Series>() : _addSeriesService.AddSeries(missing, true);
