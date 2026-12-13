@@ -47,7 +47,7 @@ browser analytics. Local application logs can still contain private information.
 | Configured indexers | Searches can send team names, game dates and search filters. RSS and release downloads use the configured provider credentials. |
 | Configured download clients | The app submits selected releases, polls queues and reads completion details, including local paths. |
 | Optional integrations | Notifications, lists, proxies and other services receive the data required by their enabled features. Review each service before enabling it. |
-| `services.sonarr.tv` and `thexem.info` | Inherited clock checks, notification checks and scene numbering tasks can make background requests. Notification checks include version, OS, architecture and branch. |
+| `services.sonarr.tv` and `thexem.info` | Inherited clock checks and scene numbering tasks can make background requests. Gridironarr does not request Sonarr release notifications. |
 | Documentation and project links | Opening external links in the browser contacts the linked website. |
 
 The Docker host also contacts the configured registry when you pull an image.
