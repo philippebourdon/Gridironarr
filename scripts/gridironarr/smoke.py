@@ -327,12 +327,12 @@ def main():
         selected = next(r for r in releases if r['title'] == TITLE)
         assert selected['episodeNumbers'] == [7], selected
         assert selected['episodeRequested'] is True, selected
-        assert all(r.get('rejected') or r.get('rejections') for r in releases if r['title'] != TITLE), releases
+        assert [r['title'] for r in releases] == [TITLE], releases
         week_releases = lab.api('release?seriesId=' + str(series['id']) + '&seasonNumber=14')
         week_match = next(r for r in week_releases if r['title'] == TITLE)
         assert week_match['episodeNumbers'] == [7], week_match
         assert week_match['episodeRequested'] is True, week_match
-        assert len([r for r in week_releases if r['title'] == TITLE]) == 1, 'Repeated date queries were not deduplicated'
+        assert [r['title'] for r in week_releases] == [TITLE], week_releases
         assert all(q.get('t') == ['search'] for q in fixture.state['queries']), 'NFL search used TV-season parameters'
         queries = [q.get('q', [''])[0] for q in fixture.state['queries']]
         assert 'NFL 2025 Steelers Ravens' in queries and 'NFL 2025 Ravens Steelers' in queries

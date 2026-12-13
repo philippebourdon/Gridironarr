@@ -123,8 +123,11 @@ intervals. Other opted-in providers may have their own limits.
 
 ### Interactive searches and the OMG and NZB.life background limit
 
-Interactive game and week searches query one page per distinct game date
-per enabled OMG or NZB.life indexer. These searches and grabs selected
+Interactive game searches ask OMG and NZB.life for both team nicknames
+and the year of the game. Week searches use one query per distinct date.
+Each query fetches one page per enabled indexer. Results must match both
+teams and the exact NFLMeta date of a requested game. Matching releases
+can still show quality or other rejection reasons. These searches and grabs selected
 from their results can run when the background budget is full. They still
 use provider quota and obey the HTTP 429 pause. A paused search displays
 a warning and leaves the last search time unchanged.

@@ -7,7 +7,6 @@ using NzbDrone.Common.Http;
 using NzbDrone.Common.Instrumentation;
 using NzbDrone.Core.DataAugmentation.Scene;
 using NzbDrone.Core.IndexerSearch.Definitions;
-using NzbDrone.Core.MetadataSource.NflMeta;
 using NzbDrone.Core.ThingiProvider;
 
 namespace NzbDrone.Core.Indexers.Newznab
@@ -18,7 +17,7 @@ namespace NzbDrone.Core.Indexers.Newznab
         private readonly INewznabCapabilitiesProvider _capabilitiesProvider;
 
         public ProviderDefinition Definition { get; set; }
-        internal bool InteractiveNflDates { get; set; }
+        internal bool InteractiveNflSearch { get; set; }
         public int MaxPages { get; set; }
         public int PageSize { get; set; }
         public NewznabSettings Settings { get; set; }
@@ -474,17 +473,21 @@ namespace NzbDrone.Core.Indexers.Newznab
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            if (searchCriteria.NflBacklog || InteractiveNflDates)
+            if (searchCriteria.NflBacklog || InteractiveNflSearch)
             {
-                var dates = InteractiveNflDates ? NflMetaSearchQueries.Week(searchCriteria.Episodes) : new[] { searchCriteria.EpisodeQueryTitles.Single() };
-                foreach (var date in dates)
+                // For a single game use the year and both team names in one request.
+                // Week searches already have one query per distinct game date.
+                var queries = searchCriteria.NflSingleGame
+                    ? searchCriteria.EpisodeQueryTitles.Take(1)
+                    : searchCriteria.EpisodeQueryTitles;
+                foreach (var title in queries)
                 {
-                    var query = System.Web.HttpUtility.UrlEncode(date);
+                    var query = System.Web.HttpUtility.UrlEncode(title);
                     var requests = GetPagedRequests(1, Settings.Categories, "search", $"&q={query}").ToList();
                     foreach (var request in requests)
                     {
                         request.HttpRequest.AllowAutoRedirect = false;
-                        request.HttpRequest.IsInteractiveIndexerRequest = InteractiveNflDates;
+                        request.HttpRequest.IsInteractiveIndexerRequest = InteractiveNflSearch;
                     }
 
                     pageableRequests.Add(requests);

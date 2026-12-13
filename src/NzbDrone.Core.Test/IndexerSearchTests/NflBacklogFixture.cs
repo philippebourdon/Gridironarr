@@ -6,6 +6,7 @@ using NzbDrone.Core.Indexers.Newznab;
 using NzbDrone.Core.IndexerSearch;
 using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MetadataSource.NflMeta;
 using NzbDrone.Core.Profiles.Qualities;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Tv;
@@ -108,16 +109,39 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             var generator = new NewznabRequestGenerator(null)
             {
                 Settings = new NewznabSettings { BaseUrl = "https://api.nzb.life" },
-                InteractiveNflDates = true
+                InteractiveNflSearch = true
             };
             var games = new List<Episode> { Game(1), Game(2), Game(3) };
             games[2].AirDate = "2025-12-08";
-            var criteria = new SpecialEpisodeSearchCriteria { InteractiveSearch = true, Episodes = games };
+            var criteria = new SpecialEpisodeSearchCriteria { InteractiveSearch = true, Episodes = games, EpisodeQueryTitles = NflMetaSearchQueries.Week(games) };
             var requests = generator.GetSearchRequests(criteria).GetAllTiers().SelectMany(t => t).ToList();
             Assert.That(requests.Count, Is.EqualTo(2));
             Assert.That(requests.All(r => r.HttpRequest.IsInteractiveIndexerRequest && !r.HttpRequest.AllowAutoRedirect), Is.True);
             Assert.That(requests[0].Url.FullUri, Does.Contain("2025.12.07"));
             Assert.That(requests[1].Url.FullUri, Does.Contain("2025.12.08"));
+        }
+
+        [Test]
+        public void playoff_interactive_search_uses_both_teams_and_broadcast_year_in_one_request()
+        {
+            var generator = new NewznabRequestGenerator(null)
+            {
+                Settings = new NewznabSettings { BaseUrl = "https://api.nzb.life" },
+                InteractiveNflSearch = true
+            };
+            var game = Game(1);
+            game.AirDate = "2026-01-10";
+            game.Title = "Green Bay Packers at Chicago Bears";
+            game.NflMetaFilename = "NFL 2025 - S90E02 - 2026-01-10 - GB at CHI.mkv";
+            var criteria = new SpecialEpisodeSearchCriteria
+            {
+                InteractiveSearch = true,
+                NflSingleGame = true,
+                EpisodeQueryTitles = NflMetaSearchQueries.Game(game)
+            };
+            var request = generator.GetSearchRequests(criteria).GetAllTiers().Single().Single();
+            Assert.That(System.Web.HttpUtility.UrlDecode(request.Url.FullUri), Does.Contain("q=NFL 2026 Packers Bears"));
+            Assert.That(request.HttpRequest.IsInteractiveIndexerRequest, Is.True);
         }
 
         [Test]

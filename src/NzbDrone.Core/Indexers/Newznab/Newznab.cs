@@ -43,13 +43,13 @@ namespace NzbDrone.Core.Indexers.Newznab
                 return base.Fetch(searchCriteria);
             }
 
-            // One page per game date, without a separate capabilities lookup.
+            // One page per matchup or week date, without a separate capabilities lookup.
             var generator = new NewznabRequestGenerator(_capabilitiesProvider)
             {
                 Definition = Definition,
                 Settings = Settings,
                 MaxPages = 1,
-                InteractiveNflDates = interactive
+                InteractiveNflSearch = interactive
             };
             return FetchReleases(g => g.GetSearchRequests(searchCriteria), singlePageGenerator: generator, interactive: interactive);
         }

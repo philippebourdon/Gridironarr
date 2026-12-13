@@ -186,11 +186,22 @@ namespace NzbDrone.Core.IndexerSearch
                 Series = series,
                 Episodes = episodes,
                 SceneTitles = new List<string> { series.Title },
+                NflSingleGame = !week,
                 EpisodeQueryTitles = week ? NflMetaSearchQueries.Week(episodes) : NflMetaSearchQueries.Game(episodes.Single()),
                 UserInvokedSearch = userInvokedSearch,
                 InteractiveSearch = interactiveSearch
             };
-            return DeDupeDecisions(await Dispatch(indexer => indexer.Fetch(search), search));
+            var decisions = await Dispatch(indexer => indexer.Fetch(search), search);
+            if (interactiveSearch)
+            {
+                // The TV search UI also displays unmapped reports for manual overrides.
+                // Keep only exact NFLMeta mappings, including genuine quality rejections.
+                var requested = episodes.Select(e => e.Id).ToHashSet();
+                decisions = decisions.Where(d => d.RemoteEpisode.Episodes.Count == 1 &&
+                    requested.Contains(d.RemoteEpisode.Episodes[0].Id)).ToList();
+            }
+
+            return DeDupeDecisions(decisions);
         }
 
         private List<SceneSeasonMapping> GetSceneSeasonMappings(Series series, List<Episode> episodes)
