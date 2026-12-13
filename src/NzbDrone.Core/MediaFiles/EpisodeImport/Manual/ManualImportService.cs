@@ -529,6 +529,12 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport.Manual
                 // Augment episode file so imported files have all additional information an automatic import would
                 localEpisode = _aggregationService.Augment(localEpisode, trackedDownload?.DownloadItem);
 
+                if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(series.TvdbId) &&
+                    (episodes.Count != 1 || localEpisode.Episodes.Count != 1 || localEpisode.Episodes[0].Id != episodes[0].Id))
+                {
+                    throw new InvalidOperationException("NFL import requires the selected game, filename and tracked release to agree on both teams and the exact game date.");
+                }
+
                 // Apply the user-chosen values.
                 localEpisode.Series = series;
                 localEpisode.Episodes = episodes;

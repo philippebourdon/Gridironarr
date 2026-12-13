@@ -91,13 +91,15 @@ round labels use `Divis. Round` and `Conf. Champ` without changing stored slots.
 NFL game searches use broadcast year plus both team nicknames, in both team
 orders, with canonical abbreviation alternatives. They do not require literal
 `at`, full city names, or exact date punctuation in the indexer query. Returned
-candidates still require an unambiguous match of both teams and a broadcast date
-within one day of NFLMeta; unsupported editions remain rejected.
+candidates must match both teams and the exact published NFLMeta date.
+The matcher rejects conflicting dates and unsupported editions. A late game
+uses its schedule date even if its kickoff falls on the next UTC day.
 
-Week and playoff searches use distinct broadcast dates (including adjacent dates
-for timezone-shifted uploads) through Newznab text search, never TV `season` or
-`ep` parameters. The provider's week/round slots remain mapping identifiers only.
-Repeated results are deduplicated; unattended NFL game/week selection is refused.
+Week and playoff searches query each distinct broadcast date once through
+Newznab text search. Week and playoff slots identify the game within the
+catalogue. Gridironarr rechecks the selected game against the database before
+submitting a download. The tracked release and recording filename must agree
+during import.
 
 Opening an NFL week search also migrates the inherited/saved `season-pack`
 filter to `all`: a week is a group of individual games, not a TV season pack.

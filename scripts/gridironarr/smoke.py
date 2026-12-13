@@ -92,10 +92,14 @@ class Fixture(BaseHTTPRequestHandler):
             return self.send('<?xml version="1.0"?><nzb xmlns="http://www.newzbin.com/DTD/2003/nzb"><file poster="fixture" date="1765126800" subject="fixture"><groups><group>alt.binaries.fixture</group></groups><segments><segment bytes="1" number="1">disposable-fixture</segment></segments></file></nzb>', 'application/x-nzb')
         state['queries'].append(args)
         items = []
-        for index, title in enumerate([TITLE, TITLE.replace('Baltimore.Ravens', 'Cleveland.Browns'), TITLE + '.Highlights']):
+        titles = [TITLE, TITLE.replace('Baltimore.Ravens', 'Cleveland.Browns'), TITLE + '.Highlights',
+                  TITLE.replace('12.07', '12.08'), TITLE.replace('12.07', '12.06')]
+        if state.get('offer_upgrade'):
+            titles.append(TITLE.replace('720p', '1080p'))
+        for index, title in enumerate(titles):
             link = f'http://127.0.0.1:{self.server.server_port}/download?id={index}'
             items.append(f'<item><title>{escape(title)}</title><guid isPermaLink="false">fixture-{index}</guid><link>{escape(link)}</link><pubDate>Mon, 08 Dec 2025 12:00:00 +0000</pubDate><category>TV &gt; HD</category><enclosure url="{escape(link)}" length="620000000" type="application/x-nzb"/><newznab:attr name="size" value="620000000"/><newznab:attr name="category" value="5040"/></item>')
-        self.send('<rss version="2.0" xmlns:newznab="http://www.newznab.com/DTD/2010/feeds/attributes/"><channel><title>Gridironarr fixtures</title><description>Disposable fixtures</description><link>http://127.0.0.1</link><newznab:response offset="0" total="3"/>' + ''.join(items) + '</channel></rss>', 'application/xml')
+        self.send('<rss version="2.0" xmlns:newznab="http://www.newznab.com/DTD/2010/feeds/attributes/"><channel><title>Gridironarr fixtures</title><description>Disposable fixtures</description><link>http://127.0.0.1</link><newznab:response offset="0" total="' + str(len(items)) + '"/>' + ''.join(items) + '</channel></rss>', 'application/xml')
 
 
 class Lab:
@@ -333,6 +337,7 @@ def main():
         queries = [q.get('q', [''])[0] for q in fixture.state['queries']]
         assert 'NFL 2025 Steelers Ravens' in queries and 'NFL 2025 Ravens Steelers' in queries
         assert 'NFL 2025.12.07' in queries
+        assert not {'NFL 2025.12.06', 'NFL 2025.12.08'}.intersection(queries)
         print('NFLMeta game/week text queries and football release matching verified', flush=True)
         if options.reliability:
             fixture.state['queries'].clear()
@@ -409,6 +414,19 @@ def main():
         assert media['mediaInfo']['resolution'] == '1280x720'
         subprocess.run(['ffmpeg', '-hide_banner', '-v', 'error', '-i', str(destination), '-f', 'null', '-'], check=True)
         before = digest(destination)
+        if options.automatic_import and not options.reliability:
+            fixture.state['offer_upgrade'] = True
+            profile = lab.api('qualityprofile/' + str(series['qualityProfileId']))
+            profile.update(upgradeAllowed=True, cutoff=7)
+            lab.api('qualityprofile/' + str(profile['id']), profile, 'PUT')
+            choices = lab.api('release?episodeId=' + str(game['id']))
+            same = next(r for r in choices if r['title'] == TITLE)
+            higher = next(r for r in choices if r['title'] == TITLE.replace('720p', '1080p'))
+            assert any('higher resolution' in reason for reason in same['rejections']), same.get('rejections')
+            assert not any('higher resolution' in reason for reason in higher.get('rejections', []))
+            assert all(r.get('rejected') or r.get('rejections') for r in choices if r['title'] != higher['title'])
+            print('Existing 720p rejected same resolution, wrong dates and wrong teams. 1080p passed the resolution check.', flush=True)
+
         if options.reliability:
             lab.command('Backup')
             history = lab.api('history?page=1&pageSize=100')['records']

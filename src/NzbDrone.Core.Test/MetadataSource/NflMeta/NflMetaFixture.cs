@@ -3,7 +3,11 @@ using System.Collections.Generic;
 using System.IO;
 using Moq;
 using NUnit.Framework;
+using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.MediaInfo;
 using NzbDrone.Core.MetadataSource.NflMeta;
+using NzbDrone.Core.Profiles.Qualities;
+using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 
@@ -40,12 +44,12 @@ namespace NzbDrone.Core.Test.MetadataSource.NflMeta
             Assert.That(NflMetaSearchQueries.Game(game)[0], Is.EqualTo("NFL 2026 Steelers Ravens"));
             Assert.That(NflMetaSearchQueries.Week(new[] { game, game }), Is.EqualTo(new[]
             {
-                "NFL 2026.01.11", "NFL 2026.01.12", "NFL 2026.01.13"
+                "NFL 2026.01.12"
             }));
         }
 
         [TestCase("NFL.2025.12.07.Ravens.Vs.Steelers.720p.WEB.H264-GROUP")]
-        [TestCase("NFL.2025.12.08.PIT.v.BAL.1080p.HDTV-GROUP")]
+        [TestCase("NFL.2025.12.07.PIT.v.BAL.1080p.HDTV-GROUP")]
         public void maps_indexer_matchup_titles_to_published_game(string title)
         {
             var game = Game().ToEpisode();
@@ -211,7 +215,10 @@ namespace NzbDrone.Core.Test.MetadataSource.NflMeta
 
         [TestCase("NFL.2025.12.07.PIT.at.BAL.1080p.WEB-DL", true)]
         [TestCase("NFL 2025-12-07 Baltimore Ravens vs Pittsburgh Steelers 720p HDTV", true)]
-        [TestCase("NFL 2025-12-08 Ravens @ Steelers 1080p", true)]
+        [TestCase("NFL 2025-12-08 Ravens @ Steelers 1080p", false)]
+        [TestCase("NFL 2025-12-06 Ravens @ Steelers 1080p", false)]
+        [TestCase("NFL 2025-12-07 2025-12-08 Ravens @ Steelers 1080p", false)]
+        [TestCase("NFL Ravens @ Steelers 1080p", false)]
         [TestCase("NFL 2025-12-09 Ravens @ Steelers 1080p", false)]
         [TestCase("NFL 2025-12-07 1080p", false)]
         [TestCase("NFL 2025-12-07 Steelers at Browns 1080p", false)]
@@ -221,6 +228,44 @@ namespace NzbDrone.Core.Test.MetadataSource.NflMeta
         {
             var parsed = NflMetaReleaseParser.Parse(title, new Series { Title = "NFL 2025", Year = 2025 }, new[] { Game().ToEpisode() });
             Assert.That(parsed != null, Is.EqualTo(matches));
+        }
+
+        [TestCase(720, "1080p.HDTV", true)]
+        [TestCase(720, "720p.REPACK.WEB-DL", false)]
+        [TestCase(720, "480p.HDTV", false)]
+        [TestCase(720, "WEB-DL", false)]
+        [TestCase(720, "720p.1080p.WEB-DL", false)]
+        [TestCase(972, "1080p.WEB-DL", false)]
+        [TestCase(1080, "1080p.PROPER.WEB-DL", false)]
+        [TestCase(1080, "2160p.WEB-DL", true)]
+        public void downloads_only_explicit_resolution_upgrades(int height, string quality, bool allowed)
+        {
+            var game = Game().ToEpisode();
+            game.EpisodeFileId = 17;
+            game.EpisodeFile = new EpisodeFile { Id = 17, MediaInfo = new MediaInfoModel { Height = height } };
+            var series = new Series { Title = "NFL 2025", Year = 2025 };
+            var title = "NFL.2025.12.07.PIT.at.BAL." + quality;
+            Assert.That(NflMetaReleaseParser.Rejection(series, new[] { game }, title) == null, Is.EqualTo(allowed));
+            Assert.That(NflMetaReleaseParser.Rejection(series, new[] { game }, title.Replace("12.07", "12.08")), Is.Not.Null);
+        }
+
+        [Test]
+        public void searches_existing_games_only_when_upgrade_is_possible()
+        {
+            var game = Game().ToEpisode();
+            game.EpisodeFileId = 7;
+            game.EpisodeFile = new EpisodeFile { Id = 7, Quality = new QualityModel(Quality.HDTV720p) };
+            var profile = new QualityProfile
+            {
+                Items = new List<QualityProfileQualityItem> { new QualityProfileQualityItem { Allowed = true, Quality = Quality.WEBDL1080p } }
+            };
+            Assert.That(NflResolution.CanUpgrade(game, profile), Is.False);
+            profile.UpgradeAllowed = true;
+            Assert.That(NflResolution.CanUpgrade(game, profile), Is.True);
+            game.EpisodeFile.Value.MediaInfo = new MediaInfoModel { Height = 1080 };
+            Assert.That(NflResolution.CanUpgrade(game, profile), Is.False);
+            game.EpisodeFile = null;
+            Assert.That(NflResolution.CanUpgrade(game, profile), Is.False);
         }
 
         [Test]

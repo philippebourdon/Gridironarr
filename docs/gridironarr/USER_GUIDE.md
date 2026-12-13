@@ -59,7 +59,21 @@ using NFLMeta's canonical filename, and moves it into the season's library folde
 The move verifies the destination before deleting the downloaded source. It refuses
 to replace existing NFL recordings; ambiguous matches remain in Queue for review.
 
-Automatic searches require a monitored season, a monitored game and no recording.
+Automatic searches require a monitored season and game. The release must
+identify both teams and the exact NFLMeta game date. The download title and
+video filename must agree with that matchup and date, even for manual imports.
+Release posting dates and the viewer's local kickoff date do not change the match.
+
+For existing recordings, enable upgrades in the season's quality profile.
+The release must explicitly advertise a higher resolution than the recording.
+A source change, repack or larger file alone does not qualify. Unknown existing
+resolution blocks upgrades. The quality profile still sets the allowed formats
+and cutoff for automatic grabs. Downloaded upgrades wait for review in
+**Activity → Queue** so the original stays intact.
+
+Monitoring permits searches. It does not schedule recurring backlog searches.
+Use **Search Monitored** on a season to search its eligible games.
+
 For recent games, Gridironarr waits for NFLMeta to report a final. A kickoff,
 a running score or a predicted end time alone cannot start a download.
 For older games outside the live feed, Gridironarr accepts a published result

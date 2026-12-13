@@ -12,6 +12,7 @@ using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Download
 {
@@ -29,6 +30,7 @@ namespace NzbDrone.Core.Download
         private readonly IRateLimitService _rateLimitService;
         private readonly IEventAggregator _eventAggregator;
         private readonly ISeedConfigProvider _seedConfigProvider;
+        private readonly IEpisodeService _episodes;
         private readonly Logger _logger;
 
         public DownloadService(IProvideDownloadClient downloadClientProvider,
@@ -38,6 +40,7 @@ namespace NzbDrone.Core.Download
                                IRateLimitService rateLimitService,
                                IEventAggregator eventAggregator,
                                ISeedConfigProvider seedConfigProvider,
+                               IEpisodeService episodes,
                                Logger logger)
         {
             _downloadClientProvider = downloadClientProvider;
@@ -47,15 +50,21 @@ namespace NzbDrone.Core.Download
             _rateLimitService = rateLimitService;
             _eventAggregator = eventAggregator;
             _seedConfigProvider = seedConfigProvider;
+            _episodes = episodes;
             _logger = logger;
         }
 
         public async Task DownloadReport(RemoteEpisode remoteEpisode, int? downloadClientId)
         {
-            if (remoteEpisode.Series != null && MetadataSource.NflMeta.NflMetaCatalog.IsSeason(remoteEpisode.Series.TvdbId) &&
-                remoteEpisode.Episodes.Exists(e => e.HasFile))
+            if (remoteEpisode.Series != null && MetadataSource.NflMeta.NflMetaCatalog.IsSeason(remoteEpisode.Series.TvdbId))
             {
-                throw new InvalidOperationException("NFL games cannot replace an existing recording.");
+                // A cached interactive result can predate a schedule correction or another import.
+                var games = _episodes.GetEpisodes(remoteEpisode.Episodes.ConvertAll(e => e.Id));
+                var reason = MetadataSource.NflMeta.NflMetaReleaseParser.Rejection(remoteEpisode.Series, games, remoteEpisode.Release.Title);
+                if (reason != null)
+                {
+                    throw new ReleaseDownloadException(remoteEpisode.Release, reason);
+                }
             }
 
             var filterBlockedClients = remoteEpisode.Release.PendingReleaseReason == PendingReleaseReason.DownloadClientUnavailable;

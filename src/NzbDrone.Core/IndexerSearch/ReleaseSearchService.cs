@@ -169,9 +169,9 @@ namespace NzbDrone.Core.IndexerSearch
         {
             if (!interactiveSearch)
             {
-                // Even an explicitly triggered automatic search can only grab missing, followed games.
-                episodes = episodes.Where(e => series.Monitored && e.Monitored && !e.HasFile &&
-                                               NflSchedule.CanGrab(e, DateTime.UtcNow))
+                // Only search existing recordings when a higher resolution is allowed.
+                episodes = episodes.Where(e => series.Monitored && e.Monitored && NflSchedule.CanGrab(e, DateTime.UtcNow) &&
+                                               (!e.HasFile || NflResolution.CanUpgrade(e, series.QualityProfile?.Value)))
                                    .ToList();
             }
 

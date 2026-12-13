@@ -39,10 +39,9 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
 
         public static string[] Week(IEnumerable<Episode> games)
         {
-            // Query each broadcast date once, including timezone-shifted uploads.
+            // Use only the published game date, including for late kickoffs.
             // Never send the provider's week/playoff slot as a TV season number.
             return games.Select(g => DateTime.ParseExact(g.AirDate, "yyyy-MM-dd", CultureInfo.InvariantCulture))
-                .SelectMany(date => new[] { date.AddDays(-1), date, date.AddDays(1) })
                 .Distinct().OrderBy(date => date)
                 .Select(date => "NFL " + date.ToString("yyyy.MM.dd", CultureInfo.InvariantCulture)).ToArray();
         }

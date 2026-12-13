@@ -14,6 +14,11 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
     {
         public static ParsedEpisodeInfo Parse(string title, Series series, IEnumerable<Episode> games)
         {
+            if (string.IsNullOrWhiteSpace(title))
+            {
+                return null;
+            }
+
             var normalized = Normalize(title);
 
             // Distinct editions must not be silently imported as the full broadcast.
@@ -24,15 +29,15 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
 
             var dates = Regex.Matches(title, @"(?<!\d)(\d{4})[. _-](\d{2})[. _-](\d{2})(?!\d)")
                 .Select(m => DateTime.TryParseExact($"{m.Groups[1]}-{m.Groups[2]}-{m.Groups[3]}", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ? (DateTime?)date : null)
-                .Where(d => d.HasValue).Select(d => d.Value).Distinct().ToList();
-            if (dates.Count != 1)
+                .Distinct().ToList();
+            if (dates.Count != 1 || !dates[0].HasValue)
             {
                 return null;
             }
 
             var matches = games.Where(e => e.NflMetaGameKey != null &&
                 DateTime.TryParseExact(e.AirDate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day) &&
-                Math.Abs((day - dates[0]).TotalDays) <= 1 && TeamsMatch(normalized, e)).ToList();
+                day == dates[0] && TeamsMatch(normalized, e)).ToList();
             if (matches.Count != 1)
             {
                 return null;
@@ -49,6 +54,27 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
                 Quality = QualityParser.ParseQuality(title),
                 Languages = LanguageParser.ParseLanguages(title)
             };
+        }
+
+        public static string Rejection(Series series, IList<Episode> games, string title)
+        {
+            if (games == null || games.Count != 1 || games[0].SeriesId != series.Id)
+            {
+                return "NFL releases must identify exactly one game in this season.";
+            }
+
+            var parsed = Parse(title, series, games);
+            if (parsed == null)
+            {
+                return "NFL release must match both teams and the exact NFLMeta game date.";
+            }
+
+            if (games[0].HasFile && !NflResolution.IsUpgrade(games[0], title, parsed.Quality.Quality))
+            {
+                return "NFL recording exists. Only an explicitly higher resolution is eligible.";
+            }
+
+            return null;
         }
 
         private static bool TeamsMatch(string title, Episode game)

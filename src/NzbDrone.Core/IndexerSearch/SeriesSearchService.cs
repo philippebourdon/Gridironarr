@@ -5,6 +5,7 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Messaging.Commands;
+using NzbDrone.Core.MetadataSource.NflMeta;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.IndexerSearch
@@ -42,7 +43,7 @@ namespace NzbDrone.Core.IndexerSearch
 
                 var episodes = _episodeService.GetEpisodeBySeries(series.Id)
                     .Where(e => e.Monitored &&
-                                !e.HasFile &&
+                                (!e.HasFile || (NflMetaCatalog.IsSeason(series.TvdbId) && NflResolution.CanUpgrade(e, series.QualityProfile?.Value))) &&
                                 e.AirDateUtc.HasValue &&
                                 e.AirDateUtc.Value.Before(DateTime.UtcNow))
                     .ToList();

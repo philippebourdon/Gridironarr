@@ -199,10 +199,18 @@ namespace NzbDrone.Core.DecisionEngine
 
         private DownloadDecision GetDecisionForReport(RemoteEpisode remoteEpisode, SearchCriteriaBase searchCriteria = null)
         {
-            if (searchCriteria?.InteractiveSearch != true && MetadataSource.NflMeta.NflMetaCatalog.IsSeason(remoteEpisode.Series.TvdbId) &&
-                remoteEpisode.Episodes.Any(e => !MetadataSource.NflMeta.NflSchedule.CanGrab(e, DateTime.UtcNow)))
+            if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(remoteEpisode.Series.TvdbId))
             {
-                return new DownloadDecision(remoteEpisode, new DownloadRejection(DownloadRejectionReason.UnknownEpisode, "NFL game completion is unconfirmed."));
+                var reason = MetadataSource.NflMeta.NflMetaReleaseParser.Rejection(remoteEpisode.Series, remoteEpisode.Episodes, remoteEpisode.Release.Title);
+                if (reason != null)
+                {
+                    return new DownloadDecision(remoteEpisode, new DownloadRejection(DownloadRejectionReason.WrongEpisode, reason));
+                }
+
+                if (searchCriteria?.InteractiveSearch != true && remoteEpisode.Episodes.Any(e => !MetadataSource.NflMeta.NflSchedule.CanGrab(e, DateTime.UtcNow)))
+                {
+                    return new DownloadDecision(remoteEpisode, new DownloadRejection(DownloadRejectionReason.UnknownEpisode, "NFL game completion is unconfirmed."));
+                }
             }
 
             var reasons = Array.Empty<DownloadRejection>();

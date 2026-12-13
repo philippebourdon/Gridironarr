@@ -11,7 +11,9 @@ using NzbDrone.Core.Download;
 using NzbDrone.Core.Download.Clients;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.Indexers;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 
@@ -76,6 +78,41 @@ namespace NzbDrone.Core.Test.Download
             mock.SetupGet(v => v.Protocol).Returns(DownloadProtocol.Torrent);
 
             return mock;
+        }
+
+        [TestCase("NFL.2025.12.07.PIT.at.BAL.1080p.HDTV", true)]
+        [TestCase("NFL.2025.12.07.PIT.at.BAL.720p.REPACK.WEB-DL", false)]
+        [TestCase("NFL.2025.12.08.PIT.at.BAL.1080p.WEB-DL", false)]
+        [TestCase("NFL.2025.12.07.PIT.at.CLE.1080p.WEB-DL", false)]
+        public async Task rechecks_current_recording_before_sending_cached_nfl_release(string title, bool allowed)
+        {
+            var client = WithUsenetClient();
+            client.Setup(x => x.Download(It.IsAny<RemoteEpisode>(), It.IsAny<IIndexer>()));
+            _parseResult.Series = new Series { Id = 5, TvdbId = -2025, Year = 2025, Title = "NFL 2025" };
+            _parseResult.Release.Title = title;
+            _parseResult.Episodes = new List<Episode> { new Episode { Id = 12, SeriesId = 5 } };
+            var current = new Episode
+            {
+                Id = 12,
+                SeriesId = 5,
+                AirDate = "2025-12-07",
+                Title = "Pittsburgh Steelers at Baltimore Ravens",
+                NflMetaGameKey = "game-reg-476",
+                NflMetaFilename = "NFL 2025 - S14E07 - 2025-12-07 - PIT at BAL.mkv",
+                EpisodeFileId = 99,
+                EpisodeFile = new EpisodeFile { Id = 99, Quality = new QualityModel(Quality.WEBDL720p) }
+            };
+            Mocker.GetMock<IEpisodeService>().Setup(x => x.GetEpisodes(It.IsAny<IEnumerable<int>>())).Returns(new List<Episode> { current });
+            if (allowed)
+            {
+                await Subject.DownloadReport(_parseResult, null);
+            }
+            else
+            {
+                Assert.ThrowsAsync<ReleaseDownloadException>(() => Subject.DownloadReport(_parseResult, null));
+            }
+
+            client.Verify(x => x.Download(It.IsAny<RemoteEpisode>(), It.IsAny<IIndexer>()), allowed ? Times.Once() : Times.Never());
         }
 
         [Test]

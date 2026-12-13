@@ -37,6 +37,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport.Aggregation.Aggregators
         }
 
         [TestCase("NFL.2025.12.07.Pittsburgh.Steelers.at.Baltimore.Ravens.720p.HDTV-LAB.mkv", true)]
+        [TestCase("NFL.2025.12.08.Pittsburgh.Steelers.at.Baltimore.Ravens.1080p.WEB-DL.mkv", false)]
         [TestCase("NFL.2025.12.07.Pittsburgh.Steelers.at.Cleveland.Browns.720p.HDTV-LAB.mkv", false)]
         [TestCase("NFL.2025.12.07.Pittsburgh.Steelers.at.Baltimore.Ravens.Highlights.mkv", false)]
         public void nfl_import_requires_the_filename_to_match_the_downloaded_game(string filename, bool matches)
