@@ -32,6 +32,14 @@ namespace NzbDrone.Core.Indexers.Newznab
             var code = Convert.ToInt32(error.Attribute("code").Value);
             var errorMessage = error.Attribute("description").Value;
 
+            if (code == 429 || errorMessage.Contains("request limit", StringComparison.OrdinalIgnoreCase) ||
+                errorMessage.Contains("rate limit", StringComparison.OrdinalIgnoreCase) ||
+                errorMessage.Contains("api limit", StringComparison.OrdinalIgnoreCase) ||
+                errorMessage.Contains("too many requests", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new RequestLimitReachedException("API limit reached");
+            }
+
             if (code >= 100 && code <= 199)
             {
                 throw new ApiKeyException(errorMessage);
@@ -40,11 +48,6 @@ namespace NzbDrone.Core.Indexers.Newznab
             if (!indexerResponse.Request.Url.FullUri.Contains("apikey=") && (errorMessage == "Missing parameter" || errorMessage.Contains("apikey")))
             {
                 throw new ApiKeyException("Indexer requires an API key");
-            }
-
-            if (errorMessage == "Request limit reached")
-            {
-                throw new RequestLimitReachedException("API limit reached");
             }
 
             throw new NewznabException(indexerResponse, errorMessage);

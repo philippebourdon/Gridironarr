@@ -47,6 +47,19 @@ namespace NzbDrone.Core.Test.IndexerTests
         }
 
         [Test]
+        public void preserves_long_retry_after_across_late_success_and_failure()
+        {
+            var status = new IndexerStatus { ProviderId = 1 };
+            WithStatus(status);
+            Subject.RecordFailure(1, TimeSpan.FromHours(36));
+            var until = status.DisabledTill;
+            Assert.That(until, Is.GreaterThanOrEqualTo(_epoch.AddHours(36)));
+            Subject.RecordSuccess(1);
+            Subject.RecordFailure(1);
+            Assert.That(status.DisabledTill, Is.GreaterThanOrEqualTo(until));
+        }
+
+        [Test]
         public void should_cancel_backoff_on_success()
         {
             WithStatus(new IndexerStatus { EscalationLevel = 2 });

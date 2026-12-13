@@ -4,6 +4,7 @@ namespace NzbDrone.Core.IndexerSearch.Definitions
 {
     public class SpecialEpisodeSearchCriteria : SearchCriteriaBase
     {
+        public bool NflBacklog { get; set; }
         public string[] EpisodeQueryTitles { get; set; }
 
         public override string ToString()

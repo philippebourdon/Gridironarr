@@ -121,7 +121,13 @@ namespace NzbDrone.Core.ThingiProvider.Status
 
                 if (!inGracePeriod || minimumBackOff != TimeSpan.Zero)
                 {
-                    status.DisabledTill = now + CalculateBackOffPeriod(status);
+                    var delay = CalculateBackOffPeriod(status);
+                    if (minimumBackOff > delay)
+                    {
+                        delay = minimumBackOff;
+                    }
+
+                    status.DisabledTill = delay > DateTime.MaxValue - now ? DateTime.MaxValue : now + delay;
                 }
 
                 if (inStartupGracePeriod && minimumBackOff == TimeSpan.Zero && status.DisabledTill.HasValue)

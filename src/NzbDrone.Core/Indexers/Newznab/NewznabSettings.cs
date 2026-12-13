@@ -90,8 +90,9 @@ namespace NzbDrone.Core.Indexers.Newznab
         [FieldDefinition(8, Type = FieldType.Select, SelectOptions = typeof(FailDownloads), Label = "IndexerSettingsFailDownloads", HelpText = "IndexerSettingsFailDownloadsHelpText", Advanced = true)]
         public IEnumerable<int> FailDownloads { get; set; }
 
-        // Field 8 is used by TorznabSettings MinimumSeeders
-        // If you need to add another field here, update TorznabSettings as well and this comment
+        // Field numbers 9-11 are used by TorznabSettings.
+        [FieldDefinition(12, Type = FieldType.Checkbox, Label = "NflBacklog", HelpText = "NflBacklogHelpText", Advanced = true)]
+        public bool NflBacklog { get; set; }
 
         public virtual NzbDroneValidationResult Validate()
         {

@@ -7,8 +7,10 @@ using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
 using NzbDrone.Core.Configuration;
+using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Localization;
 using NzbDrone.Core.Parser;
+using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.ThingiProvider;
 using NzbDrone.Core.Validation;
 
@@ -27,6 +29,18 @@ namespace NzbDrone.Core.Indexers.Newznab
             : base(httpClient, indexerStatusService, configService, parsingService, logger, localizationService)
         {
             _capabilitiesProvider = capabilitiesProvider;
+        }
+
+        public override Task<IList<ReleaseInfo>> Fetch(SpecialEpisodeSearchCriteria searchCriteria)
+        {
+            if (!searchCriteria.NflBacklog)
+            {
+                return base.Fetch(searchCriteria);
+            }
+
+            // A scheduled search uses exactly one date query, without a separate capabilities lookup.
+            var generator = new NewznabRequestGenerator(_capabilitiesProvider) { Definition = Definition, Settings = Settings, MaxPages = 1 };
+            return FetchReleases(g => g.GetSearchRequests(searchCriteria), singlePageGenerator: generator);
         }
 
         public override IIndexerRequestGenerator GetRequestGenerator()

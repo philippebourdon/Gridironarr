@@ -133,7 +133,7 @@ namespace NzbDrone.Core.Download
             {
                 if (ex.InnerException is TooManyRequestsException http429)
                 {
-                    _indexerStatusService.RecordFailure(remoteEpisode.Release.IndexerId, http429.RetryAfter);
+                    _indexerStatusService.RecordFailure(remoteEpisode.Release.IndexerId, http429.RetryAfter > TimeSpan.FromDays(1) ? http429.RetryAfter : TimeSpan.FromDays(1));
                 }
                 else
                 {

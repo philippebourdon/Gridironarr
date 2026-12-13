@@ -166,7 +166,7 @@ namespace NzbDrone.Core.Test.Download
         }
 
         [Test]
-        public void Download_report_should_trigger_indexer_backoff_on_http429_with_long_time()
+        public void Download_report_should_trigger_indexer_backoff_on_http429_with_short_retry_after_uses_one_day_minimum()
         {
             var request = new HttpRequest("http://my.indexer.com");
             var response = new HttpResponse(request, new HttpHeader(), Array.Empty<byte>(), (HttpStatusCode)429);
@@ -182,7 +182,7 @@ namespace NzbDrone.Core.Test.Download
             Assert.ThrowsAsync<ReleaseDownloadException>(async () => await Subject.DownloadReport(_parseResult, null));
 
             Mocker.GetMock<IIndexerStatusService>()
-                .Verify(v => v.RecordFailure(It.IsAny<int>(), TimeSpan.FromMinutes(5.0)), Times.Once());
+                .Verify(v => v.RecordFailure(It.IsAny<int>(), TimeSpan.FromDays(1)), Times.Once());
         }
 
         [Test]
@@ -190,7 +190,7 @@ namespace NzbDrone.Core.Test.Download
         {
             var request = new HttpRequest("http://my.indexer.com");
             var response = new HttpResponse(request, new HttpHeader(), Array.Empty<byte>(), (HttpStatusCode)429);
-            response.Headers["Retry-After"] = DateTime.UtcNow.AddSeconds(300).ToString("r");
+            response.Headers["Retry-After"] = DateTime.UtcNow.AddHours(36).ToString("r");
 
             var mock = WithUsenetClient();
             mock.Setup(s => s.Download(It.IsAny<RemoteEpisode>(), It.IsAny<IIndexer>()))
@@ -203,7 +203,7 @@ namespace NzbDrone.Core.Test.Download
 
             Mocker.GetMock<IIndexerStatusService>()
                 .Verify(v => v.RecordFailure(It.IsAny<int>(),
-                    It.IsInRange<TimeSpan>(TimeSpan.FromMinutes(4.9), TimeSpan.FromMinutes(5.1), Moq.Range.Inclusive)), Times.Once());
+                    It.IsInRange<TimeSpan>(TimeSpan.FromHours(36) - TimeSpan.FromSeconds(6), TimeSpan.FromHours(36) + TimeSpan.FromSeconds(6), Moq.Range.Inclusive)), Times.Once());
         }
 
         [Test]

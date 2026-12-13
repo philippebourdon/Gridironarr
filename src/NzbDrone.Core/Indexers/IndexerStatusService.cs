@@ -1,3 +1,4 @@
+using System;
 using NLog;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Core.Messaging.Events;
@@ -18,6 +19,35 @@ namespace NzbDrone.Core.Indexers
         public IndexerStatusService(IIndexerStatusRepository providerStatusRepository, IEventAggregator eventAggregator, IRuntimeInfo runtimeInfo, Logger logger)
             : base(providerStatusRepository, eventAggregator, runtimeInfo, logger)
         {
+        }
+
+        public override void RecordSuccess(int providerId)
+        {
+            lock (_syncRoot)
+            {
+                // Responses already in flight must not clear a rate limit.
+                if (providerId > 0 && !GetProviderStatus(providerId).IsDisabled())
+                {
+                    base.RecordSuccess(providerId);
+                }
+            }
+        }
+
+        protected override void RecordFailure(int providerId, TimeSpan minimumBackOff, bool escalate)
+        {
+            lock (_syncRoot)
+            {
+                if (providerId > 0 && GetProviderStatus(providerId).DisabledTill is DateTime until)
+                {
+                    var remaining = until - DateTime.UtcNow;
+                    if (remaining > minimumBackOff)
+                    {
+                        minimumBackOff = remaining;
+                    }
+                }
+
+                base.RecordFailure(providerId, minimumBackOff, escalate);
+            }
         }
 
         public ReleaseInfo GetLastRssSyncReleaseInfo(int indexerId)

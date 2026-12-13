@@ -126,15 +126,15 @@ namespace NzbDrone.Core.Indexers
             return new HttpRequest(link);
         }
 
-        protected virtual async Task<IList<ReleaseInfo>> FetchReleases(Func<IIndexerRequestGenerator, IndexerPageableRequestChain> pageableRequestChainSelector, bool isRecent = false)
+        protected virtual async Task<IList<ReleaseInfo>> FetchReleases(Func<IIndexerRequestGenerator, IndexerPageableRequestChain> pageableRequestChainSelector, bool isRecent = false, IIndexerRequestGenerator singlePageGenerator = null)
         {
             var releases = new List<ReleaseInfo>();
             var url = string.Empty;
-            var minimumBackoff = TimeSpan.FromHours(1);
+            var minimumBackoff = TimeSpan.FromHours(24);
 
             try
             {
-                var generator = GetRequestGenerator();
+                var generator = singlePageGenerator ?? GetRequestGenerator();
                 var parser = GetParser();
 
                 var pageableRequestChain = pageableRequestChainSelector(generator);
@@ -189,7 +189,7 @@ namespace NzbDrone.Core.Indexers
                                 break;
                             }
 
-                            if (!IsFullPage(page))
+                            if (singlePageGenerator != null || !IsFullPage(page))
                             {
                                 break;
                             }
@@ -244,7 +244,7 @@ namespace NzbDrone.Core.Indexers
             }
             catch (TooManyRequestsException ex)
             {
-                var retryTime = ex.RetryAfter != TimeSpan.Zero ? ex.RetryAfter : minimumBackoff;
+                var retryTime = ex.RetryAfter > minimumBackoff ? ex.RetryAfter : minimumBackoff;
                 _indexerStatusService.RecordFailure(Definition.Id, retryTime);
 
                 _logger.Warn("API Request Limit reached for {0}. Disabled for {1}", this, retryTime);
@@ -263,7 +263,7 @@ namespace NzbDrone.Core.Indexers
             }
             catch (RequestLimitReachedException ex)
             {
-                var retryTime = ex.RetryAfter != TimeSpan.Zero ? ex.RetryAfter : minimumBackoff;
+                var retryTime = ex.RetryAfter > minimumBackoff ? ex.RetryAfter : minimumBackoff;
                 _indexerStatusService.RecordFailure(Definition.Id, retryTime);
 
                 _logger.Warn("API Request Limit reached for {0}. Disabled for {1}", this, retryTime);

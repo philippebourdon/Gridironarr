@@ -472,6 +472,19 @@ namespace NzbDrone.Core.Indexers.Newznab
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
+            if (searchCriteria.NflBacklog)
+            {
+                var query = System.Web.HttpUtility.UrlEncode(searchCriteria.EpisodeQueryTitles.Single());
+                var requests = GetPagedRequests(1, Settings.Categories, "search", $"&q={query}").ToList();
+                foreach (var request in requests)
+                {
+                    request.HttpRequest.AllowAutoRedirect = false;
+                }
+
+                pageableRequests.Add(requests);
+                return pageableRequests;
+            }
+
             if (SupportsSearch)
             {
                 foreach (var queryTitle in searchCriteria.EpisodeQueryTitles)

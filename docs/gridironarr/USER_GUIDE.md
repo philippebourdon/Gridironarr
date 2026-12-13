@@ -71,8 +71,9 @@ resolution blocks upgrades. The quality profile still sets the allowed formats
 and cutoff for automatic grabs. Downloaded upgrades wait for review in
 **Activity → Queue** so the original stays intact.
 
-Monitoring permits searches. It does not schedule recurring backlog searches.
-Use **Search Monitored** on a season to search its eligible games.
+Monitoring makes games eligible. **Search Monitored** on a season launches a
+separate, potentially large manual search. For limited recurring searches,
+use the backlog task described below.
 
 For recent games, Gridironarr waits for NFLMeta to report a final. A kickoff,
 a running score or a predicted end time alone cannot start a download.
@@ -91,6 +92,29 @@ With completed handling on, SABnzbd moves normally remove the downloaded
 source after transfer. Seeding torrents retain the source. A file can appear
 at its final name during a cross-volume copy. Wait for completion in Activity.
 For an interrupted copy or a conflict, follow [recovery](RECOVERY.md).
+
+## Scheduled NFL backlog
+
+Under **Settings → Indexers**, show advanced settings and select a Newznab
+indexer. **Scheduled NFL backlog** is off by default. Enable it only when
+automatic search is on and your account has enough API and download allowance
+across all apps. An enabled Usenet client is required.
+
+**System → Tasks → Search monitored NFL backlog** runs every six hours.
+One run uses one participating indexer and one page of results for one game
+date. It checks up to ten eligible games and attempts at most one grab.
+Providers rotate when several are available. Missing games take priority
+over upgrades. The task skips queued games, games without a confirmed or
+historical result and games searched in the past seven days. Manual runs of
+this task share the six-hour cooldown, which persists across restarts.
+
+The task can issue at most four search queries in 24 hours across all
+participating indexers. Grabs, RSS, interactive searches, tests, other tasks
+and other applications may consume additional requests. Gridironarr cannot
+see the total remaining allowance on shared accounts. An HTTP 429 during an
+indexer search or feed check pauses the indexer for at least 24 hours or
+the longer provider Retry-After interval. Keep backlog participation off
+when the available allowance is unknown.
 
 ## Monitoring controls
 

@@ -31,6 +31,13 @@ when validation ends. Use `--keep-running` to leave the validated lab available
 until interrupted; the script prints its loopback URL. Do not expose this lab:
 it uses external authentication mode only on 127.0.0.1 and generated local API keys.
 
+## Backlog integration test
+
+Run `python3 scripts/gridironarr/backlog-smoke.py` after building the host.
+The loopback fixtures check default opt-out, a single date query, HTTP 429
+with a 36-hour Retry-After, restart persistence and a simulated SAB grab.
+Use `--reuse-baseline` with a verified empty baseline for faster runs.
+
 ## Focused tests
 
 ```sh
