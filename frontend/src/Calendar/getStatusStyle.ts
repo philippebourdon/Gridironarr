@@ -7,7 +7,8 @@ function getStatusStyle(
   startTime: moment.Moment,
   endTime: moment.Moment,
   isMonitored: boolean,
-  dateOnly = false
+  dateOnly = false,
+  gameStatus?: string
 ): CalendarStatus {
   const currentTime = moment();
 
@@ -21,6 +22,15 @@ function getStatusStyle(
 
   if (!isMonitored) {
     return 'unmonitored';
+  }
+
+  if (gameStatus) {
+    if (gameStatus === 'inProgress') {
+      return 'onAir';
+    }
+    return gameStatus === 'final' || gameStatus === 'result'
+      ? 'missing'
+      : 'unaired';
   }
 
   if (

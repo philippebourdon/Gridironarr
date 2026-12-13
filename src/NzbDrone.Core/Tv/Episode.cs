@@ -17,6 +17,9 @@ namespace NzbDrone.Core.Tv
 
         public int SeriesId { get; set; }
         public int TvdbId { get; set; }
+        public DateTime? NflScheduleCheckedUtc { get; set; }
+        public DateTime? NflKickoffUtc { get; set; }
+        public string NflGameStatus { get; set; }
         public string NflMetaGameKey { get; set; }
         public string NflMetaFilename { get; set; }
         public int EpisodeFileId { get; set; }

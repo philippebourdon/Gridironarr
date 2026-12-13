@@ -105,7 +105,7 @@ namespace NzbDrone.Core.Notifications.Plex.Server
 
             if (settings.AuthToken.IsNotNullOrWhiteSpace())
             {
-                requestBuilder.AddQueryParam("X-Plex-Token", settings.AuthToken);
+                requestBuilder.SetHeader("X-Plex-Token", settings.AuthToken);
             }
 
             requestBuilder.ResourceUrl = resource;

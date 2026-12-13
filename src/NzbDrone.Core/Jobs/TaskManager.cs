@@ -107,6 +107,12 @@ namespace NzbDrone.Core.Jobs
 
                     new ScheduledTask
                     {
+                        Interval = 15,
+                        TypeName = typeof(MetadataSource.NflMeta.RefreshNflScheduleCommand).FullName
+                    },
+
+                    new ScheduledTask
+                    {
                         Interval = 12 * 60,
                         TypeName = typeof(RefreshSeriesCommand).FullName
                     },

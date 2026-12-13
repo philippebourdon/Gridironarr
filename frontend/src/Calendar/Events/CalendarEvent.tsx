@@ -33,6 +33,8 @@ interface CalendarEventProps {
   airDateUtc: string;
   airDate?: string;
   nflMetaGameKey?: string;
+  nflKickoffUtc?: string;
+  nflGameStatus?: string;
   monitored: boolean;
   unverifiedSceneNumbering?: boolean;
   finaleType?: string;
@@ -91,7 +93,7 @@ function CalendarEvent(props: CalendarEventProps) {
     return null;
   }
 
-  const dateOnly = !!props.nflMetaGameKey;
+  const dateOnly = !!props.nflMetaGameKey && !props.nflKickoffUtc;
   const startTime = moment(getEpisodeDisplayDate(props));
   const endTime = dateOnly
     ? startTime.clone().endOf('day')
@@ -104,7 +106,8 @@ function CalendarEvent(props: CalendarEventProps) {
     startTime,
     endTime,
     isMonitored,
-    dateOnly
+    dateOnly,
+    props.nflMetaGameKey ? props.nflGameStatus ?? 'unknown' : undefined
   );
   const missingAbsoluteNumber =
     series.seriesType === 'anime' && seasonNumber > 0 && !absoluteEpisodeNumber;
@@ -226,6 +229,8 @@ function CalendarEvent(props: CalendarEventProps) {
         <div className={styles.airTime}>
           {dateOnly ? (
             'Kickoff time unavailable'
+          ) : props.nflKickoffUtc ? (
+            formatTime(airDateUtc, timeFormat)
           ) : (
             <>
               {formatTime(airDateUtc, timeFormat)} -{' '}

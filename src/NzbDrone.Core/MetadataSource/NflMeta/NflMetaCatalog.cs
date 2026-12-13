@@ -197,7 +197,7 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
                 EpisodeNumber = episode,
                 AirDate = Date,
                 AirDateUtc = DateTime.SpecifyKind(date, DateTimeKind.Utc),
-                Overview = $"{Title}, {Date}. NFLMeta {Key}. Kickoff time is not supplied by this catalogue.",
+                Overview = $"{Title}, {Date}. NFLMeta {Key}.",
                 Ratings = new Ratings(),
                 Runtime = 180,
                 Monitored = false

@@ -2,12 +2,13 @@ interface EpisodeDate {
   airDate?: string;
   airDateUtc?: string;
   nflMetaGameKey?: string;
+  nflKickoffUtc?: string;
+  nflGameStatus?: string;
 }
 
-// NFLMeta currently supplies a calendar date, not a kickoff timestamp.
-// Keep it timezone-free; native TV timestamps retain their existing behavior.
+// Calendar-only entries keep the published day in every timezone.
 export default function getEpisodeDisplayDate(episode: EpisodeDate) {
-  return episode.nflMetaGameKey && episode.airDate
+  return episode.nflMetaGameKey && !episode.nflKickoffUtc && episode.airDate
     ? episode.airDate
     : episode.airDateUtc;
 }

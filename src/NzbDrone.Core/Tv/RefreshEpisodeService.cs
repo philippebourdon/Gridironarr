@@ -94,8 +94,20 @@ namespace NzbDrone.Core.Tv
                     episodeToUpdate.AiredBeforeEpisodeNumber = episode.AiredBeforeEpisodeNumber;
                     episodeToUpdate.Title = episode.Title ?? "TBA";
                     episodeToUpdate.Overview = episode.Overview;
+                    if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(series.TvdbId) && episodeToUpdate.AirDate != episode.AirDate)
+                    {
+                        episodeToUpdate.NflKickoffUtc = null;
+                        episodeToUpdate.NflGameStatus = null;
+                        episodeToUpdate.NflScheduleCheckedUtc = null;
+                    }
+
                     episodeToUpdate.AirDate = episode.AirDate;
                     episodeToUpdate.AirDateUtc = episode.AirDateUtc;
+                    if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(series.TvdbId))
+                    {
+                        MetadataSource.NflMeta.NflSchedule.RestoreTiming(episodeToUpdate);
+                    }
+
                     episodeToUpdate.Runtime = episode.Runtime;
                     episodeToUpdate.FinaleType = episode.FinaleType;
                     episodeToUpdate.Ratings = episode.Ratings;
@@ -130,7 +142,11 @@ namespace NzbDrone.Core.Tv
             allEpisodes.AddRange(newList);
             allEpisodes.AddRange(updateList);
 
-            AdjustMultiEpisodeAirTime(series, allEpisodes);
+            if (!MetadataSource.NflMeta.NflMetaCatalog.IsSeason(series.TvdbId))
+            {
+                AdjustMultiEpisodeAirTime(series, allEpisodes);
+            }
+
             AdjustDirectToDvdAirDate(series, allEpisodes);
 
             _episodeService.DeleteMany(existingEpisodes);

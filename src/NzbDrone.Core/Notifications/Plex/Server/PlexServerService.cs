@@ -125,6 +125,11 @@ namespace NzbDrone.Core.Notifications.Plex.Server
                 }
             }
 
+            if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(series.TvdbId))
+            {
+                throw new PlexException("No matching NFL library in Plex. Check the mapped library root.");
+            }
+
             _logger.Debug("Unable to find matching section location, updating all TV sections");
 
             foreach (var section in sections)

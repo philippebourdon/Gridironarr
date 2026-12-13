@@ -164,7 +164,8 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             {
                 WithEpisode(90, i, null, null, $"2020-01-0{i}");
                 _xemEpisodes.Last().EpisodeFileId = 0;
-                _xemEpisodes.Last().NflMetaGameKey = $"game-{i}";
+                _xemEpisodes.Last().NflMetaGameKey = $"game-reg-{i}";
+                _xemEpisodes.Last().NflGameStatus = "final";
             }
 
             _xemEpisodes[1].Monitored = false;

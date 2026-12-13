@@ -58,7 +58,7 @@ function CalendarEventGroup({
   const firstEpisode = events[0];
   const lastEpisode = events[events.length - 1];
   const airDateUtc = firstEpisode.airDateUtc;
-  const dateOnly = !!firstEpisode.nflMetaGameKey;
+  const dateOnly = !!firstEpisode.nflMetaGameKey && !firstEpisode.nflKickoffUtc;
   const startTime = moment(getEpisodeDisplayDate(firstEpisode));
   const endTime = dateOnly
     ? startTime.clone().endOf('day')
@@ -106,7 +106,10 @@ function CalendarEventGroup({
     startTime,
     endTime,
     anyMonitored,
-    dateOnly
+    dateOnly,
+    firstEpisode.nflMetaGameKey
+      ? firstEpisode.nflGameStatus ?? 'unknown'
+      : undefined
   );
   const isMissingAbsoluteNumber =
     series.seriesType === 'anime' &&
@@ -212,6 +215,8 @@ function CalendarEventGroup({
         <div className={styles.airTime}>
           {dateOnly ? (
             'Kickoff time unavailable'
+          ) : firstEpisode.nflKickoffUtc ? (
+            formatTime(airDateUtc, timeFormat)
           ) : (
             <>
               {formatTime(airDateUtc, timeFormat)} -{' '}

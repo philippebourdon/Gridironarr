@@ -45,13 +45,16 @@ function createMissingEpisodeIdsSelector() {
     (start, end, episodes, queueDetails) => {
       return episodes.reduce<number[]>((acc, episode) => {
         const date = moment(getEpisodeDisplayDate(episode));
-        const ended = episode.nflMetaGameKey ? date.clone().endOf('day') : date;
+        const completed =
+          episode.nflGameStatus === 'final' ||
+          episode.nflGameStatus === 'result';
 
         if (
           !episode.episodeFileId &&
           date.isSameOrAfter(start) &&
           date.isSameOrBefore(end) &&
-          ended.isBefore(moment()) &&
+          date.isBefore(moment()) &&
+          (!episode.nflMetaGameKey || completed) &&
           !queueDetails.some(
             (details) => !!details.episode && details.episode.id === episode.id
           )

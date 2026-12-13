@@ -67,7 +67,10 @@ namespace NzbDrone.Core.Notifications.Plex.Server
 
         private void UpdateIfEnabled(Series series)
         {
-            _plexTvService.Ping(Settings.AuthToken);
+            if (!MetadataSource.NflMeta.NflMetaCatalog.IsSeason(series.TvdbId))
+            {
+                _plexTvService.Ping(Settings.AuthToken);
+            }
 
             if (Settings.UpdateLibrary)
             {
@@ -90,8 +93,6 @@ namespace NzbDrone.Core.Notifications.Plex.Server
 
         public override ValidationResult Test()
         {
-            _plexTvService.Ping(Settings.AuthToken);
-
             var failures = new List<ValidationFailure>();
 
             failures.AddIfNotNull(_plexServerService.Test(Settings));

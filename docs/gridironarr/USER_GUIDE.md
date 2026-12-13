@@ -38,12 +38,15 @@ unmonitored unless you explicitly change monitoring. When automation is enabled,
 
 ## Dates and kickoff times
 
-NFLMeta currently supplies game dates, not kickoff timestamps. Gridironarr shows
-the published date in game lists, details, and calendar views without shifting it
-into the previous day. **Kickoff time unavailable** means no time was supplied;
-it does not mean the game starts at midnight. Calendar subscriptions use all-day
-events for these games. The calendar does not infer that a game is on air from
-an unknown kickoff time.
+Gridironarr checks NFLMeta for kickoff times in the current and monitored
+seasons. The calendar shows local times. The published game date stays in
+filenames and search queries. Games without a verified kickoff remain all-day
+entries. Calendar subscriptions use an estimated three-hour duration.
+
+The **Refresh NFL schedule and results** task runs every 15 minutes. It checks
+live results around game time and refreshes current schedules every six hours.
+You can run it under **System → Tasks** after monitoring an older season.
+Historical schedules are fetched once unless the catalogue adds or moves a game.
 
 ## Completed downloads: rename and move
 
@@ -54,11 +57,19 @@ using NFLMeta's canonical filename, and moves it into the season's library folde
 The move verifies the destination before deleting the downloaded source. It refuses
 to replace existing NFL recordings; ambiguous matches remain in Queue for review.
 
-Automatic searches consider monitored games with a published date that has
-arrived and no recording. The schedule provides dates without kickoff times.
-A release still has to appear and pass matching and quality checks. An
-interactive search lets you review other games. Gridironarr does not trigger
-a Plex scan.
+Automatic searches require a monitored season, a monitored game and no recording.
+For recent games, Gridironarr waits for NFLMeta to report a final. A kickoff,
+a running score or a predicted end time alone cannot start a download.
+For older games outside the live feed, Gridironarr accepts a published result
+with both scores after two full UTC days following the game date. This is an
+inference, separate from live confirmation. Missing results and mismatched dates
+block automatic searches. Interactive search remains available.
+
+To request a Plex scan after import, add **Plex Media Server** under
+**Settings → Connect**. Enable **On File Import**, **On File Upgrade** and
+**Update Library**. Map the Gridironarr root to the exact Plex library location.
+An imported game requests a scan of its NFL season folder. A missing match
+prevents a scan. Check the mapping and logs if a recording does not appear.
 
 With completed handling on, SABnzbd moves normally remove the downloaded
 source after transfer. Seeding torrents retain the source. A file can appear

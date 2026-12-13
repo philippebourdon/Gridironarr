@@ -199,6 +199,12 @@ namespace NzbDrone.Core.DecisionEngine
 
         private DownloadDecision GetDecisionForReport(RemoteEpisode remoteEpisode, SearchCriteriaBase searchCriteria = null)
         {
+            if (searchCriteria?.InteractiveSearch != true && MetadataSource.NflMeta.NflMetaCatalog.IsSeason(remoteEpisode.Series.TvdbId) &&
+                remoteEpisode.Episodes.Any(e => !MetadataSource.NflMeta.NflSchedule.CanGrab(e, DateTime.UtcNow)))
+            {
+                return new DownloadDecision(remoteEpisode, new DownloadRejection(DownloadRejectionReason.UnknownEpisode, "NFL game completion is unconfirmed."));
+            }
+
             var reasons = Array.Empty<DownloadRejection>();
 
             foreach (var specifications in _specifications.GroupBy(v => v.Priority).OrderBy(v => v.Key))

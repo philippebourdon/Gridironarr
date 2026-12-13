@@ -32,6 +32,8 @@ interface AgendaEventProps {
   airDateUtc: string;
   airDate?: string;
   nflMetaGameKey?: string;
+  nflKickoffUtc?: string;
+  nflGameStatus?: string;
   monitored: boolean;
   unverifiedSceneNumbering?: boolean;
   finaleType?: string;
@@ -74,7 +76,7 @@ function AgendaEvent(props: AgendaEventProps) {
 
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
 
-  const dateOnly = !!props.nflMetaGameKey;
+  const dateOnly = !!props.nflMetaGameKey && !props.nflKickoffUtc;
   const startTime = moment(getEpisodeDisplayDate(props));
   const endTime = dateOnly
     ? startTime.clone().endOf('day')
@@ -87,7 +89,8 @@ function AgendaEvent(props: AgendaEventProps) {
     startTime,
     endTime,
     isMonitored,
-    dateOnly
+    dateOnly,
+    props.nflMetaGameKey ? props.nflGameStatus ?? 'unknown' : undefined
   );
   const missingAbsoluteNumber =
     series.seriesType === 'anime' && seasonNumber > 0 && !absoluteEpisodeNumber;
@@ -119,6 +122,8 @@ function AgendaEvent(props: AgendaEventProps) {
           <div className={styles.time}>
             {dateOnly ? (
               'Kickoff time unavailable'
+            ) : props.nflKickoffUtc ? (
+              formatTime(airDateUtc, timeFormat)
             ) : (
               <>
                 {formatTime(airDateUtc, timeFormat)} -{' '}

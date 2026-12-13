@@ -106,7 +106,7 @@ function MissingRow(props) {
               <RelativeDateCell
                 key={name}
                 date={getEpisodeDisplayDate(props)}
-                dateOnly={!!props.nflMetaGameKey}
+                dateOnly={!!props.nflMetaGameKey && !props.nflKickoffUtc}
               />
             );
           }
@@ -169,6 +169,7 @@ MissingRow.propTypes = {
   unverifiedSceneNumbering: PropTypes.bool.isRequired,
   airDateUtc: PropTypes.string.isRequired,
   nflMetaGameKey: PropTypes.string,
+  nflKickoffUtc: PropTypes.string,
   lastSearchTime: PropTypes.string,
   title: PropTypes.string.isRequired,
   isSelected: PropTypes.bool,

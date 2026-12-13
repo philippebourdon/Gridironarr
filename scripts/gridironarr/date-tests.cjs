@@ -22,6 +22,8 @@ for (const zone of ['America/New_York', 'America/Los_Angeles', 'UTC', 'Pacific/A
   const nfl = { airDate: '2026-09-13', airDateUtc: '2026-09-13T00:00:00Z', nflMetaGameKey: 'game-reg-22775' };
   assert.equal(moment(getDate(nfl)).format('YYYY-MM-DD'), '2026-09-13', zone);
   assert.equal(getDate({ airDate: nfl.airDate, airDateUtc: nfl.airDateUtc }), nfl.airDateUtc);
+  const timed = { ...nfl, nflKickoffUtc: "2026-09-14T00:00:00Z", airDateUtc: "2026-09-14T00:00:00Z" };
+  assert.equal(getDate(timed), timed.nflKickoffUtc, zone);
   const day = moment(getDate(nfl));
   const originalNow = moment.now;
   moment.now = () => day.clone().hour(12).valueOf();

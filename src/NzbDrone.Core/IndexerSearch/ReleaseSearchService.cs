@@ -171,7 +171,7 @@ namespace NzbDrone.Core.IndexerSearch
             {
                 // Even an explicitly triggered automatic search can only grab missing, followed games.
                 episodes = episodes.Where(e => series.Monitored && e.Monitored && !e.HasFile &&
-                                               e.AirDateUtc <= DateTime.UtcNow && !string.IsNullOrWhiteSpace(e.NflMetaGameKey))
+                                               NflSchedule.CanGrab(e, DateTime.UtcNow))
                                    .ToList();
             }
 

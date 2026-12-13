@@ -76,7 +76,7 @@ namespace Sonarr.Api.V3.Calendar
                 occurrence.Description = episode.Overview;
                 occurrence.Categories = new List<string>() { series.Network };
 
-                if (episode.NflMetaGameKey.IsNotNullOrWhiteSpace() &&
+                if (!episode.NflKickoffUtc.HasValue && episode.NflMetaGameKey.IsNotNullOrWhiteSpace() &&
                     DateTime.TryParseExact(episode.AirDate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var gameDate))
                 {
                     occurrence.Start = new CalDateTime(gameDate) { HasTime = false };

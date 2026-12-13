@@ -44,6 +44,7 @@ browser analytics. Local application logs can still contain private information.
 | Destination | Purpose and data |
 | --- | --- |
 | `plex.nflmeta.org` | A saved key authenticates catalogue requests. The app can also fetch artwork by its NFLMeta artwork identifier. |
+| `nflmeta.org` | The saved NFLMeta key authenticates paginated games and live scores requests. These count toward API usage. |
 | Configured indexers | Searches can send team names, game dates and search filters. RSS and release downloads use the configured provider credentials. |
 | Configured download clients | The app submits selected releases, polls queues and reads completion details, including local paths. |
 | Optional integrations | Notifications, lists, proxies and other services receive the data required by their enabled features. Review each service before enabling it. |

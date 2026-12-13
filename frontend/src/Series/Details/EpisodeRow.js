@@ -186,7 +186,7 @@ class EpisodeRow extends Component {
                 <RelativeDateCell
                   key={name}
                   date={getEpisodeDisplayDate(this.props)}
-                  dateOnly={!!this.props.nflMetaGameKey}
+                  dateOnly={!!this.props.nflMetaGameKey && !this.props.nflKickoffUtc}
                 />
               );
             }
@@ -400,6 +400,7 @@ EpisodeRow.propTypes = {
   sceneAbsoluteEpisodeNumber: PropTypes.number,
   airDateUtc: PropTypes.string,
   nflMetaGameKey: PropTypes.string,
+  nflKickoffUtc: PropTypes.string,
   runtime: PropTypes.number,
   finaleType: PropTypes.string,
   title: PropTypes.string.isRequired,

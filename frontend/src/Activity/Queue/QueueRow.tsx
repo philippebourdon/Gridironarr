@@ -255,7 +255,7 @@ function QueueRow(props: QueueRowProps) {
               <RelativeDateCell
                 key={name}
                 date={getEpisodeDisplayDate(episode)}
-                dateOnly={!!episode.nflMetaGameKey}
+                dateOnly={!!episode.nflMetaGameKey && !episode.nflKickoffUtc}
               />
             );
           }

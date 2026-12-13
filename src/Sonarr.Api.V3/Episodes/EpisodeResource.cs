@@ -15,6 +15,8 @@ namespace Sonarr.Api.V3.Episodes
     {
         public int SeriesId { get; set; }
         public int TvdbId { get; set; }
+        public DateTime? NflKickoffUtc { get; set; }
+        public string NflGameStatus { get; set; }
         public string NflMetaGameKey { get; set; }
         public string NflMetaFilename { get; set; }
         public int EpisodeFileId { get; set; }
@@ -61,6 +63,8 @@ namespace Sonarr.Api.V3.Episodes
 
                 SeriesId = model.SeriesId,
                 TvdbId = model.TvdbId,
+                NflKickoffUtc = model.NflKickoffUtc,
+                NflGameStatus = model.NflGameStatus,
                 NflMetaGameKey = model.NflMetaGameKey,
                 NflMetaFilename = model.NflMetaFilename,
                 EpisodeFileId = model.EpisodeFileId,

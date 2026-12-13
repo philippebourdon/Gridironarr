@@ -9,6 +9,8 @@ interface Episode extends ModelBase {
   episodeNumber: number;
   airDate: string;
   nflMetaGameKey?: string;
+  nflKickoffUtc?: string;
+  nflGameStatus?: string;
   airDateUtc?: string;
   lastSearchTime?: string;
   runtime: number;
