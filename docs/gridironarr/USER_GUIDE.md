@@ -39,8 +39,8 @@ unmonitored unless you explicitly change monitoring. When automation is enabled,
 ## Dates and kickoff times
 
 Gridironarr checks NFLMeta for kickoff times in the current and monitored
-seasons. The calendar shows local times. The published game date stays in
-filenames and search queries. Games without a verified kickoff remain all-day
+seasons. The calendar shows local times. The published game date determines
+filenames and release matching. Games without a verified kickoff remain all-day
 entries. Calendar subscriptions use an estimated three-hour duration.
 
 From August through February, **Refresh NFL schedule and results** checks
@@ -99,6 +99,32 @@ source after transfer. Seeding torrents retain the source. A file can appear
 at its final name during a cross-volume copy. Wait for completion in Activity.
 For an interrupted copy or a conflict, follow [recovery](RECOVERY.md).
 
+## Interactive search results
+
+Open **View game → Search** to find releases for one matchup. A week search
+can return any game in that week. Both views exclude unrelated games before
+displaying results.
+
+For example, **NFL 2025 · 90×02** is Green Bay Packers at Chicago Bears on
+**January 10, 2026**. The season label is 2025, but the search uses the
+calendar year of the game. OMG and NZB.life receive `NFL 2026 Packers Bears`.
+Gridironarr then checks the exact published date and both teams locally.
+
+| Example release title | What appears in a 90×02 search |
+| --- | --- |
+| `NFL.2026.01.10.Packers.vs.Bears.1080p.WEB` | Matching release |
+| `NFL.2026.01.10.CHI.at.GB.720p.HDTV` | Matching release, even with reversed abbreviations |
+| `NFL.2026.01.10.Rams.vs.Panthers.1080p.HDTV` | Hidden because the matchup differs |
+| `NFL.2026.01.11.Packers.vs.Bears.1080p.WEB` | Hidden because the date differs |
+| `NFL.2026.01.10.Packers.vs.Bears.Highlights` | Hidden because it is a highlights edition |
+
+A matching release can still show a rejection reason, such as the same
+resolution as an existing recording. **No results found** means no matching
+release remained in the returned candidates. Each OMG or NZB.life query
+reads one page, so an empty list does not establish that a recording is
+unavailable everywhere. If a filter hides results, select **All**. If the
+search is paused, follow the warning and wait for the indicated cooldown.
+
 ## Scheduled NFL backlog
 
 Under **Settings → Indexers**, show advanced settings and select a Newznab
@@ -121,16 +147,20 @@ task waits without marking games searched. HTTP 429 from OMG or NZB.life
 pauses requests to both for at least 24 hours, respecting longer Retry-After
 intervals. Other opted-in providers may have their own limits.
 
-### Interactive searches and the OMG and NZB.life background limit
+## OMG and NZB.life request limits
 
-Interactive game searches ask OMG and NZB.life for both team nicknames
-and the year of the game. Week searches use one query per distinct date.
-Each query fetches one page per enabled indexer. Results must match both
-teams and the exact NFLMeta date of a requested game. Matching releases
-can still show quality or other rejection reasons. These searches and grabs selected
-from their results can run when the background budget is full. They still
-use provider quota and obey the HTTP 429 pause. A paused search displays
-a warning and leaves the last search time unchanged.
+| Action | Requests per enabled indexer | Counts toward the shared 50 |
+| --- | --- | --- |
+| Interactive game search | One query for both teams and the game year | No |
+| Interactive week search | One query per distinct game date | No |
+| Grab selected from interactive results | Direct NZB download | No |
+| RSS sync | One or more feed pages | Yes |
+| Scheduled backlog | One date on one participating indexer per run, plus any grabs | Yes |
+| **Search Monitored** | Can issue many automatic queries | Yes |
+
+Interactive searches and grabs still use provider quota. They can run when
+the background budget is full. An HTTP 429 pause applies to both kinds of
+traffic. A fully blocked search leaves the last search time unchanged.
 
 Gridironarr allows 50 background requests in a rolling 24 hours across
 `omgwtfnzbs.org` and `nzb.life`, including their subdomains. Each RSS page,

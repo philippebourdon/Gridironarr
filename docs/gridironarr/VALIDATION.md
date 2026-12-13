@@ -1,4 +1,28 @@
-# First isolated workflow validation
+# Gridironarr validation history
+
+## December 2026 search validation
+
+Verified December 13, 2026 UTC for preview build `0b76e887f`. The Linux
+backend built with zero warnings or errors and 233 focused tests passed.
+The following checks used isolated providers and disposable application data.
+
+| Check | Observed result |
+| --- | --- |
+| Replay the 16 release titles returned for 2025 90×02 | All 16 were unrelated and the interactive results were empty. |
+| Add two exact Packers–Bears releases, a wrong-date copy and highlights | Only the two exact releases mapped to 90×02. |
+| Search a game and a single-date week at 50/50 background calls | Each search made one query to the simulated indexer. A manual grab succeeded. |
+| Simulate a provider cooldown | The API reported the pause without another request or timestamp change. |
+| Restart the isolated container with a full counter | The next background request remained blocked. |
+
+The replay used recorded titles and synthetic matches. It did not establish
+whether either provider currently carries the game. The live preview passed
+its health check with the existing request history intact. No live indexer
+query was issued for deployment verification.
+
+See [development checks](DEVELOPMENT.md) for the local harness. The earlier
+validation records below apply to their respective builds.
+
+## First isolated workflow validation
 
 Verified September 16, 2026 UTC against the pinned Sonarr v4.0.19.2979 fork.
 

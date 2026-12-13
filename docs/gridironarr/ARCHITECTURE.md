@@ -88,18 +88,31 @@ round labels use `Divis. Round` and `Conf. Champ` without changing stored slots.
 
 ### Interactive indexer queries
 
-NFL game searches use broadcast year plus both team nicknames, in both team
-orders, with canonical abbreviation alternatives. They do not require literal
-`at`, full city names, or exact date punctuation in the indexer query. Returned
-candidates must match both teams and the exact published NFLMeta date.
-The matcher rejects conflicting dates and unsupported editions. A late game
-uses its schedule date even if its kickoff falls on the next UTC day.
+For NFL single-game searches, `ReleaseSearchService.SearchNfl` sets
+`NflSingleGame`. `NflMetaSearchQueries.Game` generates the game year and both
+nicknames, followed by reversed and abbreviation variants where available.
+The interactive Newznab path for OMG and NZB.life sends only the first
+variant. Week searches send each distinct published date once. These paths
+fetch one page per query without a separate capabilities request.
 
-Week and playoff searches query each distinct broadcast date once through
-Newznab text search. Week and playoff slots identify the game within the
-catalogue. Gridironarr rechecks the selected game against the database before
-submitting a download. The tracked release and recording filename must agree
-during import.
+`NflMetaReleaseParser` requires one unambiguous game with both teams and
+the exact published date. `SearchNfl` filters interactive decisions to one
+mapped episode in the requested set before deduplicating by release GUID.
+This excludes unrelated releases from the results and manual grab cache
+while preserving quality rejection reasons for real matches. The download
+service rechecks the selected game. The tracked release and recording
+filename must agree during import.
+
+For RSS, `DownloadDecisionMaker` loads monitored games from monitored NFL
+seasons once per batch when it encounters an NFL title. `MapFeed` uses
+the same matchup parser. Passing null search criteria preserves RSS rules
+for monitoring, history and delays. Matching adds no indexer requests.
+
+`IndexerBudgetInterceptor` checks the shared HTTP 429 pause for both
+interactive and background traffic. Only background calls reserve a slot
+in the rolling 24-hour history. The interactive request flag is set on
+individual queries and on NZB grabs from interactive results. Bulk searches
+remain metered. See [request limits](USER_GUIDE.md#omg-and-nzblife-request-limits).
 
 Opening an NFL week search also migrates the inherited/saved `season-pack`
 filter to `all`: a week is a group of individual games, not a TV season pack.

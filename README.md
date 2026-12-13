@@ -33,6 +33,10 @@ Seeing every game in the season is schedule metadata, not a request to download
 the season. Only the game you selected is monitored until you explicitly change
 monitoring settings.
 
+See [interactive search results](docs/gridironarr/USER_GUIDE.md#interactive-search-results)
+for matchup examples, search warnings and the difference between manual
+searches and the [scheduled backlog](docs/gridironarr/USER_GUIDE.md#scheduled-nfl-backlog).
+
 ### Development
 
 Use the [development guide](docs/gridironarr/DEVELOPMENT.md) and
