@@ -71,6 +71,12 @@ resolution blocks upgrades. The quality profile still sets the allowed formats
 and cutoff for automatic grabs. Downloaded upgrades wait for review in
 **Activity → Queue** so the original stays intact.
 
+With RSS enabled, Gridironarr matches new releases labeled NFL against
+the local schedule for all monitored seasons, including January and February
+playoffs. It applies the same team, date, completion and resolution checks
+as automatic searches. This matching uses no additional indexer queries.
+Older posts outside the feed still require a search.
+
 Monitoring makes games eligible. **Search Monitored** on a season launches a
 separate, potentially large manual search. For limited recurring searches,
 use the backlog task described below.

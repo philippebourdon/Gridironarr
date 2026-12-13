@@ -14,6 +14,33 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
     {
         public static ParsedEpisodeInfo Parse(string title, Series series, IEnumerable<Episode> games)
         {
+            var game = FindGame(title, games);
+            return game == null ? null : Describe(title, series, game);
+        }
+
+        internal static bool IsNflTitle(string title) =>
+            title != null && Regex.IsMatch(title, @"(?<![a-z0-9])nfl(?![a-z0-9])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+        internal static RemoteEpisode MapFeed(string title, IEnumerable<Episode> games)
+        {
+            var game = FindGame(title, games);
+            if (game == null)
+            {
+                return null;
+            }
+
+            var parsed = Describe(title, game.Series, game);
+            return new RemoteEpisode
+            {
+                Series = game.Series,
+                Episodes = new List<Episode> { game },
+                ParsedEpisodeInfo = parsed,
+                Languages = parsed.Languages
+            };
+        }
+
+        private static Episode FindGame(string title, IEnumerable<Episode> games)
+        {
             if (string.IsNullOrWhiteSpace(title))
             {
                 return null;
@@ -35,15 +62,14 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
                 return null;
             }
 
-            var matches = games.Where(e => e.NflMetaGameKey != null &&
-                DateTime.TryParseExact(e.AirDate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day) &&
-                day == dates[0] && TeamsMatch(normalized, e)).ToList();
-            if (matches.Count != 1)
-            {
-                return null;
-            }
+            var day = dates[0].Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            var matches = games.Where(e => e.AirDate == day && !string.IsNullOrWhiteSpace(e.NflMetaGameKey) &&
+                !string.IsNullOrWhiteSpace(e.NflMetaFilename) && TeamsMatch(normalized, e)).Take(2).ToList();
+            return matches.Count == 1 ? matches[0] : null;
+        }
 
-            var game = matches[0];
+        private static ParsedEpisodeInfo Describe(string title, Series series, Episode game)
+        {
             return new ParsedEpisodeInfo
             {
                 SeriesTitle = series.Title,

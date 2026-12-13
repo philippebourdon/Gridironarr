@@ -36,6 +36,9 @@ it uses external authentication mode only on 127.0.0.1 and generated local API k
 Run `python3 scripts/gridironarr/backlog-smoke.py` after building the host.
 The loopback fixtures check default opt-out, a single date query, HTTP 429
 with a 36-hour Retry-After, restart persistence and a simulated SAB grab.
+Run the same script with `--rss` to verify that one feed containing an
+exact game, a wrong team, highlights and two wrong dates produces only the
+exact grab with automatic search disabled.
 Use `--reuse-baseline` with a verified empty baseline for faster runs.
 
 ## Focused tests

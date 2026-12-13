@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using FizzWare.NBuilder;
@@ -8,8 +9,10 @@ using NzbDrone.Core.DataAugmentation.Scene;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.IndexerSearch.Definitions;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 using NzbDrone.Test.Common;
@@ -71,6 +74,74 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         private void GivenSpecifications(params Mock<IDownloadDecisionEngineSpecification>[] mocks)
         {
             Mocker.SetConstant<IEnumerable<IDownloadDecisionEngineSpecification>>(mocks.Select(c => c.Object));
+        }
+
+        private Episode GivenPlayoff()
+        {
+            GivenSpecifications(_pass1);
+            var season = new Series { Id = 1, TvdbId = -2025, Title = "NFL 2025", Monitored = true };
+            var game = new Episode
+            {
+                SeriesId = 1,
+                Id = 42,
+                Monitored = true,
+                AirDate = "2026-01-17",
+                AirDateUtc = new DateTime(2026, 1, 17, 0, 0, 0, DateTimeKind.Utc),
+                Title = "Buffalo Bills at Denver Broncos",
+                NflGameStatus = "result",
+                NflMetaGameKey = "game-post-42",
+                NflMetaFilename = "NFL 2025 - S90E01 - 2026-01-17 - BUF at DEN.mkv"
+            };
+            Mocker.GetMock<ISeriesService>().Setup(s => s.GetAllSeries()).Returns(new List<Series>
+            {
+                season,
+                new Series { Id = 2, TvdbId = -2024, Monitored = false },
+                new Series { Id = 3, TvdbId = 1234, Monitored = true }
+            });
+            Mocker.GetMock<IEpisodeService>().Setup(e => e.GetEpisodeBySeries(1)).Returns(new List<Episode> { game });
+            return game;
+        }
+
+        [Test]
+        public void nfl_feed_maps_playoffs_once_per_batch_and_preserves_rss_rules()
+        {
+            var game = GivenPlayoff();
+            var reports = new List<ReleaseInfo>
+            {
+                new ReleaseInfo { Title = "NFL.2026.01.17.Broncos.vs.Bills.1080p.WEB" },
+                new ReleaseInfo { Title = "NFL.2026.01.18.Broncos.vs.Bills.1080p.WEB" },
+                new ReleaseInfo { Title = "NFL.2026.01.17.Broncos.vs.Ravens.1080p.WEB" },
+                new ReleaseInfo { Title = "NFL.2026.01.17.BUF.at.DEN.Highlights.1080p.WEB" }
+            };
+
+            var decisions = Subject.GetRssDecision(reports);
+            Assert.That(decisions, Has.Count.EqualTo(4));
+            Assert.That(decisions.All(d => d.RemoteEpisode.ParsedEpisodeInfo != null), Is.True);
+            var match = decisions.Single(d => d.Approved).RemoteEpisode;
+            Assert.That(match.Episodes.Single(), Is.SameAs(game));
+            Assert.That(match.Series.TvdbId, Is.EqualTo(-2025));
+            Assert.That(match.ReleaseSource, Is.EqualTo(ReleaseSourceType.Rss));
+            _pass1.Verify(s => s.IsSatisfiedBy(match, null), Times.Once());
+            Mocker.GetMock<IEpisodeService>().Verify(s => s.GetEpisodeBySeries(It.IsAny<int>()), Times.Once());
+            Mocker.GetMock<IParsingService>().VerifyNoOtherCalls();
+        }
+
+        [Test]
+        public void nfl_feed_rechecks_monitoring_completion_and_existing_resolution()
+        {
+            var game = GivenPlayoff();
+            var reports = new List<ReleaseInfo> { new ReleaseInfo { Title = "NFL.2026.01.17.BUF.at.DEN.1080p.WEB" } };
+            game.Monitored = false;
+            Assert.That(Subject.GetRssDecision(reports).Single().Rejected, Is.True);
+            game.Monitored = true;
+            game.NflGameStatus = "inProgress";
+            Assert.That(Subject.GetRssDecision(reports).Single().Rejected, Is.True);
+            game.NflGameStatus = "final";
+            game.EpisodeFileId = 4;
+            game.EpisodeFile = new EpisodeFile { Quality = new QualityModel(Quality.HDTV1080p) };
+            Assert.That(Subject.GetRssDecision(reports).Single().Rejected, Is.True);
+            game.EpisodeFile.Value.Quality = new QualityModel(Quality.HDTV720p);
+            Assert.That(Subject.GetRssDecision(reports).Single().Approved, Is.True);
         }
 
         [Test]

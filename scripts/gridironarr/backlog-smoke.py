@@ -15,6 +15,8 @@ import smoke
 class Provider(smoke.Fixture):
     def do_GET(self):
         query = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+        if self.path.startswith('/download'):
+            self.server.state.setdefault('downloads_requested', []).append(query['id'])
         if 't' in query:
             self.server.state['requests'].append(query)
         if query.get('t') == ['search'] and self.server.state['limited']:
@@ -28,6 +30,7 @@ class Provider(smoke.Fixture):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--reuse-baseline', action='store_true')
+    parser.add_argument('--rss', action='store_true')
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(dir=smoke.ROOT / '_temp') as temp:
         root = Path(temp)
@@ -48,7 +51,7 @@ def main():
             lab.api('rootfolder', {'path': str(root / 'library')})
             indexer = smoke.configure_provider(lab, 'indexer', 'Newznab',
                                                {'baseUrl': f'http://127.0.0.1:{provider.server_port}', 'apiKey': 'fixture-key', 'categories': [5040]},
-                                               enableRss=False, enableAutomaticSearch=True, enableInteractiveSearch=True)
+                                               enableRss=args.rss, enableAutomaticSearch=not args.rss, enableInteractiveSearch=True)
             smoke.configure_provider(lab, 'downloadclient', 'Sabnzbd',
                                      {'host': '127.0.0.1', 'port': provider.server_port, 'apiKey': 'fixture-key', 'tvCategory': 'gridironarr'},
                                      enable=True, removeCompletedDownloads=False, removeFailedDownloads=False)
@@ -61,6 +64,12 @@ def main():
             with sqlite3.connect(lab.appdata / 'sonarr.db') as db:
                 db.execute("UPDATE Episodes SET NflGameStatus='final'")
             state['requests'].clear()
+            if args.rss:
+                lab.command('RssSync')
+                assert state['submitted'] == 1 and state.get('downloads_requested') == [['0']], state
+                assert len(state['requests']) == 1 and 'q' not in state['requests'][0], state['requests']
+                print('One RSS feed, one exact game grab, no targeted search.', flush=True)
+                return
             lab.command('SearchNflBacklog')
             assert not state['requests'] and not state['submitted']
             print('Opted out by default. No backlog requests.', flush=True)

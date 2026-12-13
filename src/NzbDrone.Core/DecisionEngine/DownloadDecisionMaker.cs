@@ -10,8 +10,10 @@ using NzbDrone.Core.DataAugmentation.Scene;
 using NzbDrone.Core.DecisionEngine.Specifications;
 using NzbDrone.Core.Download.Aggregation;
 using NzbDrone.Core.IndexerSearch.Definitions;
+using NzbDrone.Core.MetadataSource.NflMeta;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.DecisionEngine
 {
@@ -28,6 +30,8 @@ namespace NzbDrone.Core.DecisionEngine
         private readonly ICustomFormatCalculationService _formatCalculator;
         private readonly IRemoteEpisodeAggregationService _aggregationService;
         private readonly ISceneMappingService _sceneMappingService;
+        private readonly ISeriesService _series;
+        private readonly IEpisodeService _episodes;
         private readonly Logger _logger;
 
         public DownloadDecisionMaker(IEnumerable<IDownloadDecisionEngineSpecification> specifications,
@@ -35,6 +39,8 @@ namespace NzbDrone.Core.DecisionEngine
                                      ICustomFormatCalculationService formatService,
                                      IRemoteEpisodeAggregationService aggregationService,
                                      ISceneMappingService sceneMappingService,
+                                     ISeriesService series,
+                                     IEpisodeService episodes,
                                      Logger logger)
         {
             _specifications = specifications;
@@ -42,6 +48,8 @@ namespace NzbDrone.Core.DecisionEngine
             _formatCalculator = formatService;
             _aggregationService = aggregationService;
             _sceneMappingService = sceneMappingService;
+            _series = series;
+            _episodes = episodes;
             _logger = logger;
         }
 
@@ -55,6 +63,18 @@ namespace NzbDrone.Core.DecisionEngine
             return GetDecisions(reports, false, searchCriteriaBase).ToList();
         }
 
+        private IEnumerable<Episode> MonitoredGames()
+        {
+            foreach (var season in _series.GetAllSeries().Where(s => s.Monitored && NflMetaCatalog.IsSeason(s.TvdbId)))
+            {
+                foreach (var game in _episodes.GetEpisodeBySeries(season.Id).Where(e => e.Monitored))
+                {
+                    game.Series = season;
+                    yield return game;
+                }
+            }
+        }
+
         private IEnumerable<DownloadDecision> GetDecisions(List<ReleaseInfo> reports, bool pushedRelease, SearchCriteriaBase searchCriteria = null)
         {
             if (reports.Any())
@@ -66,6 +86,8 @@ namespace NzbDrone.Core.DecisionEngine
                 _logger.ProgressInfo("No results found");
             }
 
+            // Load the local schedule at most once per feed batch, and only for NFL releases.
+            var games = new Lazy<List<Episode>>(() => MonitoredGames().ToList());
             var reportNumber = 1;
 
             foreach (var report in reports)
@@ -76,12 +98,24 @@ namespace NzbDrone.Core.DecisionEngine
 
                 try
                 {
-                    var footballSearch = searchCriteria?.Series != null && MetadataSource.NflMeta.NflMetaCatalog.IsSeason(searchCriteria.Series.TvdbId);
-                    var parsedEpisodeInfo = footballSearch
-                        ? MetadataSource.NflMeta.NflMetaReleaseParser.Parse(report.Title, searchCriteria.Series, searchCriteria.Episodes)
-                        : Parser.Parser.ParseTitle(report.Title);
+                    var footballSearch = searchCriteria?.Series != null && NflMetaCatalog.IsSeason(searchCriteria.Series.TvdbId);
+                    var footballFeed = searchCriteria == null && NflMetaReleaseParser.IsNflTitle(report.Title);
+                    var feedMatch = footballFeed ? NflMetaReleaseParser.MapFeed(report.Title, games.Value) : null;
+                    ParsedEpisodeInfo parsedEpisodeInfo;
+                    if (footballFeed)
+                    {
+                        parsedEpisodeInfo = feedMatch?.ParsedEpisodeInfo;
+                    }
+                    else if (footballSearch)
+                    {
+                        parsedEpisodeInfo = NflMetaReleaseParser.Parse(report.Title, searchCriteria.Series, searchCriteria.Episodes);
+                    }
+                    else
+                    {
+                        parsedEpisodeInfo = Parser.Parser.ParseTitle(report.Title);
+                    }
 
-                    if (!footballSearch && (parsedEpisodeInfo == null || parsedEpisodeInfo.IsPossibleSpecialEpisode))
+                    if (!footballFeed && !footballSearch && (parsedEpisodeInfo == null || parsedEpisodeInfo.IsPossibleSpecialEpisode))
                     {
                         var specialEpisodeInfo = _parsingService.ParseSpecialEpisodeTitle(parsedEpisodeInfo, report.Title, report.TvdbId, report.TvRageId, report.ImdbId, searchCriteria);
 
@@ -93,7 +127,7 @@ namespace NzbDrone.Core.DecisionEngine
 
                     if (parsedEpisodeInfo != null && !parsedEpisodeInfo.SeriesTitle.IsNullOrWhiteSpace())
                     {
-                        var remoteEpisode = _parsingService.Map(parsedEpisodeInfo, report.TvdbId, report.TvRageId, report.ImdbId, searchCriteria);
+                        var remoteEpisode = feedMatch ?? _parsingService.Map(parsedEpisodeInfo, report.TvdbId, report.TvRageId, report.ImdbId, searchCriteria);
                         remoteEpisode.Release = report;
 
                         if (remoteEpisode.Series == null)
@@ -127,7 +161,7 @@ namespace NzbDrone.Core.DecisionEngine
                         }
                     }
 
-                    if (searchCriteria != null)
+                    if (searchCriteria != null || footballFeed)
                     {
                         if (parsedEpisodeInfo == null)
                         {
@@ -147,7 +181,10 @@ namespace NzbDrone.Core.DecisionEngine
                                 Languages = parsedEpisodeInfo.Languages
                             };
 
-                            decision = new DownloadDecision(remoteEpisode, new DownloadRejection(DownloadRejectionReason.UnableToParse, "Unable to parse release"));
+                            var rejection = footballFeed
+                                ? new DownloadRejection(DownloadRejectionReason.WrongEpisode, "No unique monitored NFL game matches this broadcast title, both teams and exact date.")
+                                : new DownloadRejection(DownloadRejectionReason.UnableToParse, "Unable to parse release");
+                            decision = new DownloadDecision(remoteEpisode, rejection);
                         }
                     }
                 }
@@ -199,15 +236,15 @@ namespace NzbDrone.Core.DecisionEngine
 
         private DownloadDecision GetDecisionForReport(RemoteEpisode remoteEpisode, SearchCriteriaBase searchCriteria = null)
         {
-            if (MetadataSource.NflMeta.NflMetaCatalog.IsSeason(remoteEpisode.Series.TvdbId))
+            if (NflMetaCatalog.IsSeason(remoteEpisode.Series.TvdbId))
             {
-                var reason = MetadataSource.NflMeta.NflMetaReleaseParser.Rejection(remoteEpisode.Series, remoteEpisode.Episodes, remoteEpisode.Release.Title);
+                var reason = NflMetaReleaseParser.Rejection(remoteEpisode.Series, remoteEpisode.Episodes, remoteEpisode.Release.Title);
                 if (reason != null)
                 {
                     return new DownloadDecision(remoteEpisode, new DownloadRejection(DownloadRejectionReason.WrongEpisode, reason));
                 }
 
-                if (searchCriteria?.InteractiveSearch != true && remoteEpisode.Episodes.Any(e => !MetadataSource.NflMeta.NflSchedule.CanGrab(e, DateTime.UtcNow)))
+                if (searchCriteria?.InteractiveSearch != true && remoteEpisode.Episodes.Any(e => !NflSchedule.CanGrab(e, DateTime.UtcNow)))
                 {
                     return new DownloadDecision(remoteEpisode, new DownloadRejection(DownloadRejectionReason.UnknownEpisode, "NFL game completion is unconfirmed."));
                 }
