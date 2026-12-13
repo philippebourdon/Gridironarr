@@ -52,6 +52,17 @@ class Fixture(BaseHTTPRequestHandler):
         args = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
         mode = args.get('mode', [''])[0]
         state = self.server.state
+        path = urllib.parse.urlparse(self.path).path
+        if path == '/identity':
+            return self.send({'MediaContainer': {'version': '1.41.0.1234-test'}})
+        if path == '/library/sections':
+            return self.send({'MediaContainer': {'Directory': [
+                {'key': '4', 'type': 'show', 'Location': [{'path': '/tv/Main'}]},
+                {'key': '56', 'type': 'show', 'Location': [{'path': '/tv/NFL'}]}
+            ]}})
+        if path.startswith('/library/sections/'):
+            state['scans'].append((path, args.get('path')))
+            return self.send({})
         if mode:
             state['calls'].append(mode)
             if mode == 'version':
@@ -258,7 +269,7 @@ def main():
     video_input = 'color=c=blue:size=1280x720:rate=1' if options.automatic_import else 'testsrc2=size=1280x720:rate=30'
     subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', video_input, '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=48000', '-t', str(duration), '-c:v', 'libx264', '-preset', 'ultrafast', '-c:a', 'pcm_s16le' if options.reliability else 'aac', str(video)], check=True)
     fixture = ThreadingHTTPServer(('127.0.0.1', 0), Fixture)
-    fixture.state = dict(downloads=downloads, video=video, video_size=video.stat().st_size, submitted=0, complete=False, calls=[], queries=[])
+    fixture.state = dict(downloads=downloads, video=video, video_size=video.stat().st_size, submitted=0, complete=False, calls=[], queries=[], scans=[])
     threading.Thread(target=fixture.serve_forever, daemon=True).start()
     lab = Lab(directory, free_port(), options.reuse_baseline)
     print('Lab artifacts:', directory, flush=True)
@@ -283,6 +294,10 @@ def main():
         lab.api('config/downloadclient', config, 'PUT')
         indexer = configure_provider(lab, 'indexer', 'Newznab', {'baseUrl': f'http://127.0.0.1:{fixture.server_port}', 'apiPath': '/api', 'apiKey': 'fixture-key', 'categories': [5040]}, enableRss=False, enableAutomaticSearch=options.reliability, enableInteractiveSearch=True)
         configure_provider(lab, 'downloadclient', 'Sabnzbd', {'host': '127.0.0.1', 'port': fixture.server_port, 'apiKey': 'fixture-key', 'tvCategory': 'gridironarr'}, enable=True, removeCompletedDownloads=False, removeFailedDownloads=False)
+        if options.automatic_import:
+            configure_provider(lab, 'notification', 'PlexServer',
+                               {'host': '127.0.0.1', 'port': fixture.server_port, 'updateLibrary': True,
+                                'mapFrom': str(library), 'mapTo': '/tv/NFL'}, onDownload=True, onUpgrade=True)
         profiles = lab.api('qualityprofile')
         series = lab.api('series/lookup?term=nfl%3A2025')[0]
         series.update(rootFolderPath=str(library), qualityProfileId=profiles[0]['id'], monitored=False, seasonFolder=True, addOptions={'monitor': 'none', 'searchForMissingEpisodes': False, 'searchForCutoffUnmetEpisodes': False})
@@ -326,6 +341,11 @@ def main():
             followed = lab.api(f"nflmeta/series/{series['id']}/follow-team", {'teams': ['Pittsburgh Steelers', 'Baltimore Ravens']})
             assert followed['monitoredGames'] == 1
             lab.command('EpisodeSearch', episodeIds=[game['id']])
+            assert not fixture.state['queries'] and not fixture.state['submitted']
+            # The disposable catalogue has no live feed. Simulate a confirmed final.
+            with sqlite3.connect(lab.appdata / 'sonarr.db') as db:
+                db.execute("UPDATE Episodes SET NflGameStatus='final' WHERE Id=?", (game['id'],))
+            lab.command('EpisodeSearch', episodeIds=[game['id']])
             assert fixture.state['queries']
         else:
             lab.api('release', {'guid': selected['guid'], 'indexerId': indexer['id']})
@@ -351,6 +371,7 @@ def main():
         destination = library / json.loads(CATALOG.read_text())['games'][0]['filename']
         if options.reliability:
             exercise_failures(lab, library, video, destination, game, config, source_hash)
+        assert not fixture.state['scans']
         if options.automatic_import:
             config['enableCompletedDownloadHandling'] = True
             lab.api('config/downloadclient', config, 'PUT')
@@ -377,6 +398,13 @@ def main():
             assert digest(video) == source_hash
         imported = lab.api('episode/' + str(game['id']))
         assert imported['hasFile']
+        if options.automatic_import:
+            for _ in range(50):
+                if fixture.state['scans']:
+                    break
+                time.sleep(0.2)
+            assert fixture.state['scans'] == [('/library/sections/56/refresh', ['/tv/NFL/NFL 2025'])], fixture.state['scans']
+            print('Successful import requested one scoped Plex scan', flush=True)
         media = lab.api('episodefile/' + str(imported['episodeFileId']))
         assert media['mediaInfo']['resolution'] == '1280x720'
         subprocess.run(['ffmpeg', '-hide_banner', '-v', 'error', '-i', str(destination), '-f', 'null', '-'], check=True)
