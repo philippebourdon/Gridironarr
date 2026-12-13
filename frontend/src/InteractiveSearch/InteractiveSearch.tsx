@@ -210,21 +210,12 @@ function InteractiveSearch({ type, searchPayload }: InteractiveSearchProps) {
       {isFetching ? <LoadingIndicator /> : null}
 
       {!isFetching && error ? (
-        <div>
-          {errorMessage ? (
-            <>
-              {translate('InteractiveSearchResultsSeriesFailedErrorMessage', {
-                message:
-                  errorMessage.charAt(0).toLowerCase() + errorMessage.slice(1),
-              })}
-            </>
-          ) : (
-            translate('EpisodeSearchResultsLoadError')
-          )}
-        </div>
+        <Alert kind={kinds.WARNING}>
+          {errorMessage || translate('EpisodeSearchResultsLoadError')}
+        </Alert>
       ) : null}
 
-      {!isFetching && isPopulated && !totalItems ? (
+      {!isFetching && !error && isPopulated && !totalItems ? (
         <Alert kind={kinds.INFO}>{translate('NoResultsFound')}</Alert>
       ) : null}
 

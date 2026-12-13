@@ -103,6 +103,24 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         }
 
         [Test]
+        public void interactive_requests_are_one_page_per_unique_date_without_caps()
+        {
+            var generator = new NewznabRequestGenerator(null)
+            {
+                Settings = new NewznabSettings { BaseUrl = "https://api.nzb.life" },
+                InteractiveNflDates = true
+            };
+            var games = new List<Episode> { Game(1), Game(2), Game(3) };
+            games[2].AirDate = "2025-12-08";
+            var criteria = new SpecialEpisodeSearchCriteria { InteractiveSearch = true, Episodes = games };
+            var requests = generator.GetSearchRequests(criteria).GetAllTiers().SelectMany(t => t).ToList();
+            Assert.That(requests.Count, Is.EqualTo(2));
+            Assert.That(requests.All(r => r.HttpRequest.IsInteractiveIndexerRequest && !r.HttpRequest.AllowAutoRedirect), Is.True);
+            Assert.That(requests[0].Url.FullUri, Does.Contain("2025.12.07"));
+            Assert.That(requests[1].Url.FullUri, Does.Contain("2025.12.08"));
+        }
+
+        [Test]
         public void generates_one_page_without_caps_or_redirects()
         {
             var generator = new NewznabRequestGenerator(null)
@@ -111,6 +129,7 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             };
             var criteria = new SpecialEpisodeSearchCriteria { NflBacklog = true, EpisodeQueryTitles = new[] { "NFL 2025.12.07" } };
             var request = generator.GetSearchRequests(criteria).GetAllTiers().Single().Single();
+            Assert.That(request.HttpRequest.IsInteractiveIndexerRequest, Is.False);
             Assert.That(request.HttpRequest.AllowAutoRedirect, Is.False);
             Assert.That(request.Url.FullUri, Does.Contain("2025.12.07"));
         }

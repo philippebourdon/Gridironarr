@@ -7,6 +7,7 @@ using NzbDrone.Common.Http;
 using NzbDrone.Common.Instrumentation;
 using NzbDrone.Core.DataAugmentation.Scene;
 using NzbDrone.Core.IndexerSearch.Definitions;
+using NzbDrone.Core.MetadataSource.NflMeta;
 using NzbDrone.Core.ThingiProvider;
 
 namespace NzbDrone.Core.Indexers.Newznab
@@ -17,6 +18,7 @@ namespace NzbDrone.Core.Indexers.Newznab
         private readonly INewznabCapabilitiesProvider _capabilitiesProvider;
 
         public ProviderDefinition Definition { get; set; }
+        internal bool InteractiveNflDates { get; set; }
         public int MaxPages { get; set; }
         public int PageSize { get; set; }
         public NewznabSettings Settings { get; set; }
@@ -472,16 +474,22 @@ namespace NzbDrone.Core.Indexers.Newznab
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            if (searchCriteria.NflBacklog)
+            if (searchCriteria.NflBacklog || InteractiveNflDates)
             {
-                var query = System.Web.HttpUtility.UrlEncode(searchCriteria.EpisodeQueryTitles.Single());
-                var requests = GetPagedRequests(1, Settings.Categories, "search", $"&q={query}").ToList();
-                foreach (var request in requests)
+                var dates = InteractiveNflDates ? NflMetaSearchQueries.Week(searchCriteria.Episodes) : new[] { searchCriteria.EpisodeQueryTitles.Single() };
+                foreach (var date in dates)
                 {
-                    request.HttpRequest.AllowAutoRedirect = false;
+                    var query = System.Web.HttpUtility.UrlEncode(date);
+                    var requests = GetPagedRequests(1, Settings.Categories, "search", $"&q={query}").ToList();
+                    foreach (var request in requests)
+                    {
+                        request.HttpRequest.AllowAutoRedirect = false;
+                        request.HttpRequest.IsInteractiveIndexerRequest = InteractiveNflDates;
+                    }
+
+                    pageableRequests.Add(requests);
                 }
 
-                pageableRequests.Add(requests);
                 return pageableRequests;
             }
 

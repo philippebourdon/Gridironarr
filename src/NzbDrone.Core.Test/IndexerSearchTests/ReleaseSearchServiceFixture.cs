@@ -9,6 +9,8 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.DataAugmentation.Scene;
 using NzbDrone.Core.DecisionEngine;
+using NzbDrone.Core.Exceptions;
+using NzbDrone.Core.Http;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.IndexerSearch;
 using NzbDrone.Core.IndexerSearch.Definitions;
@@ -138,6 +140,20 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
                 .Returns(Task.FromResult<IList<Parser.Model.ReleaseInfo>>(new List<Parser.Model.ReleaseInfo>()));
 
             return result;
+        }
+
+        [Test]
+        public void blocked_interactive_search_reports_pause_without_marking_games_searched()
+        {
+            _xemSeries.TvdbId = -2025;
+            WithEpisode(90, 1, null, null, "2026-01-12");
+            Mocker.GetMock<IIndexerFactory>().Setup(s => s.InteractiveSearchEnabled(true))
+                .Returns(new List<IIndexer> { _mockIndexer.Object });
+            _mockIndexer.Setup(i => i.Fetch(It.IsAny<SpecialEpisodeSearchCriteria>()))
+                .ThrowsAsync(new IndexerBudgetExceededException("Paused after HTTP 429"));
+            var error = Assert.ThrowsAsync<SearchFailedException>(() => Subject.SeasonSearch(_xemSeries.Id, 90, false, false, true, true));
+            Assert.That(error.Message, Does.Contain("429"));
+            Mocker.GetMock<IEpisodeService>().Verify(s => s.UpdateLastSearchTime(It.IsAny<List<Episode>>()), Times.Never());
         }
 
         [Test]

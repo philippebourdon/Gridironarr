@@ -10,7 +10,7 @@ namespace NzbDrone.Core.Http
 {
     public class IndexerBudgetExceededException : RequestLimitReachedException
     {
-        public IndexerBudgetExceededException(string message = "Gridironarr has used its 50 requests to OMG and NZB.life in the last 24 hours.")
+        public IndexerBudgetExceededException(string message = "Gridironarr has used its 50 background requests to OMG and NZB.life in the last 24 hours.")
             : base(message)
         {
         }
@@ -45,19 +45,33 @@ namespace NzbDrone.Core.Http
             {
                 lock (Gate)
                 {
-                    Reserve(DateTime.UtcNow);
+                    var now = DateTime.UtcNow;
+                    if (request.IsInteractiveIndexerRequest)
+                    {
+                        CheckPause(_config, now);
+                    }
+                    else
+                    {
+                        Reserve(now);
+                    }
                 }
             }
 
             return request;
         }
 
+        private static void CheckPause(IConfigRepository config, DateTime now)
+        {
+            var until = long.Parse(config.Get(PauseKey)?.Value ?? "0", CultureInfo.InvariantCulture);
+            if (until > now.Ticks)
+            {
+                throw new IndexerBudgetExceededException($"OMG and NZB.life are paused until {new DateTime(until, DateTimeKind.Utc):u} after HTTP 429.");
+            }
+        }
+
         internal static long[] Check(IConfigRepository config, DateTime now)
         {
-            if (long.Parse(config.Get(PauseKey)?.Value ?? "0", CultureInfo.InvariantCulture) > now.Ticks)
-            {
-                throw new IndexerBudgetExceededException("OMG and NZB.life paused after HTTP 429.");
-            }
+            CheckPause(config, now);
 
             var cutoff = now.AddDays(-1).Ticks;
             var history = config.Get(Key);

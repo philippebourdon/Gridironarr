@@ -7,8 +7,10 @@ using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
 using NzbDrone.Core.Configuration;
+using NzbDrone.Core.Http;
 using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Localization;
+using NzbDrone.Core.MetadataSource.NflMeta;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.ThingiProvider;
@@ -33,14 +35,23 @@ namespace NzbDrone.Core.Indexers.Newznab
 
         public override Task<IList<ReleaseInfo>> Fetch(SpecialEpisodeSearchCriteria searchCriteria)
         {
-            if (!searchCriteria.NflBacklog)
+            var interactive = searchCriteria.InteractiveSearch && searchCriteria.Series != null &&
+                              NflMetaCatalog.IsSeason(searchCriteria.Series.TvdbId) &&
+                              IndexerBudgetInterceptor.Metered(new Uri(Settings.BaseUrl).Host);
+            if (!searchCriteria.NflBacklog && !interactive)
             {
                 return base.Fetch(searchCriteria);
             }
 
-            // A scheduled search uses exactly one date query, without a separate capabilities lookup.
-            var generator = new NewznabRequestGenerator(_capabilitiesProvider) { Definition = Definition, Settings = Settings, MaxPages = 1 };
-            return FetchReleases(g => g.GetSearchRequests(searchCriteria), singlePageGenerator: generator);
+            // One page per game date, without a separate capabilities lookup.
+            var generator = new NewznabRequestGenerator(_capabilitiesProvider)
+            {
+                Definition = Definition,
+                Settings = Settings,
+                MaxPages = 1,
+                InteractiveNflDates = interactive
+            };
+            return FetchReleases(g => g.GetSearchRequests(searchCriteria), singlePageGenerator: generator, interactive: interactive);
         }
 
         public override IIndexerRequestGenerator GetRequestGenerator()

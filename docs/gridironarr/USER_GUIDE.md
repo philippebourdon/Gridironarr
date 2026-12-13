@@ -121,12 +121,18 @@ task waits without marking games searched. HTTP 429 from OMG or NZB.life
 pauses requests to both for at least 24 hours, respecting longer Retry-After
 intervals. Other opted-in providers may have their own limits.
 
-### Shared limit for OMG and NZB.life
+### Interactive searches and the OMG and NZB.life background limit
 
-Gridironarr allows 50 outgoing requests in a rolling 24 hours across
+Interactive game and week searches query one page per distinct game date
+per enabled OMG or NZB.life indexer. These searches and grabs selected
+from their results can run when the background budget is full. They still
+use provider quota and obey the HTTP 429 pause. A paused search displays
+a warning and leaves the last search time unchanged.
+
+Gridironarr allows 50 background requests in a rolling 24 hours across
 `omgwtfnzbs.org` and `nzb.life`, including their subdomains. Each RSS page,
-capability check, search, test, redirect to these hosts and direct NZB
-request counts, even on failure. The shared history survives restarts.
+capability check, automatic or bulk search, test, redirect to these hosts
+and automatic NZB request counts, even on failure. The shared history survives restarts.
 Slots reopen individually after 24 hours. A backlog query blocked by this
 limit leaves games eligible for a later run.
 

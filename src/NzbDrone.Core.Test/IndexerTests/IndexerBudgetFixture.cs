@@ -39,7 +39,7 @@ namespace NzbDrone.Core.Test.IndexerTests
             subject.PostResponse(new HttpResponse(request, headers, "", HttpStatusCode.TooManyRequests));
             subject.PostResponse(new HttpResponse(request, new HttpHeader(), "", HttpStatusCode.TooManyRequests));
             var restarted = new IndexerBudgetInterceptor(_config.Object);
-            Assert.Throws<IndexerBudgetExceededException>(() => restarted.PreRequest(new HttpRequest("https://api.omgwtfnzbs.org/api")));
+            Assert.Throws<IndexerBudgetExceededException>(() => restarted.PreRequest(new HttpRequest("https://api.omgwtfnzbs.org/api") { IsInteractiveIndexerRequest = true }));
             Assert.Throws<IndexerBudgetExceededException>(() => restarted.Reserve(DateTime.UtcNow.AddHours(35)));
             restarted.Reserve(DateTime.UtcNow.AddHours(37));
         }
@@ -61,6 +61,9 @@ namespace NzbDrone.Core.Test.IndexerTests
                 }
             });
             Assert.That(allowed, Is.EqualTo(50));
+            var before = _history.Value;
+            new IndexerBudgetInterceptor(_config.Object).PreRequest(new HttpRequest("https://api.nzb.life/api") { IsInteractiveIndexerRequest = true });
+            Assert.That(_history.Value, Is.EqualTo(before));
             var restarted = new IndexerBudgetInterceptor(_config.Object);
             Assert.Throws<IndexerBudgetExceededException>(() => restarted.PreRequest(new HttpRequest("https://NZB.LIFE./get")));
             Assert.Throws<IndexerBudgetExceededException>(() => restarted.PreRequest(new HttpRequest("https://omgwtfnzbs.org/")));

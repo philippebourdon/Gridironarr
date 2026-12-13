@@ -9,6 +9,7 @@ using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
 using NzbDrone.Core.Configuration;
+using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.Http;
 using NzbDrone.Core.Http.CloudFlare;
 using NzbDrone.Core.Indexers.Exceptions;
@@ -127,11 +128,13 @@ namespace NzbDrone.Core.Indexers
             return new HttpRequest(link);
         }
 
-        protected virtual async Task<IList<ReleaseInfo>> FetchReleases(Func<IIndexerRequestGenerator, IndexerPageableRequestChain> pageableRequestChainSelector, bool isRecent = false, IIndexerRequestGenerator singlePageGenerator = null)
+        protected virtual async Task<IList<ReleaseInfo>> FetchReleases(Func<IIndexerRequestGenerator, IndexerPageableRequestChain> pageableRequestChainSelector, bool isRecent = false, IIndexerRequestGenerator singlePageGenerator = null, bool interactive = false)
         {
             var releases = new List<ReleaseInfo>();
             var url = string.Empty;
             var minimumBackoff = TimeSpan.FromHours(24);
+            var completed = false;
+            var rateLimited = false;
 
             try
             {
@@ -221,6 +224,7 @@ namespace NzbDrone.Core.Indexers
                 }
 
                 _indexerStatusService.RecordSuccess(Definition.Id);
+                completed = true;
             }
             catch (WebException webException)
             {
@@ -245,6 +249,7 @@ namespace NzbDrone.Core.Indexers
             }
             catch (TooManyRequestsException ex)
             {
+                rateLimited = true;
                 var retryTime = ex.RetryAfter > minimumBackoff ? ex.RetryAfter : minimumBackoff;
                 _indexerStatusService.RecordFailure(Definition.Id, retryTime);
 
@@ -264,7 +269,7 @@ namespace NzbDrone.Core.Indexers
             }
             catch (IndexerBudgetExceededException ex)
             {
-                if (singlePageGenerator != null)
+                if (!isRecent)
                 {
                     throw;
                 }
@@ -273,6 +278,7 @@ namespace NzbDrone.Core.Indexers
             }
             catch (RequestLimitReachedException ex)
             {
+                rateLimited = true;
                 var retryTime = ex.RetryAfter > minimumBackoff ? ex.RetryAfter : minimumBackoff;
                 _indexerStatusService.RecordFailure(Definition.Id, retryTime);
 
@@ -311,6 +317,13 @@ namespace NzbDrone.Core.Indexers
                 _indexerStatusService.RecordFailure(Definition.Id);
                 ex.WithData("FeedUrl", url);
                 _logger.Error(ex, "An error occurred while processing feed. {0}", url);
+            }
+
+            if (!completed && interactive && releases.Count == 0)
+            {
+                throw new SearchFailedException(rateLimited
+                    ? "The indexer reported a rate limit. Searches are paused for at least 24 hours."
+                    : "The indexer could not complete this search. Check System → Status.");
             }
 
             return CleanupReleases(releases);

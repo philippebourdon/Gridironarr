@@ -9,6 +9,7 @@ using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Core.DataAugmentation.Scene;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Exceptions;
+using NzbDrone.Core.Http;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.MetadataSource.NflMeta;
@@ -564,12 +565,25 @@ namespace NzbDrone.Core.IndexerSearch
 
             var batch = await Task.WhenAll(tasks);
 
-            var reports = batch.SelectMany(x => x).ToList();
+            var reports = batch.SelectMany(x => x.Reports).ToList();
+            var failure = batch.FirstOrDefault(x => x.Error != null).Error;
+            if (criteriaBase.InteractiveSearch && reports.Count == 0)
+            {
+                if (indexers.Count == 0)
+                {
+                    throw new SearchFailedException("No interactive indexer is available for this search. Check indexer settings and System → Status.");
+                }
+
+                if (failure != null)
+                {
+                    throw new SearchFailedException(failure);
+                }
+            }
 
             _logger.ProgressDebug("Total of {0} reports were found for {1} from {2} indexers", reports.Count, criteriaBase, indexers.Count);
 
             // Update the last search time for all episodes if at least 1 indexer was searched.
-            if (indexers.Any())
+            if (batch.Any(x => x.Error == null))
             {
                 var lastSearchTime = DateTime.UtcNow;
                 _logger.Debug("Setting last search time to: {0}", lastSearchTime);
@@ -581,18 +595,23 @@ namespace NzbDrone.Core.IndexerSearch
             return _makeDownloadDecision.GetSearchDecision(reports, criteriaBase).ToList();
         }
 
-        private async Task<IList<ReleaseInfo>> DispatchIndexer(Func<IIndexer, Task<IList<ReleaseInfo>>> searchAction, IIndexer indexer, SearchCriteriaBase criteriaBase)
+        private async Task<(IList<ReleaseInfo> Reports, string Error)> DispatchIndexer(Func<IIndexer, Task<IList<ReleaseInfo>>> searchAction, IIndexer indexer, SearchCriteriaBase criteriaBase)
         {
             try
             {
-                return await searchAction(indexer);
+                return (await searchAction(indexer), null);
+            }
+            catch (Exception ex) when (ex is IndexerBudgetExceededException or SearchFailedException)
+            {
+                _logger.Info(ex.Message);
+                return (Array.Empty<ReleaseInfo>(), ex.Message);
             }
             catch (Exception ex)
             {
                 _logger.Error(ex, "Error while searching for {0}", criteriaBase);
             }
 
-            return Array.Empty<ReleaseInfo>();
+            return (Array.Empty<ReleaseInfo>(), "The indexer could not complete this search. Check System → Status.");
         }
 
         private List<DownloadDecision> DeDupeDecisions(List<DownloadDecision> decisions)
