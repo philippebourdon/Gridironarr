@@ -43,6 +43,7 @@ namespace NzbDrone.Common.Http
         public IEnumerable<HttpStatusCode> SuppressHttpErrorStatusCodes { get; set; }
         public bool UseSimplifiedUserAgent { get; set; }
         public bool IsInteractiveIndexerRequest { get; set; }
+        public bool IsRecentNflRequest { get; set; }
         public bool AllowAutoRedirect { get; set; }
         public bool ConnectionKeepAlive { get; set; }
         public bool LogResponseContent { get; set; }

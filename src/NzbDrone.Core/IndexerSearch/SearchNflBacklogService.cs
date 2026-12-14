@@ -64,13 +64,24 @@ namespace NzbDrone.Core.IndexerSearch
             _logger = logger;
         }
 
+        private static TimeSpan RetryInterval(Episode game, DateTime now)
+        {
+            if (!NflSchedule.RecentMissing(game, now))
+            {
+                return TimeSpan.FromDays(7);
+            }
+
+            return game.AirDateUtc > now.AddHours(-48) ? TimeSpan.FromHours(3) : TimeSpan.FromDays(1);
+        }
+
         internal static List<Episode> SelectGames(IEnumerable<Episode> games, ISet<int> queued, DateTime now)
         {
             var eligible = games.Where(e => e.Series.Monitored && NflMetaCatalog.IsSeason(e.Series.TvdbId) &&
                     e.Monitored && !queued.Contains(e.Id) && NflSchedule.CanGrab(e, now) &&
-                    (!e.LastSearchTime.HasValue || e.LastSearchTime <= now.AddDays(-7)) &&
+                    (!e.LastSearchTime.HasValue || e.LastSearchTime <= now - RetryInterval(e, now)) &&
                     (!e.HasFile || NflResolution.CanUpgrade(e, e.Series.QualityProfile?.Value)))
-                .OrderBy(e => e.HasFile)
+                .OrderByDescending(e => NflSchedule.RecentMissing(e, now))
+                .ThenBy(e => e.HasFile)
                 .ThenBy(e => e.LastSearchTime ?? DateTime.MinValue)
                 .ThenByDescending(e => e.AirDateUtc)
                 .ThenBy(e => e.Id)
@@ -78,7 +89,8 @@ namespace NzbDrone.Core.IndexerSearch
 
             // One exact-date request can cover multiple games in the same football season.
             var first = eligible.FirstOrDefault();
-            return eligible.Where(e => e.SeriesId == first.SeriesId && e.AirDate == first.AirDate).ToList();
+            return eligible.Where(e => e.SeriesId == first.SeriesId && e.AirDate == first.AirDate &&
+                NflSchedule.RecentMissing(e, now) == NflSchedule.RecentMissing(first, now)).ToList();
         }
 
         private HashSet<int> Queued() => _queue.GetQueue().Where(q => q.Episode != null).Select(q => q.Episode.Id).ToHashSet();
@@ -132,7 +144,15 @@ namespace NzbDrone.Core.IndexerSearch
                 }
             }
 
-            var batch = SelectGames(games, Queued(), now);
+            var queuedIds = Queued();
+            var meteredProviders = providers.Where(IsMetered).ToList();
+            if (games.Any(g => g.Monitored && !queuedIds.Contains(g.Id) && NflSchedule.RecentMissing(g, now) &&
+                g.AirDateUtc <= now.AddDays(1) && meteredProviders.Any(p => MatchesTags(p, g.Series))))
+            {
+                IndexerBudgetInterceptor.ProtectRecentGames(_config, now);
+            }
+
+            var batch = SelectGames(games, queuedIds, now);
             if (batch.Count == 0)
             {
                 _logger.ProgressInfo("No monitored NFL games due for backlog search.");
@@ -141,13 +161,14 @@ namespace NzbDrone.Core.IndexerSearch
 
             var series = batch[0].Series;
             var available = providers.Where(p => MatchesTags(p, series)).ToList();
-            int.TryParse(_config.Get(LastProvider)?.Value, out var previous);
+            var recentGame = NflSchedule.RecentMissing(batch[0], now);
+            var providerKey = recentGame ? "nflrecentlastprovider" : LastProvider;
+            int.TryParse(_config.Get(providerKey)?.Value, out var previous);
             var provider = available.FirstOrDefault(p => p.Definition.Id > previous) ?? available.First();
-            var settings = (NewznabSettings)provider.Definition.Settings;
-            var metered = IndexerBudgetInterceptor.Metered(new Uri(settings.BaseUrl).Host);
+            var metered = meteredProviders.Contains(provider);
             if (metered)
             {
-                IndexerBudgetInterceptor.Check(_config, now);
+                IndexerBudgetInterceptor.Check(_config, now, recentGame, search: true);
             }
 
             var criteria = new SpecialEpisodeSearchCriteria
@@ -157,12 +178,13 @@ namespace NzbDrone.Core.IndexerSearch
                 SceneTitles = new List<string> { series.Title },
                 EpisodeQueryTitles = NflMetaSearchQueries.Week(batch),
                 MonitoredEpisodesOnly = true,
-                NflBacklog = true
+                NflBacklog = true,
+                RecentNflGame = recentGame
             };
 
             // Persist the attempt before sending anything. Restarts and manual task runs share this limit.
             _config.Upsert(LastAttempt, now.Ticks.ToString(CultureInfo.InvariantCulture));
-            _config.Upsert(LastProvider, provider.Definition.Id.ToString(CultureInfo.InvariantCulture));
+            _config.Upsert(providerKey, provider.Definition.Id.ToString(CultureInfo.InvariantCulture));
             var reports = provider.Fetch(criteria).GetAwaiter().GetResult();
             if (!_indexers.AutomaticSearchEnabled().Any(i => i.Definition.Id == provider.Definition.Id))
             {
@@ -186,7 +208,7 @@ namespace NzbDrone.Core.IndexerSearch
                 {
                     if (metered)
                     {
-                        IndexerBudgetInterceptor.Check(_config, DateTime.UtcNow);
+                        IndexerBudgetInterceptor.Check(_config, DateTime.UtcNow, recentGame);
                     }
 
                     if (_processor.ProcessDecision(match, null).GetAwaiter().GetResult() != ProcessedDecisionResult.Grabbed)
@@ -211,6 +233,9 @@ namespace NzbDrone.Core.IndexerSearch
 
             _logger.ProgressInfo("NFL backlog checked {0} games on {1} and grabbed {2}.", batch.Count, batch[0].AirDate, grabbed);
         }
+
+        private static bool IsMetered(IIndexer provider) =>
+            IndexerBudgetInterceptor.Metered(new Uri(((NewznabSettings)provider.Definition.Settings).BaseUrl).Host);
 
         private static bool MatchesTags(IIndexer provider, Series series) =>
             provider.Definition.Tags.Count == 0 || provider.Definition.Tags.Overlaps(series.Tags);

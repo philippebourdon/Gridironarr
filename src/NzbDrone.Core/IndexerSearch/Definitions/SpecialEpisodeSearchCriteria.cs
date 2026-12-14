@@ -6,6 +6,7 @@ namespace NzbDrone.Core.IndexerSearch.Definitions
     {
         public bool NflSingleGame { get; set; }
         public bool NflBacklog { get; set; }
+        public bool RecentNflGame { get; set; }
         public string[] EpisodeQueryTitles { get; set; }
 
         public override string ToString()

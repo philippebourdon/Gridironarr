@@ -21,6 +21,8 @@ namespace NzbDrone.Core.Http
         private const string Key = "nflindexerrequestticks";
         private const string PauseKey = "nflindexerpauseuntil";
         private const int Limit = 50;
+        private const int RecentSlots = 24;
+        private const string ReserveUntil = "nflrecentreserveuntil";
         private static readonly object Gate = new object();
         private readonly IConfigRepository _config;
 
@@ -52,7 +54,7 @@ namespace NzbDrone.Core.Http
                     }
                     else
                     {
-                        Reserve(now);
+                        Reserve(now, request.IsRecentNflRequest);
                     }
                 }
             }
@@ -69,7 +71,13 @@ namespace NzbDrone.Core.Http
             }
         }
 
-        internal static long[] Check(IConfigRepository config, DateTime now)
+        // Renew only while the opted-in task sees a monitored game near kickoff or awaiting a release.
+        internal static void ProtectRecentGames(IConfigRepository config, DateTime now)
+        {
+            config.Upsert(ReserveUntil, now.AddMinutes(45).Ticks.ToString(CultureInfo.InvariantCulture));
+        }
+
+        internal static long[] Check(IConfigRepository config, DateTime now, bool recentGame, bool search = false)
         {
             CheckPause(config, now);
 
@@ -84,13 +92,28 @@ namespace NzbDrone.Core.Http
                 throw new IndexerBudgetExceededException();
             }
 
+            var available = Limit - recent.Length;
+            if (!recentGame && long.Parse(config.Get(ReserveUntil)?.Value ?? "0", CultureInfo.InvariantCulture) > now.Ticks)
+            {
+                available -= RecentSlots;
+                if (available <= 0)
+                {
+                    throw new IndexerBudgetExceededException("Remaining background requests are reserved for recent NFL games.");
+                }
+            }
+
+            if (search && available < 2)
+            {
+                throw new IndexerBudgetExceededException("NFL backlog waiting for enough requests to search and grab a release.");
+            }
+
             return recent;
         }
 
-        internal void Reserve(DateTime now)
+        internal void Reserve(DateTime now, bool recentGame = false)
         {
             // Persist before dispatch, including failed attempts.
-            var recent = Check(_config, now);
+            var recent = Check(_config, now, recentGame);
             _config.Upsert(Key, string.Join(",", recent.Append(now.Ticks).Select(t => t.ToString(CultureInfo.InvariantCulture))));
         }
 

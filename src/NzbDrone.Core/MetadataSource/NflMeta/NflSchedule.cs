@@ -7,6 +7,9 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
 {
     internal static class NflSchedule
     {
+        public static bool RecentMissing(Episode game, DateTime now) =>
+            !string.IsNullOrWhiteSpace(game.NflMetaGameKey) && !game.HasFile && game.AirDateUtc > now.AddDays(-7);
+
         public static bool CanGrab(Episode game, DateTime now)
         {
             return !string.IsNullOrWhiteSpace(game.NflMetaGameKey) &&

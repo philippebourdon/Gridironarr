@@ -22,12 +22,53 @@ namespace NzbDrone.Core.Test.IndexerTests
             _config = new Mock<IConfigRepository>(MockBehavior.Strict);
             _history = null;
             Config pause = null;
+            Config reserve = null;
+            _config.Setup(c => c.Get("nflrecentreserveuntil")).Returns(() => reserve);
+            _config.Setup(c => c.Upsert("nflrecentreserveuntil", It.IsAny<string>()))
+                .Returns((string key, string value) => reserve = new Config { Key = key, Value = value });
             _config.Setup(c => c.Get("nflindexerpauseuntil")).Returns(() => pause);
             _config.Setup(c => c.Upsert("nflindexerpauseuntil", It.IsAny<string>()))
                 .Returns((string key, string value) => pause = new Config { Key = key, Value = value });
             _config.Setup(c => c.Get("nflindexerrequestticks")).Returns(() => _history);
             _config.Setup(c => c.Upsert("nflindexerrequestticks", It.IsAny<string>()))
                 .Returns((string key, string value) => _history = new Config { Key = key, Value = value });
+        }
+
+        [Test]
+        public void protects_twenty_four_slots_when_recent_games_are_pending()
+        {
+            var now = DateTime.UtcNow;
+            IndexerBudgetInterceptor.ProtectRecentGames(_config.Object, now);
+            var interceptor = new IndexerBudgetInterceptor(_config.Object);
+            for (var i = 0; i < 26; i++)
+            {
+                interceptor.Reserve(now);
+            }
+
+            Assert.Throws<IndexerBudgetExceededException>(() => interceptor.Reserve(now));
+            interceptor.Reserve(now.AddHours(1));
+        }
+
+        [Test]
+        public void recent_search_and_grabs_can_use_reserved_slots_but_never_exceed_fifty()
+        {
+            var now = DateTime.UtcNow;
+            var interceptor = new IndexerBudgetInterceptor(_config.Object);
+            IndexerBudgetInterceptor.ProtectRecentGames(_config.Object, now);
+            for (var i = 0; i < 26; i++)
+            {
+                interceptor.Reserve(now);
+            }
+
+            var request = new HttpRequest("https://api.nzb.life/api") { IsRecentNflRequest = true };
+            for (var i = 0; i < 23; i++)
+            {
+                interceptor.PreRequest(request);
+            }
+
+            Assert.Throws<IndexerBudgetExceededException>(() => IndexerBudgetInterceptor.Check(_config.Object, now, true, search: true));
+            interceptor.PreRequest(request);
+            Assert.Throws<IndexerBudgetExceededException>(() => interceptor.PreRequest(request));
         }
 
         [Test]

@@ -31,6 +31,32 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         };
 
         [Test]
+        public void retries_sunday_games_before_untouched_history_and_skips_tonights_game()
+        {
+            var sunday = Game(2);
+            sunday.AirDateUtc = Now.AddHours(-22);
+            sunday.AirDate = "2026-12-11";
+            sunday.LastSearchTime = Now.AddHours(-3);
+            var tonight = Game(3);
+            tonight.AirDateUtc = Now.AddHours(8);
+            var games = new[] { Game(1), sunday, tonight };
+            Assert.That(SearchNflBacklogService.SelectGames(games, new HashSet<int>(), Now), Is.EqualTo(new[] { sunday }));
+            Assert.That(SearchNflBacklogService.SelectGames(games, new HashSet<int>(), Now.AddTicks(-1)), Is.EqualTo(new[] { games[0] }));
+        }
+
+        [TestCase(49, 23, false)]
+        [TestCase(49, 24, true)]
+        [TestCase(168, 24, false)]
+        [TestCase(336, 168, true)]
+        public void spaces_retries_by_age(int kickoffHoursAgo, int searchHoursAgo, bool due)
+        {
+            var game = Game(1);
+            game.AirDateUtc = Now.AddHours(-kickoffHoursAgo);
+            game.LastSearchTime = Now.AddHours(-searchHoursAgo);
+            Assert.That(SearchNflBacklogService.SelectGames(new[] { game }, new HashSet<int>(), Now).Any(), Is.EqualTo(due));
+        }
+
+        [Test]
         public void walks_all_dates_once_across_the_calendar_year_boundary()
         {
             var counts = new[] { 2, 1, 11, 2, 1, 7, 2, 1, 1, 11, 2, 1, 13, 1, 1, 2, 11, 1, 2, 12, 1, 1, 13, 1, 2, 11, 1, 11, 1, 1 };
@@ -151,9 +177,10 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
             {
                 Settings = new NewznabSettings { BaseUrl = "https://example.invalid" }
             };
-            var criteria = new SpecialEpisodeSearchCriteria { NflBacklog = true, EpisodeQueryTitles = new[] { "NFL 2025.12.07" } };
+            var criteria = new SpecialEpisodeSearchCriteria { NflBacklog = true, RecentNflGame = true, EpisodeQueryTitles = new[] { "NFL 2025.12.07" } };
             var request = generator.GetSearchRequests(criteria).GetAllTiers().Single().Single();
             Assert.That(request.HttpRequest.IsInteractiveIndexerRequest, Is.False);
+            Assert.That(request.HttpRequest.IsRecentNflRequest, Is.True);
             Assert.That(request.HttpRequest.AllowAutoRedirect, Is.False);
             Assert.That(request.Url.FullUri, Does.Contain("2025.12.07"));
         }

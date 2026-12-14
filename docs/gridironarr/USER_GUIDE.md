@@ -140,9 +140,18 @@ missing games first, including playoff dates in the next calendar year,
 then looks for higher-resolution copies. Each grab must match both teams
 and the exact game date. The task selects at most one release per game.
 
-The task skips queued games, games without a confirmed or historical result
-and games searched in the past seven days. Manual runs share the 15-minute
-cooldown, which persists across restarts. With no remaining budget, the
+The task skips queued games and waits for a confirmed or historical result.
+Missing games from the last seven days take priority and rotate through
+indexers separately from older games. Retry intervals depend on time since
+kickoff and run from the last search.
+
+| Game | Minimum interval between backlog searches |
+| --- | --- |
+| Missing, under 48 hours since kickoff | 3 hours |
+| Missing, 48 hours to under 7 days | 24 hours |
+| Older games and all upgrades | 7 days |
+
+Manual task runs share the 15-minute cooldown, which persists across restarts. With no remaining budget, the
 task waits without marking games searched. HTTP 429 from OMG or NZB.life
 pauses requests to both for at least 24 hours, respecting longer Retry-After
 intervals. Other opted-in providers may have their own limits.
@@ -167,7 +176,15 @@ Gridironarr allows 50 background requests in a rolling 24 hours across
 capability check, automatic or bulk search, test, redirect to these hosts
 and automatic NZB request counts, even on failure. The shared history survives restarts.
 Slots reopen individually after 24 hours. A backlog query blocked by this
-limit leaves games eligible for a later run.
+limit leaves games eligible for a later run. The task waits for at least
+two available requests so it can search and grab a match.
+
+When a monitored, unqueued game without a recording is within 24 hours of
+kickoff or less than seven days past it, the opted-in backlog task protects
+the last 24 slots for recent backlog searches and recent game downloads.
+RSS feed checks, bulk searches, older games and upgrades must wait if only
+protected slots remain. The reservation expires 45 minutes after the last
+qualifying task check. It cannot restore requests already spent.
 
 For two feeds, a 120-minute RSS interval allows 24 scheduled first pages
 per day. Extra pages and other requests share the remaining allowance.

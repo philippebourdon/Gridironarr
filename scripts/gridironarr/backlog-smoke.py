@@ -92,6 +92,10 @@ def main():
             print('One 429, no retry. 36-hour block persisted after restart.', flush=True)
             with sqlite3.connect(lab.appdata / 'sonarr.db') as db:
                 db.execute('UPDATE IndexerStatus SET DisabledTill=NULL,EscalationLevel=0')
+                # Keep the fixture's published date for release matching, but simulate a recent kickoff
+                # and an early search that found nothing before this release was posted.
+                db.execute("""UPDATE Episodes SET AirDateUtc=strftime('%Y-%m-%d %H:%M:%SZ','now','-22 hours'),
+                           LastSearchTime=strftime('%Y-%m-%d %H:%M:%SZ','now','-4 hours')""")
             lab.command('SearchNflBacklog')
             lab.command('SearchNflBacklog')
             assert len(state['requests']) == 2 and state['submitted'] == 1, (len(state['requests']), state['submitted'])

@@ -488,6 +488,7 @@ namespace NzbDrone.Core.Indexers.Newznab
                     {
                         request.HttpRequest.AllowAutoRedirect = false;
                         request.HttpRequest.IsInteractiveIndexerRequest = InteractiveNflSearch;
+                        request.HttpRequest.IsRecentNflRequest = searchCriteria.RecentNflGame;
                     }
 
                     pageableRequests.Add(requests);

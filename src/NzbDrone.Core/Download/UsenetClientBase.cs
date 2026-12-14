@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
 using NLog;
@@ -7,6 +9,7 @@ using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Localization;
+using NzbDrone.Core.MetadataSource.NflMeta;
 using NzbDrone.Core.Organizer;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.RemotePathMappings;
@@ -48,6 +51,8 @@ namespace NzbDrone.Core.Download
             {
                 var request = indexer?.GetDownloadRequest(url) ?? new HttpRequest(url);
                 request.IsInteractiveIndexerRequest = remoteEpisode.ReleaseSource == ReleaseSourceType.InteractiveSearch;
+                var now = DateTime.UtcNow;
+                request.IsRecentNflRequest = remoteEpisode.Episodes.Any(e => e.AirDateUtc <= now && NflSchedule.RecentMissing(e, now));
                 request.RateLimitKey = remoteEpisode?.Release?.IndexerId.ToString();
 
                 var response = await RetryStrategy
