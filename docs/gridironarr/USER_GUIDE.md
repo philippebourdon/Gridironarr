@@ -158,7 +158,7 @@ intervals. Other opted-in providers may have their own limits.
 
 ## OMG and NZB.life request limits
 
-| Action | Requests per enabled indexer | Counts toward the shared 50 |
+| Action | Requests per enabled indexer | Counts toward the shared 500 |
 | --- | --- | --- |
 | Interactive game search | One query for both teams and the game year | No |
 | Interactive week search | One query per distinct game date | No |
@@ -171,7 +171,7 @@ Interactive searches and grabs still use provider quota. They can run when
 the background budget is full. An HTTP 429 pause applies to both kinds of
 traffic. A fully blocked search leaves the last search time unchanged.
 
-Gridironarr allows 50 background requests in a rolling 24 hours across
+Gridironarr allows 500 background requests in a rolling 24 hours across
 `omgwtfnzbs.org` and `nzb.life`, including their subdomains. Each RSS page,
 capability check, automatic or bulk search, test, redirect to these hosts
 and automatic NZB request counts, even on failure. The shared history survives restarts.

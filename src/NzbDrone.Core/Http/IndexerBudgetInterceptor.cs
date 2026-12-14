@@ -10,7 +10,7 @@ namespace NzbDrone.Core.Http
 {
     public class IndexerBudgetExceededException : RequestLimitReachedException
     {
-        public IndexerBudgetExceededException(string message = "Gridironarr has used its 50 background requests to OMG and NZB.life in the last 24 hours.")
+        public IndexerBudgetExceededException(string message)
             : base(message)
         {
         }
@@ -20,7 +20,7 @@ namespace NzbDrone.Core.Http
     {
         private const string Key = "nflindexerrequestticks";
         private const string PauseKey = "nflindexerpauseuntil";
-        private const int Limit = 50;
+        private const int Limit = 500;
         private const int RecentSlots = 24;
         private const string ReserveUntil = "nflrecentreserveuntil";
         private static readonly object Gate = new object();
@@ -89,7 +89,7 @@ namespace NzbDrone.Core.Http
 
             if (recent.Length >= Limit)
             {
-                throw new IndexerBudgetExceededException();
+                throw new IndexerBudgetExceededException($"Gridironarr has used its {Limit} background requests to OMG and NZB.life in the last 24 hours.");
             }
 
             var available = Limit - recent.Length;

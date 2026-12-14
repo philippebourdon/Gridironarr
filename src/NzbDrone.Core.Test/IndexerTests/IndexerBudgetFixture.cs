@@ -40,7 +40,7 @@ namespace NzbDrone.Core.Test.IndexerTests
             var now = DateTime.UtcNow;
             IndexerBudgetInterceptor.ProtectRecentGames(_config.Object, now);
             var interceptor = new IndexerBudgetInterceptor(_config.Object);
-            for (var i = 0; i < 26; i++)
+            for (var i = 0; i < 476; i++)
             {
                 interceptor.Reserve(now);
             }
@@ -50,12 +50,12 @@ namespace NzbDrone.Core.Test.IndexerTests
         }
 
         [Test]
-        public void recent_search_and_grabs_can_use_reserved_slots_but_never_exceed_fifty()
+        public void recent_search_and_grabs_can_use_reserved_slots_but_never_exceed_five_hundred()
         {
             var now = DateTime.UtcNow;
             var interceptor = new IndexerBudgetInterceptor(_config.Object);
             IndexerBudgetInterceptor.ProtectRecentGames(_config.Object, now);
-            for (var i = 0; i < 26; i++)
+            for (var i = 0; i < 476; i++)
             {
                 interceptor.Reserve(now);
             }
@@ -86,10 +86,10 @@ namespace NzbDrone.Core.Test.IndexerTests
         }
 
         [Test]
-        public void shares_fifty_slots_across_hosts_and_instances()
+        public void shares_five_hundred_slots_across_hosts_and_instances()
         {
             var allowed = 0;
-            Parallel.For(0, 100, i =>
+            Parallel.For(0, 550, i =>
             {
                 var interceptor = new IndexerBudgetInterceptor(_config.Object);
                 try
@@ -101,7 +101,7 @@ namespace NzbDrone.Core.Test.IndexerTests
                 {
                 }
             });
-            Assert.That(allowed, Is.EqualTo(50));
+            Assert.That(allowed, Is.EqualTo(500));
             var before = _history.Value;
             new IndexerBudgetInterceptor(_config.Object).PreRequest(new HttpRequest("https://api.nzb.life/api") { IsInteractiveIndexerRequest = true });
             Assert.That(_history.Value, Is.EqualTo(before));
@@ -117,7 +117,7 @@ namespace NzbDrone.Core.Test.IndexerTests
         {
             var interceptor = new IndexerBudgetInterceptor(_config.Object);
             var start = DateTime.UtcNow;
-            for (var i = 0; i < 50; i++)
+            for (var i = 0; i < 500; i++)
             {
                 interceptor.Reserve(start.AddMinutes(i));
             }
