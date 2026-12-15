@@ -35,6 +35,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
         private readonly IEventAggregator _eventAggregator;
         private readonly IManageCommandQueue _commandQueueManager;
         private readonly Logger _logger;
+        private readonly INflRecordingUpgradeService _nflUpgrades;
         private readonly IConfigService _configService;
 
         public ImportApprovedEpisodes(IUpgradeMediaFiles episodeFileUpgrader,
@@ -46,7 +47,8 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
                                       IEventAggregator eventAggregator,
                                       IManageCommandQueue commandQueueManager,
                                       Logger logger,
-                                      IConfigService configService)
+                                      IConfigService configService,
+                                      INflRecordingUpgradeService nflUpgrades)
         {
             _episodeFileUpgrader = episodeFileUpgrader;
             _mediaFileService = mediaFileService;
@@ -58,6 +60,7 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
             _commandQueueManager = commandQueueManager;
             _logger = logger;
             _configService = configService;
+            _nflUpgrades = nflUpgrades;
         }
 
         public List<ImportResult> Import(List<ImportDecision> decisions, bool newDownload, DownloadClientItem downloadClientItem = null, ImportMode importMode = ImportMode.Auto)
@@ -173,12 +176,27 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
                             break;
                     }
 
+                    var replacement = nfl && newDownload && localEpisode.Episodes.Any(e => e.HasFile);
                     if (newDownload)
                     {
                         episodeFile.SceneName = localEpisode.SceneName;
                         episodeFile.OriginalFilePath = GetOriginalFilePath(downloadClientItem, localEpisode);
 
-                        oldFiles = _episodeFileUpgrader.UpgradeEpisodeFile(episodeFile, localEpisode, copyOnly).OldFiles;
+                        if (replacement)
+                        {
+                            var review = _nflUpgrades.TryUpgrade(episodeFile, localEpisode, downloadClientItem, copyOnly);
+                            if (review != null)
+                            {
+                                importResults.Add(new ImportResult(importDecision, "NFL upgrade needs review. " + review));
+                                continue;
+                            }
+
+                            oldFiles = localEpisode.OldFiles;
+                        }
+                        else
+                        {
+                            oldFiles = _episodeFileUpgrader.UpgradeEpisodeFile(episodeFile, localEpisode, copyOnly).OldFiles;
+                        }
                     }
                     else
                     {
@@ -193,7 +211,11 @@ namespace NzbDrone.Core.MediaFiles.EpisodeImport
                         }
                     }
 
-                    episodeFile = _mediaFileService.Add(episodeFile);
+                    if (!replacement)
+                    {
+                        episodeFile = _mediaFileService.Add(episodeFile);
+                    }
+
                     importResults.Add(new ImportResult(importDecision, episodeFile));
 
                     if (newDownload)

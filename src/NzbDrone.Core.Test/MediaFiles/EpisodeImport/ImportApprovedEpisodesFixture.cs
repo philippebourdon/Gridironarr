@@ -214,6 +214,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
             GivenNewDownload();
             var decision = _approvedDecisions.First();
             decision.LocalEpisode.Series.TvdbId = -2025;
+            decision.LocalEpisode.Episodes.Single().EpisodeFileId = 0;
             _downloadClientItem.CanMoveFiles = true;
             Mocker.GetMock<IConfigService>().SetupGet(c => c.EnableCompletedDownloadHandling).Returns(true);
             Subject.Import(new List<ImportDecision> { decision }, true, _downloadClientItem);
@@ -243,6 +244,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
             GivenNewDownload();
             var decision = _approvedDecisions.First();
             decision.LocalEpisode.Series.TvdbId = -2025;
+            decision.LocalEpisode.Episodes.Single().EpisodeFileId = 0;
             var error = conflict ? new DestinationAlreadyExistsException("private-path") : new IOException("private-path");
             Mocker.GetMock<IUpgradeMediaFiles>()
                   .Setup(v => v.UpgradeEpisodeFile(It.IsAny<EpisodeFile>(), decision.LocalEpisode, It.IsAny<bool>()))
@@ -261,6 +263,7 @@ namespace NzbDrone.Core.Test.MediaFiles.EpisodeImport
             GivenNewDownload();
             var decision = _approvedDecisions.First();
             decision.LocalEpisode.Series.TvdbId = -2025;
+            decision.LocalEpisode.Episodes.Single().EpisodeFileId = 0;
             Subject.Import(new List<ImportDecision> { decision }, true, _downloadClientItem, ImportMode.Move, true);
             Mocker.GetMock<IUpgradeMediaFiles>().Verify(v => v.UpgradeEpisodeFile(It.IsAny<EpisodeFile>(), decision.LocalEpisode, false), Times.Once());
         }

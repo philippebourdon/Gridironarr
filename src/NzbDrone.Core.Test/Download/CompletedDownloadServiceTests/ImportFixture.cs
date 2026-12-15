@@ -76,6 +76,22 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
                 .Returns(new List<Episode>());
         }
 
+        [Test]
+        public void nfl_upgrade_should_reach_import_validation()
+        {
+            _trackedDownload.RemoteEpisode.Series.TvdbId = -2025;
+            _episode1.EpisodeFileId = 42;
+            Mocker.GetMock<NzbDrone.Core.Configuration.IConfigService>().SetupGet(c => c.EnableCompletedDownloadHandling).Returns(true);
+            Mocker.GetMock<IDownloadedEpisodesImportService>()
+                .Setup(s => s.ProcessPath(It.IsAny<string>(), ImportMode.Auto, _trackedDownload.RemoteEpisode.Series, _trackedDownload.DownloadItem))
+                .Returns(new List<ImportResult>());
+
+            Subject.Import(_trackedDownload);
+
+            Mocker.GetMock<IDownloadedEpisodesImportService>()
+                .Verify(s => s.ProcessPath(It.IsAny<string>(), ImportMode.Auto, _trackedDownload.RemoteEpisode.Series, _trackedDownload.DownloadItem), Times.Once());
+        }
+
         private RemoteEpisode BuildRemoteEpisode()
         {
             return new RemoteEpisode

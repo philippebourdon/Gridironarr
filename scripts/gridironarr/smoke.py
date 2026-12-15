@@ -71,18 +71,20 @@ class Fixture(BaseHTTPRequestHandler):
                 return self.send({'config': {'misc': {'complete_dir': str(state['downloads']), 'tv_categories': [], 'movie_categories': [], 'date_categories': [], 'history_retention': '0'}, 'categories': [{'name': 'gridironarr', 'dir': '', 'pp': '3'}], 'sorters': []}})
             if mode == 'fullstatus':
                 return self.send({'status': {'completedir': str(state['downloads'])}})
+            download_id = state.get('download_id', 'GRIDIRONARR_FIXTURE_1')
+            title = state.get('download_title', TITLE)
             if mode == 'addfile':
                 state['submitted'] += 1
-                return self.send({'status': True, 'nzo_ids': ['GRIDIRONARR_FIXTURE_1']})
+                return self.send({'status': True, 'nzo_ids': [download_id]})
             if mode == 'queue':
                 slots = []
                 if state['submitted'] and not state['complete']:
-                    slots = [{'nzo_id': 'GRIDIRONARR_FIXTURE_1', 'filename': TITLE, 'cat': 'gridironarr', 'status': 'Downloading', 'mb': '10', 'mbleft': '5', 'timeleft': '0:00:01'}]
+                    slots = [{'nzo_id': download_id, 'filename': title, 'cat': 'gridironarr', 'status': 'Downloading', 'mb': '10', 'mbleft': '5', 'timeleft': '0:00:01'}]
                 return self.send({'queue': {'slots': slots, 'paused': False}})
             if mode == 'history':
                 slots = []
                 if state['submitted'] and state['complete']:
-                    slots = [{'nzo_id': 'GRIDIRONARR_FIXTURE_1', 'name': TITLE, 'nzb_name': TITLE + '.nzb', 'category': 'gridironarr', 'status': 'Completed', 'storage': str(state['downloads']), 'bytes': state['video_size'], 'download_time': 1, 'fail_message': ''}]
+                    slots = [{'nzo_id': download_id, 'name': title, 'nzb_name': title + '.nzb', 'category': 'gridironarr', 'status': 'Completed', 'storage': str(state['downloads']), 'bytes': state['video_size'], 'download_time': 1, 'fail_message': ''}]
                 return self.send({'history': {'slots': slots, 'paused': False}})
             raise AssertionError('Unexpected fixture SAB mode: ' + mode)
         action = args.get('t', [''])[0]
@@ -426,6 +428,31 @@ def main():
             assert not any('higher resolution' in reason for reason in higher.get('rejections', []))
             assert all(r.get('rejected') or r.get('rejections') for r in choices if r['title'] != higher['title'])
             print('Existing 720p rejected same resolution, wrong dates and wrong teams. 1080p passed the resolution check.', flush=True)
+            downloads.mkdir(exist_ok=True)
+            upgrade = downloads / (higher['title'] + '.mkv')
+            seed = directory / 'seed.mkv'
+            ffmpeg = ['ffmpeg', '-hide_banner', '-v', 'error']
+            subprocess.run(ffmpeg + ['-f', 'lavfi', '-i', 'color=size=1920x1080:rate=24', '-f', 'lavfi', '-i',
+                                     'anullsrc', '-t', '1', '-c:v', 'libx264', '-preset', 'ultrafast', '-c:a', 'aac', str(seed)], check=True)
+            duration = 5700
+            subprocess.run(ffmpeg + ['-stream_loop', '-1', '-i', str(seed), '-t', str(duration), '-c', 'copy', str(upgrade)], check=True)
+            upgraded_hash = digest(upgrade)
+            fixture.state.update(download_id='GRIDIRONARR_FIXTURE_2', download_title=higher['title'], complete=False,
+                                 video_size=upgrade.stat().st_size)
+            lab.api('release', {'guid': higher['guid'], 'indexerId': indexer['id']})
+            lab.command('RefreshMonitoredDownloads')
+            fixture.state['complete'] = True
+            lab.command('RefreshMonitoredDownloads')
+            lab.command('ProcessMonitoredDownloads')
+            assert not upgrade.exists(), [q.get('statusMessages') for q in lab.api('queue?page=1&pageSize=100')['records']]
+            backup, = library.rglob('*.bak')
+            assert digest(backup) == before and digest(destination) == upgraded_hash
+            before = upgraded_hash
+            media = lab.api('episodefile/' + str(imported['episodeFileId']))
+            assert media['mediaInfo']['resolution'] == '1920x1080'
+            assert lab.api('episode/' + str(game['id']))['episodeFileId'] == imported['episodeFileId']
+            print('Automatic upgrade preserved the original and updated the same library record.', flush=True)
+
 
         if options.reliability:
             lab.command('Backup')

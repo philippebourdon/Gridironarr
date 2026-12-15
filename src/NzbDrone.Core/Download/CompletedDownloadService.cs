@@ -160,14 +160,6 @@ namespace NzbDrone.Core.Download
                 return;
             }
 
-            if (trackedDownload.RemoteEpisode.Series != null && MetadataSource.NflMeta.NflMetaCatalog.IsSeason(trackedDownload.RemoteEpisode.Series.TvdbId) &&
-                trackedDownload.RemoteEpisode.Episodes.Any(e => e.HasFile))
-            {
-                trackedDownload.Warn("NFL upgrade ready for review. Verify the downloaded resolution before replacing the existing recording.");
-                SetStateToImportBlocked(trackedDownload);
-                return;
-            }
-
             trackedDownload.State = TrackedDownloadState.Importing;
 
             var outputPath = trackedDownload.ImportItem.OutputPath.FullPath;

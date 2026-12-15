@@ -22,6 +22,7 @@ namespace NzbDrone.Core.MediaFiles
     {
         EpisodeFile MoveEpisodeFile(EpisodeFile episodeFile, Series series);
         EpisodeFile MoveEpisodeFile(EpisodeFile episodeFile, LocalEpisode localEpisode);
+        string GetImportPath(EpisodeFile episodeFile, LocalEpisode localEpisode);
         EpisodeFile CopyEpisodeFile(EpisodeFile episodeFile, LocalEpisode localEpisode);
     }
 
@@ -84,11 +85,18 @@ namespace NzbDrone.Core.MediaFiles
             return TransferFile(episodeFile, series, episodes, filePath, TransferMode.Move);
         }
 
-        public EpisodeFile MoveEpisodeFile(EpisodeFile episodeFile, LocalEpisode localEpisode)
+        public string GetImportPath(EpisodeFile episodeFile, LocalEpisode localEpisode)
         {
             var filePath = _buildFileNames.BuildFilePath(localEpisode.Episodes, localEpisode.Series, episodeFile, Path.GetExtension(localEpisode.Path), null, localEpisode.CustomFormats);
 
             EnsureEpisodeFolder(episodeFile, localEpisode, filePath);
+
+            return filePath;
+        }
+
+        public EpisodeFile MoveEpisodeFile(EpisodeFile episodeFile, LocalEpisode localEpisode)
+        {
+            var filePath = GetImportPath(episodeFile, localEpisode);
 
             _logger.Debug("Moving episode file: {0} to {1}", episodeFile.Path, filePath);
 
@@ -97,9 +105,7 @@ namespace NzbDrone.Core.MediaFiles
 
         public EpisodeFile CopyEpisodeFile(EpisodeFile episodeFile, LocalEpisode localEpisode)
         {
-            var filePath = _buildFileNames.BuildFilePath(localEpisode.Episodes, localEpisode.Series, episodeFile, Path.GetExtension(localEpisode.Path), null, localEpisode.CustomFormats);
-
-            EnsureEpisodeFolder(episodeFile, localEpisode, filePath);
+            var filePath = GetImportPath(episodeFile, localEpisode);
 
             if (_configService.CopyUsingHardlinks)
             {

@@ -56,8 +56,8 @@ Choose a release through interactive search. SABnzbd downloads and unpacks it in
 the dedicated `gridironarr` category. With **Settings → Download Clients → Completed
 Download Handling** enabled, Gridironarr matches the finished recording, renames it
 using NFLMeta's canonical filename, and moves it into the season's library folder.
-The move verifies the destination before deleting the downloaded source. It refuses
-to replace existing NFL recordings; ambiguous matches remain in Queue for review.
+The move verifies the destination before deleting the downloaded source. Ambiguous
+matches remain in Queue for review.
 
 Automatic searches require a monitored season and game. The release must
 identify both teams and the exact NFLMeta game date. The download title and
@@ -68,8 +68,20 @@ For existing recordings, enable upgrades in the season's quality profile.
 The release must explicitly advertise a higher resolution than the recording.
 A source change, repack or larger file alone does not qualify. Unknown existing
 resolution blocks upgrades. The quality profile still sets the allowed formats
-and cutoff for automatic grabs. Downloaded upgrades wait for review in
-**Activity → Queue** so the original stays intact.
+and cutoff for automatic grabs. With Completed Download Handling enabled,
+Gridironarr imports verified upgrades automatically. The completed download and
+video filename must identify the same game and higher resolution. The new
+video must match its advertised height, increase both dimensions, have audio
+and run at least 23 fps and 80% of the previous frame rate. It must run at
+least 90 minutes and 60% of the original duration. These checks allow shorter
+broadcasts with breaks removed, but cannot guarantee every play is present.
+Check **Activity → Queue** for the reason a replacement needs review.
+
+Gridironarr copies the upgrade to the library, checks its SHA-256 digest and
+keeps the old recording beside the new one as `<filename>.<unique ID>.bak`.
+Allow space for both recordings. Backups stay until you remove them. Verify
+the new game before removing a backup. Move mode clears the staged video
+after the database update. Copy mode retains it.
 
 With RSS enabled, Gridironarr matches new releases labeled NFL against
 the local schedule for all monitored seasons, including January and February
