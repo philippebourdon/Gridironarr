@@ -18,6 +18,12 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
             return game == null ? null : Describe(title, series, game);
         }
 
+        internal static bool IsCommercialFree(string title)
+        {
+            return !string.IsNullOrWhiteSpace(title) &&
+                Regex.IsMatch(Normalize(title), @"\b(?:(?:ad|commercial) ?free|(?:no|without) ?(?:ads|commercials)|(?:ads|commercials) ?removed)\b");
+        }
+
         internal static bool IsNflTitle(string title) =>
             title != null && Regex.IsMatch(title, @"(?<![a-z0-9])nfl(?![a-z0-9])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 

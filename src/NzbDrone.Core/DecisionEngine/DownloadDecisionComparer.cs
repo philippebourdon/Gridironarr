@@ -4,6 +4,7 @@ using System.Linq;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Indexers;
+using NzbDrone.Core.MetadataSource.NflMeta;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Delay;
 using NzbDrone.Core.Qualities;
@@ -33,6 +34,7 @@ namespace NzbDrone.Core.DecisionEngine
             {
                 CompareQuality,
                 CompareCustomFormatScore,
+                CompareCommercialFree,
                 CompareProtocol,
                 CompareEpisodeCount,
                 CompareEpisodeNumber,
@@ -85,6 +87,17 @@ namespace NzbDrone.Core.DecisionEngine
         private int CompareCustomFormatScore(DownloadDecision x, DownloadDecision y)
         {
             return CompareBy(x.RemoteEpisode, y.RemoteEpisode, remoteMovie => remoteMovie.CustomFormatScore);
+        }
+
+        private int CompareCommercialFree(DownloadDecision x, DownloadDecision y)
+        {
+            // Decisions are grouped by series. Keep the profile and custom format rankings first.
+            if (!NflMetaCatalog.IsSeason(x.RemoteEpisode.Series.TvdbId))
+            {
+                return 0;
+            }
+
+            return CompareBy(x.RemoteEpisode.Release, y.RemoteEpisode.Release, release => NflMetaReleaseParser.IsCommercialFree(release.Title));
         }
 
         private int CompareProtocol(DownloadDecision x, DownloadDecision y)

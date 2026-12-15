@@ -64,6 +64,11 @@ identify both teams and the exact NFLMeta game date. The download title and
 video filename must agree with that matchup and date, even for manual imports.
 Release posting dates and the viewer's local kickoff date do not change the match.
 
+When quality and custom format scores tie, automatic selection prefers full
+games explicitly labeled commercial-free, ad-free, no commercials or ads removed.
+Unlabeled broadcasts remain eligible. Gridironarr cannot verify these labels
+or remove ads. Condensed games and highlights remain excluded.
+
 For existing recordings, enable upgrades in the season's quality profile.
 The release must explicitly advertise a higher resolution than the recording.
 A source change, repack or larger file alone does not qualify. Unknown existing

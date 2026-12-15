@@ -223,6 +223,7 @@ namespace NzbDrone.Core.Test.MetadataSource.NflMeta
         [TestCase("NFL 2025-12-07 1080p", false)]
         [TestCase("NFL 2025-12-07 Steelers at Browns 1080p", false)]
         [TestCase("NFL 2025-12-07 Steelers at Ravens highlights 1080p", false)]
+        [TestCase("NFL 2025-12-07 Steelers at Ravens commercial-free condensed 1080p", false)]
         [TestCase("NFL 2025-12-07 Steelers at Ravens condensed 1080p", false)]
         public void requires_both_teams_and_date_and_separates_editions(string title, bool matches)
         {

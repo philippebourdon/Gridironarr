@@ -84,6 +84,28 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
                   });
         }
 
+        [TestCase("Commercial.Free", -2026, true)]
+        [TestCase("No-Commercials", -2026, true)]
+        [TestCase("AdFree", -2026, true)]
+        [TestCase("Ads Removed", -2026, true)]
+        [TestCase("Without Ads", -2026, true)]
+        [TestCase("With Commercials", -2026, false)]
+        [TestCase("WEB.h264-BILLIE", -2026, false)]
+        [TestCase("Commercial.Free", 1234, false)]
+        public void prefer_explicit_ad_free_labels_only_for_nfl(string label, int tvdbId, bool prefer)
+        {
+            var games = new List<Episode> { GivenEpisode(1) };
+            var standard = GivenRemoteEpisode(games, new QualityModel(Quality.HDTV1080p), Language.English);
+            var labelled = GivenRemoteEpisode(games, new QualityModel(Quality.HDTV1080p), Language.English, indexerPriority: 50);
+            standard.Series.TvdbId = tvdbId;
+            labelled.Series = standard.Series;
+            standard.Release.Title = "NFL.2026.12.13.ATL.at.CLE.1080p";
+            labelled.Release.Title = standard.Release.Title + "." + label;
+
+            var sorted = Subject.PrioritizeDecisions(new List<DownloadDecision> { new DownloadDecision(standard), new DownloadDecision(labelled) });
+            sorted.First().RemoteEpisode.Should().BeSameAs(prefer ? labelled : standard);
+        }
+
         [Test]
         public void should_put_reals_before_non_reals()
         {
