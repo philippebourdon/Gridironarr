@@ -14,6 +14,7 @@ using NzbDrone.Core.Indexers;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Queue;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 
@@ -80,11 +81,12 @@ namespace NzbDrone.Core.Test.Download
             return mock;
         }
 
+        [TestCase("NFL.2025.12.07.PIT.at.BAL.1080p.HDTV", false, true)]
         [TestCase("NFL.2025.12.07.PIT.at.BAL.1080p.HDTV", true)]
         [TestCase("NFL.2025.12.07.PIT.at.BAL.720p.REPACK.WEB-DL", false)]
         [TestCase("NFL.2025.12.08.PIT.at.BAL.1080p.WEB-DL", false)]
         [TestCase("NFL.2025.12.07.PIT.at.CLE.1080p.WEB-DL", false)]
-        public async Task rechecks_current_recording_before_sending_cached_nfl_release(string title, bool allowed)
+        public async Task rechecks_current_recording_before_sending_cached_nfl_release(string title, bool allowed, bool queued = false)
         {
             var client = WithUsenetClient();
             client.Setup(x => x.Download(It.IsAny<RemoteEpisode>(), It.IsAny<IIndexer>()));
@@ -103,6 +105,10 @@ namespace NzbDrone.Core.Test.Download
                 EpisodeFile = new EpisodeFile { Id = 99, Quality = new QualityModel(Quality.WEBDL720p) }
             };
             Mocker.GetMock<IEpisodeService>().Setup(x => x.GetEpisodes(It.IsAny<IEnumerable<int>>())).Returns(new List<Episode> { current });
+            Mocker.GetMock<IQueueService>().Setup(s => s.GetQueue()).Returns(new List<Queue.Queue>
+            {
+                new Queue.Queue { Episode = queued ? current : new Episode { Id = 42 }, TrackedDownloadState = NzbDrone.Core.Download.TrackedDownloads.TrackedDownloadState.ImportBlocked }
+            });
             if (allowed)
             {
                 await Subject.DownloadReport(_parseResult, null);

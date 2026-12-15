@@ -82,6 +82,12 @@ least 90 minutes and 60% of the original duration. These checks allow shorter
 broadcasts with breaks removed, but cannot guarantee every play is present.
 Check **Activity → Queue** for the reason a replacement needs review.
 
+An upgrade can change the file extension, for example from MP4 to MKV.
+Gridironarr keeps the new extension and checks that the folder and game name
+match. If another file occupies the new path, the import waits for review.
+While a game is downloading or awaiting import, Gridironarr refuses another
+grab for that same game, including from an earlier interactive search.
+
 Gridironarr checks the SHA-256 digest of the copied upgrade before replacing
 the original. A temporary `.bak` file protects the original during the swap.
 Gridironarr restores it if the database update fails and deletes it after

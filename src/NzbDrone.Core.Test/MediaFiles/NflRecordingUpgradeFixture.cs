@@ -87,6 +87,42 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.GetMock<IMediaFileService>().Verify(s => s.Update(_file), Times.Once());
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void extension_change_keeps_only_the_committed_recording(bool failUpdate)
+        {
+            var target = Path.ChangeExtension(_target, ".mp4");
+            Mocker.GetMock<IMoveEpisodeFiles>().Setup(s => s.GetImportPath(_file, _local)).Returns(target);
+            _file.Path = Path.ChangeExtension(_file.Path, ".mp4");
+            File.Move(Path.ChangeExtension(_file.Path, ".mkv"), _file.Path);
+            Mocker.GetMock<IVideoFileInfoReader>().Setup(s => s.GetMediaInfo(_file.Path)).Returns(_candidate);
+            PrepareCopy("upgrade");
+            if (failUpdate)
+            {
+                Mocker.GetMock<IMediaFileService>().Setup(s => s.Update(_file)).Throws(new IOException());
+                Assert.Throws<IOException>(() => Subject.TryUpgrade(_file, _local, _download, false));
+                AssertOriginals();
+                return;
+            }
+
+            Assert.That(Subject.TryUpgrade(_file, _local, _download, false), Is.Null);
+            Assert.That(_file.RelativePath, Is.EqualTo("game.mp4"));
+            Assert.That(File.ReadAllText(target), Is.EqualTo("upgrade"));
+            Assert.That(Directory.GetFiles(_folder), Is.EquivalentTo(new[] { target }));
+        }
+
+        [Test]
+        public void refuses_to_overwrite_untracked_alternate_extension()
+        {
+            var target = Path.ChangeExtension(_target, ".mp4");
+            File.WriteAllText(target, "unrelated");
+            Mocker.GetMock<IMoveEpisodeFiles>().Setup(s => s.GetImportPath(_file, _local)).Returns(target);
+            Assert.That(Subject.TryUpgrade(_file, _local, _download, false), Is.Not.Empty);
+            Assert.That(File.ReadAllText(target), Is.EqualTo("unrelated"));
+            Assert.That(File.ReadAllText(_target), Is.EqualTo("old"));
+            Assert.That(File.Exists(_file.Path), Is.True);
+        }
+
         [TestCase("short")]
         [TestCase("silent")]
         [TestCase("fps")]

@@ -270,7 +270,8 @@ def main():
     directory.mkdir(parents=True)
     downloads = directory / 'downloads'
     downloads.mkdir()
-    video = downloads / (TITLE + '.mkv')
+    initial_extension = '.mp4' if options.automatic_import and not options.reliability else '.mkv'
+    video = downloads / (TITLE + initial_extension)
     duration = 610 if options.automatic_import else 5
     video_input = 'color=c=blue:size=1280x720:rate=1' if options.automatic_import else 'testsrc2=size=1280x720:rate=30'
     subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', video_input, '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=48000', '-t', str(duration), '-c:v', 'libx264', '-preset', 'ultrafast', '-c:a', 'pcm_s16le' if options.reliability else 'aac', str(video)], check=True)
@@ -365,7 +366,7 @@ def main():
         fixture.state['complete'] = True
         lab.command('RefreshMonitoredDownloads')
         assert 'history' in fixture.state['calls'] and 'queue' in fixture.state['calls']
-        assert not list(library.rglob('*.mkv')), 'Imported before manual approval'
+        assert not list(library.rglob('*' + initial_extension)), 'Imported before manual approval'
         queue = lab.api('queue?page=1&pageSize=100')['records']
         review = next(q for q in queue if q.get('downloadId') == 'GRIDIRONARR_FIXTURE_1')
         assert review['status'] == 'completed' and review['trackedDownloadStatus'] == 'warning', review
@@ -375,7 +376,7 @@ def main():
         request = dict(path=str(video), folderName=TITLE, seriesId=series['id'], episodeIds=[game['id']], quality=selected['quality'], languages=[{'id': 1, 'name': 'English'}], releaseGroup='LAB', downloadId='GRIDIRONARR_FIXTURE_1')
         digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
         source_hash = digest(video)
-        destination = library / json.loads(CATALOG.read_text())['games'][0]['filename']
+        destination = (library / json.loads(CATALOG.read_text())['games'][0]['filename']).with_suffix(initial_extension)
         if options.reliability:
             exercise_failures(lab, library, video, destination, game, config, source_hash)
         assert not fixture.state['scans']
@@ -446,6 +447,8 @@ def main():
             lab.command('ProcessMonitoredDownloads')
             assert not upgrade.exists(), [q.get('statusMessages') for q in lab.api('queue?page=1&pageSize=100')['records']]
             assert not list(library.rglob('*.bak')) and not list(library.rglob('*.pending'))
+            assert not destination.exists(), 'Original MP4 still present'
+            destination = destination.with_suffix(upgrade.suffix)
             assert digest(destination) == upgraded_hash
             before = upgraded_hash
             media = lab.api('episodefile/' + str(imported['episodeFileId']))

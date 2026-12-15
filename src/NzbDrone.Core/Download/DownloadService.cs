@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using NLog;
 using NzbDrone.Common.EnsureThat;
@@ -8,10 +9,12 @@ using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Common.TPL;
 using NzbDrone.Core.Download.Clients;
 using NzbDrone.Core.Download.Pending;
+using NzbDrone.Core.Download.TrackedDownloads;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Queue;
 using NzbDrone.Core.Tv;
 
 namespace NzbDrone.Core.Download
@@ -31,6 +34,7 @@ namespace NzbDrone.Core.Download
         private readonly IEventAggregator _eventAggregator;
         private readonly ISeedConfigProvider _seedConfigProvider;
         private readonly IEpisodeService _episodes;
+        private readonly IQueueService _queue;
         private readonly Logger _logger;
 
         public DownloadService(IProvideDownloadClient downloadClientProvider,
@@ -41,6 +45,7 @@ namespace NzbDrone.Core.Download
                                IEventAggregator eventAggregator,
                                ISeedConfigProvider seedConfigProvider,
                                IEpisodeService episodes,
+                               IQueueService queue,
                                Logger logger)
         {
             _downloadClientProvider = downloadClientProvider;
@@ -51,6 +56,7 @@ namespace NzbDrone.Core.Download
             _eventAggregator = eventAggregator;
             _seedConfigProvider = seedConfigProvider;
             _episodes = episodes;
+            _queue = queue;
             _logger = logger;
         }
 
@@ -64,6 +70,13 @@ namespace NzbDrone.Core.Download
                 if (reason != null)
                 {
                     throw new ReleaseDownloadException(remoteEpisode.Release, reason);
+                }
+
+                if (_queue.GetQueue().Any(q => q.Episode?.Id == games[0].Id &&
+                    q.TrackedDownloadState is TrackedDownloadState.Downloading or TrackedDownloadState.ImportPending or
+                        TrackedDownloadState.Importing or TrackedDownloadState.ImportBlocked))
+                {
+                    throw new ReleaseDownloadException(remoteEpisode.Release, "This NFL game is already downloading or waiting for import.");
                 }
             }
 

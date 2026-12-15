@@ -76,14 +76,22 @@ namespace NzbDrone.Core.MediaFiles
                 }
 
                 var target = _mover.GetImportPath(file, local);
+                var existing = Path.GetFullPath(Path.Combine(local.Series.Path, previous.RelativePath));
                 if (!local.Series.Path.IsParentPath(Path.GetFullPath(target)) ||
-                    !target.PathEquals(Path.Combine(local.Series.Path, previous.RelativePath)) || target.PathEquals(file.Path) ||
-                    !Matches(target, previous.Size) || !Matches(file.Path, file.Size))
+                    !local.Series.Path.IsParentPath(existing) ||
+                    !Path.ChangeExtension(existing, Path.GetExtension(target)).PathEquals(target) ||
+                    target.PathEquals(file.Path) || existing.PathEquals(file.Path) ||
+                    !Matches(existing, previous.Size) || !Matches(file.Path, file.Size))
                 {
-                    return "Check the canonical path, extension and sizes of both recordings.";
+                    return "Check the canonical path and sizes of both recordings.";
                 }
 
-                var original = _reader.GetMediaInfo(target);
+                if (!existing.PathEquals(target) && File.Exists(target))
+                {
+                    return "Another file already occupies the destination. Check both recordings.";
+                }
+
+                var original = _reader.GetMediaInfo(existing);
                 var candidate = _reader.GetMediaInfo(file.Path);
                 var review = Validate(original, candidate, quality.Resolution);
                 if (review != null)
@@ -92,7 +100,7 @@ namespace NzbDrone.Core.MediaFiles
                 }
 
                 file.MediaInfo = candidate;
-                Replace(file, local, previous, target, copyOnly);
+                Replace(file, local, previous, existing, target, copyOnly);
                 return null;
             }
         }
@@ -131,27 +139,38 @@ namespace NzbDrone.Core.MediaFiles
             return SHA256.HashData(stream);
         }
 
-        private void Replace(EpisodeFile file, LocalEpisode local, EpisodeFile previous, string target, bool copyOnly)
+        private void Replace(EpisodeFile file, LocalEpisode local, EpisodeFile previous, string existing, string target, bool copyOnly)
         {
             var source = file.Path;
             var prefix = target + "." + Guid.NewGuid().ToString("N");
             var pending = prefix + ".pending";
             var backup = prefix + ".bak";
             var modified = File.GetLastWriteTimeUtc(source);
-            var originalModified = File.GetLastWriteTimeUtc(target);
+            var originalModified = File.GetLastWriteTimeUtc(existing);
+            var samePath = existing.PathEquals(target);
             try
             {
                 // Always copy first, even in Move mode. Both originals survive verification and database failure.
                 _transfer.TransferFile(source, pending, TransferMode.Copy);
                 if (!Matches(pending, file.Size) || !Digest(source).SequenceEqual(Digest(pending)) ||
-                    File.GetLastWriteTimeUtc(source) != modified || !Matches(target, previous.Size) ||
-                    File.GetLastWriteTimeUtc(target) != originalModified)
+                    File.GetLastWriteTimeUtc(source) != modified || !Matches(existing, previous.Size) ||
+                    File.GetLastWriteTimeUtc(existing) != originalModified)
                 {
                     throw new IOException("NFL upgrade verification failed.");
                 }
 
                 _attributes.SetFilePermissions(pending);
-                File.Replace(pending, target, backup);
+                if (samePath)
+                {
+                    File.Replace(pending, target, backup);
+                }
+                else
+                {
+                    // Publish without overwriting even if another process created the target during the copy.
+                    File.Move(pending, target);
+                }
+
+                var movedOriginal = false;
                 try
                 {
                     if (!Matches(target, file.Size))
@@ -159,13 +178,32 @@ namespace NzbDrone.Core.MediaFiles
                         throw new IOException("NFL replacement missing or incomplete after swap.");
                     }
 
+                    if (!samePath)
+                    {
+                        File.Move(existing, backup);
+                        movedOriginal = true;
+                    }
+
                     file.Id = previous.Id;
-                    file.RelativePath = previous.RelativePath;
+                    file.RelativePath = local.Series.Path.GetRelativePath(target);
                     _files.Update(file);
                 }
                 catch
                 {
-                    File.Replace(backup, target, null);
+                    if (samePath)
+                    {
+                        File.Replace(backup, target, null);
+                    }
+                    else
+                    {
+                        if (movedOriginal)
+                        {
+                            File.Move(backup, existing);
+                        }
+
+                        File.Delete(target);
+                    }
+
                     throw;
                 }
             }
@@ -185,7 +223,7 @@ namespace NzbDrone.Core.MediaFiles
                 _logger.Warn(ex, "Upgrade imported but could not remove the temporary backup {0}", backup);
             }
 
-            local.FileNameBeforeRename = previous.RelativePath;
+            local.FileNameBeforeRename = file.RelativePath;
             local.OldFiles = new List<DeletedEpisodeFile> { new DeletedEpisodeFile(previous, backup) };
             if (!copyOnly)
             {
