@@ -82,11 +82,11 @@ least 90 minutes and 60% of the original duration. These checks allow shorter
 broadcasts with breaks removed, but cannot guarantee every play is present.
 Check **Activity → Queue** for the reason a replacement needs review.
 
-Gridironarr copies the upgrade to the library, checks its SHA-256 digest and
-keeps the old recording beside the new one as `<filename>.<unique ID>.bak`.
-Allow space for both recordings. Backups stay until you remove them. Verify
-the new game before removing a backup. Move mode clears the staged video
-after the database update. Copy mode retains it.
+Gridironarr checks the SHA-256 digest of the copied upgrade before replacing
+the original. A temporary `.bak` file protects the original during the swap.
+Gridironarr restores it if the database update fails and deletes it after
+success. Allow space for both recordings during transfer. Move mode clears
+the staged video after the database update. Copy mode retains it.
 
 With RSS enabled, Gridironarr matches new releases labeled NFL against
 the local schedule for all monitored seasons, including January and February

@@ -154,6 +154,11 @@ namespace NzbDrone.Core.MediaFiles
                 File.Replace(pending, target, backup);
                 try
                 {
+                    if (!Matches(target, file.Size))
+                    {
+                        throw new IOException("NFL replacement missing or incomplete after swap.");
+                    }
+
                     file.Id = previous.Id;
                     file.RelativePath = previous.RelativePath;
                     _files.Update(file);
@@ -167,6 +172,17 @@ namespace NzbDrone.Core.MediaFiles
             finally
             {
                 File.Delete(pending);
+            }
+
+            // The replacement is verified and committed. Cleanup errors must not retry the import.
+            try
+            {
+                File.Delete(backup);
+                backup = null;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                _logger.Warn(ex, "Upgrade imported but could not remove the temporary backup {0}", backup);
             }
 
             local.FileNameBeforeRename = previous.RelativePath;

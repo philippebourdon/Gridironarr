@@ -79,7 +79,9 @@ namespace NzbDrone.Core.Test.MediaFiles
         {
             Assert.That(Subject.TryUpgrade(_file, _local, _download, copy), Is.Null);
             Assert.That(File.ReadAllText(_target), Is.EqualTo("upgrade"));
-            Assert.That(File.ReadAllText(_local.OldFiles[0].RecycleBinPath), Is.EqualTo("old"));
+            Assert.That(_local.OldFiles[0].RecycleBinPath, Is.Null);
+            Assert.That(Directory.GetFiles(_folder, "*.bak"), Is.Empty);
+            Assert.That(Directory.GetFiles(_folder, "*.pending"), Is.Empty);
             Assert.That(File.Exists(_file.Path), Is.EqualTo(copy));
             Assert.That(_file.Id, Is.EqualTo(8));
             Mocker.GetMock<IMediaFileService>().Verify(s => s.Update(_file), Times.Once());

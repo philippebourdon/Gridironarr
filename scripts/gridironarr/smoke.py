@@ -445,13 +445,13 @@ def main():
             lab.command('RefreshMonitoredDownloads')
             lab.command('ProcessMonitoredDownloads')
             assert not upgrade.exists(), [q.get('statusMessages') for q in lab.api('queue?page=1&pageSize=100')['records']]
-            backup, = library.rglob('*.bak')
-            assert digest(backup) == before and digest(destination) == upgraded_hash
+            assert not list(library.rglob('*.bak')) and not list(library.rglob('*.pending'))
+            assert digest(destination) == upgraded_hash
             before = upgraded_hash
             media = lab.api('episodefile/' + str(imported['episodeFileId']))
             assert media['mediaInfo']['resolution'] == '1920x1080'
             assert lab.api('episode/' + str(game['id']))['episodeFileId'] == imported['episodeFileId']
-            print('Automatic upgrade preserved the original and updated the same library record.', flush=True)
+            print('Automatic upgrade removed the temporary backup and updated the same library record.', flush=True)
 
 
         if options.reliability:
