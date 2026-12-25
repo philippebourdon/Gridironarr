@@ -3,6 +3,7 @@ using System.Linq;
 using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.DecisionEngine.Specifications;
+using NzbDrone.Core.MetadataSource.NflMeta.Monitoring;
 using NzbDrone.Core.Tv;
 using NzbDrone.SignalR;
 using Sonarr.Http;
@@ -14,13 +15,35 @@ namespace Sonarr.Api.V3.Episodes
     [V3ApiController]
     public class EpisodeController : EpisodeControllerWithSignalR
     {
+        private readonly INflMonitoringService _nflMonitoring;
+
         public EpisodeController(ISeriesService seriesService,
                              IEpisodeService episodeService,
                              IUpgradableSpecification upgradableSpecification,
                              ICustomFormatCalculationService formatCalculator,
-                             IBroadcastSignalRMessage signalRBroadcaster)
+                             IBroadcastSignalRMessage signalRBroadcaster,
+                             INflMonitoringService nflMonitoring)
             : base(episodeService, seriesService, upgradableSpecification, formatCalculator, signalRBroadcaster)
         {
+            _nflMonitoring = nflMonitoring;
+        }
+
+        // NFL game switches are stored as saved selection rules so later
+        // catalogue syncs keep them. Other episodes keep Sonarr's behavior.
+        private void SetMonitored(List<int> ids, bool monitored)
+        {
+            var episodes = _episodeService.GetEpisodes(ids);
+            var nfl = episodes.Where(e => !string.IsNullOrEmpty(e.NflMetaGameKey)).Select(e => e.Id).ToList();
+            if (nfl.Any())
+            {
+                _nflMonitoring.SetGames(nfl, monitored);
+            }
+
+            var other = ids.Except(nfl).ToList();
+            if (other.Any())
+            {
+                _episodeService.SetMonitored(other, monitored);
+            }
         }
 
         [HttpGet]
@@ -52,7 +75,7 @@ namespace Sonarr.Api.V3.Episodes
         [Consumes("application/json")]
         public ActionResult<EpisodeResource> SetEpisodeMonitored([FromRoute] int id, [FromBody] EpisodeResource resource)
         {
-            _episodeService.SetEpisodeMonitored(id, resource.Monitored);
+            SetMonitored(new List<int> { id }, resource.Monitored);
 
             resource = MapToResource(_episodeService.GetEpisode(id), false, false, false);
 
@@ -63,14 +86,7 @@ namespace Sonarr.Api.V3.Episodes
         [Consumes("application/json")]
         public IActionResult SetEpisodesMonitored([FromBody] EpisodesMonitoredResource resource, [FromQuery] bool includeImages = false)
         {
-            if (resource.EpisodeIds.Count == 1)
-            {
-                _episodeService.SetEpisodeMonitored(resource.EpisodeIds.First(), resource.Monitored);
-            }
-            else
-            {
-                _episodeService.SetMonitored(resource.EpisodeIds, resource.Monitored);
-            }
+            SetMonitored(resource.EpisodeIds, resource.Monitored);
 
             var resources = MapToResource(_episodeService.GetEpisodes(resource.EpisodeIds), false, false, includeImages);
 

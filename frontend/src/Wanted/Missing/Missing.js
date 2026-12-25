@@ -158,15 +158,6 @@ class Missing extends Component {
       <PageContent title={translate('Missing')}>
         <PageToolbar>
           <PageToolbarSection>
-            <PageToolbarButton
-              label={itemsSelected ? translate('SearchSelected') : translate('SearchAll')}
-              iconName={icons.SEARCH}
-              isSpinning={isSearchingForMissingEpisodes}
-              isDisabled={isSearchingForMissingEpisodes}
-              onPress={itemsSelected ? this.onSearchSelectedPress : this.onSearchAllMissingPress}
-            />
-
-            <PageToolbarSeparator />
 
             <PageToolbarButton
               label={isShowingMonitored ? translate('UnmonitorSelected') : translate('MonitorSelected')}

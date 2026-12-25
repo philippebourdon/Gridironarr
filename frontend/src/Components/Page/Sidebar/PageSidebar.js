@@ -21,19 +21,9 @@ const SIDEBAR_WIDTH = parseInt(dimensions.sidebarWidth);
 const links = [
   {
     iconName: icons.SERIES_CONTINUING,
-    title: () => translate('Series'),
+    title: () => 'NFL Seasons',
     to: '/',
-    alias: '/series',
-    children: [
-      {
-        title: () => translate('LibraryImport'),
-        to: '/add/import'
-      },
-      {
-        title: () => 'Follow NFL Teams',
-        to: '/nflmeta/teams'
-      }
-    ]
+    alias: '/nflmeta/season'
   },
 
   {
@@ -109,7 +99,7 @@ const links = [
         to: '/settings/downloadclients'
       },
       {
-        title: () => translate('Connect'),
+        title: () => 'Plex',
         to: '/settings/connect'
       },
       {
@@ -148,10 +138,6 @@ const links = [
       {
         title: () => translate('Backup'),
         to: '/system/backup'
-      },
-      {
-        title: () => translate('Updates'),
-        to: '/system/updates'
       },
       {
         title: () => translate('Events'),

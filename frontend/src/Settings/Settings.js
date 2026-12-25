@@ -82,35 +82,13 @@ function Settings() {
 
         <Link
           className={styles.link}
-          to="/settings/importlists"
-        >
-          {translate('ImportLists')}
-        </Link>
-
-        <div className={styles.summary}>
-          {translate('ImportListsSettingsSummary')}
-        </div>
-
-        <Link
-          className={styles.link}
           to="/settings/connect"
         >
-          {translate('Connect')}
+          Plex
         </Link>
 
         <div className={styles.summary}>
-          {translate('ConnectSettingsSummary')}
-        </div>
-
-        <Link
-          className={styles.link}
-          to="/settings/metadata"
-        >
-          {translate('Metadata')}
-        </Link>
-
-        <div className={styles.summary}>
-          {translate('MetadataSettingsSeriesSummary')}
+          Refresh your Plex library after each imported game
         </div>
 
         <Link

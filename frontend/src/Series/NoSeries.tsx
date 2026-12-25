@@ -24,14 +24,8 @@ function NoSeries(props: NoSeriesProps) {
   return (
     <div>
       <div className={styles.message}>
-        Connect NFLMeta and confirm storage to sync seasons, or import an
-        existing NFL library.
-      </div>
-
-      <div className={styles.buttonContainer}>
-        <Button to="/add/import" kind={kinds.PRIMARY}>
-          {translate('ImportExistingSeries')}
-        </Button>
+        Connect NFLMeta and confirm your NFL library folder. Seasons appear
+        automatically as NFLMeta publishes them.
       </div>
 
       <div className={styles.buttonContainer}>

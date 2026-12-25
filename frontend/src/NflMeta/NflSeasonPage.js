@@ -1,0 +1,204 @@
+import PropTypes from 'prop-types';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'Components/Link/Link';
+import PageContent from 'Components/Page/PageContent';
+import PageContentBody from 'Components/Page/PageContentBody';
+import createAjaxRequest from 'Utilities/createAjaxRequest';
+import styles from './NflBrowse.css';
+
+function request(url, method = 'GET', data) {
+  return createAjaxRequest({
+    url,
+    method,
+    dataType: 'json',
+    data: data === undefined ? undefined : JSON.stringify(data)
+  }).request;
+}
+
+function errorMessage(xhr, fallback) {
+  return (xhr && xhr.responseJSON && xhr.responseJSON.message) || fallback;
+}
+
+function statusText(game) {
+  if (game.hasFile) {
+    return 'Downloaded';
+  }
+
+  if (game.status === 'final' || game.status === 'result') {
+    return 'Aired';
+  }
+
+  if (game.status === 'inProgress') {
+    return 'Live';
+  }
+
+  return game.airDate ? `Kickoff ${game.airDate}` : '';
+}
+
+function NflSeasonPage({ match }) {
+  const year = parseInt(match.params.year);
+  const [season, setSeason] = useState(null);
+  const [team, setTeam] = useState(null);
+  const [expanded, setExpanded] = useState({});
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState(null);
+
+  const load = useCallback(() => {
+    return request(`/nflmeta/browse/${year}`)
+      .done(setSeason)
+      .fail((xhr) => setError(errorMessage(xhr, `NFL ${year} could not be loaded.`)));
+  }, [year]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const save = useCallback((url, data) => {
+    setIsSaving(true);
+    setError(null);
+
+    return request(url, 'POST', data)
+      .then(load)
+      .fail((xhr) => setError(errorMessage(xhr, 'The selection could not be saved.')))
+      .always(() => setIsSaving(false));
+  }, [load]);
+
+  const weeks = useMemo(() => {
+    if (!season) {
+      return [];
+    }
+
+    return season.weeks.map((week) => ({
+      ...week,
+      games: team ? week.games.filter((g) => g.away === team || g.home === team) : week.games
+    })).filter((week) => week.games.length);
+  }, [season, team]);
+
+  const allGames = weeks.flatMap((w) => w.games);
+  const allMonitored = allGames.length > 0 && allGames.every((g) => g.monitored);
+  const teamName = team && season ? (season.teams.find((t) => t.code === team) || {}).name : null;
+
+  return (
+    <PageContent title={`NFL ${year}`}>
+      <PageContentBody>
+        <div className={styles.toolbar}>
+          <Link to="/">← All seasons</Link>
+          {season ? <Link to={`/series/${season.titleSlug}`}>Files and history</Link> : null}
+        </div>
+
+        {error ? <div className={styles.message}>{error}</div> : null}
+
+        {season ? (
+          <>
+            <div className={styles.panel}>
+              <div className={styles.toolbar}>
+                <span className={styles.panelTitle} style={{ margin: 0 }}>
+                  {teamName ? `${teamName} games in ${year}` : `All games in ${year}`}
+                </span>
+                <label className={styles.chip}>
+                  <input
+                    type="checkbox"
+                    className={styles.check}
+                    checked={allMonitored}
+                    disabled={isSaving}
+                    onChange={() => save('/nflmeta/scope', { year, team, monitored: !allMonitored })}
+                  />
+                  {allMonitored ? 'Monitored' : 'Monitor all'}
+                </label>
+              </div>
+
+              <div className={styles.chips}>
+                <button
+                  type="button"
+                  className={team == null ? styles.chipActive : styles.chip}
+                  onClick={() => setTeam(null)}
+                >
+                  All teams
+                </button>
+                {season.teams.map((t) => (
+                  <button
+                    key={t.code}
+                    type="button"
+                    className={team === t.code ? styles.chipActive : styles.chip}
+                    onClick={() => setTeam(team === t.code ? null : t.code)}
+                  >
+                    {t.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {weeks.map((week) => {
+              const monitored = week.games.filter((g) => g.monitored).length;
+              const downloaded = week.games.filter((g) => g.hasFile).length;
+              const isOpen = expanded[week.week] || team != null;
+              const whole = monitored === week.games.length;
+
+              return (
+                <div key={week.week} className={styles.week}>
+                  <div className={styles.weekHeader}>
+                    <input
+                      type="checkbox"
+                      className={styles.check}
+                      title={whole ? `Stop monitoring ${week.name}` : `Monitor all of ${week.name}`}
+                      checked={whole}
+                      disabled={isSaving}
+                      onChange={() => {
+                        if (team) {
+                          save('/nflmeta/games', { episodeIds: week.games.map((g) => g.episodeId), monitored: !whole });
+                        } else {
+                          save('/nflmeta/scope', { year, week: week.week, monitored: !whole });
+                        }
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className={styles.weekName}
+                      onClick={() => setExpanded({ ...expanded, [week.week]: !expanded[week.week] })}
+                    >
+                      {isOpen ? '▾' : '▸'} {week.name}
+                    </button>
+                    <span className={styles.meta} style={{ margin: 0 }}>
+                      {monitored}/{week.games.length} monitored · {downloaded} downloaded
+                    </span>
+                  </div>
+
+                  {isOpen ? (
+                    <div className={styles.games}>
+                      {week.games.map((game) => (
+                        <div key={game.episodeId} className={styles.game}>
+                          <input
+                            type="checkbox"
+                            className={styles.check}
+                            checked={game.monitored}
+                            disabled={isSaving}
+                            onChange={() => save('/nflmeta/games', { episodeIds: [game.episodeId], monitored: !game.monitored })}
+                          />
+                          <span className={styles.meta} style={{ margin: 0 }}>{game.airDate}</span>
+                          <span>
+                            <div className={styles.matchup}>{game.title}</div>
+                            {game.monitored && game.sources.length ? (
+                              <div className={styles.sources}>Monitored by: {game.sources.join(', ')}</div>
+                            ) : null}
+                            {game.excluded ? <div className={styles.sources}>Turned off for this game</div> : null}
+                          </span>
+                          <span className={game.hasFile ? styles.downloaded : styles.status}>{statusText(game)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              );
+            })}
+          </>
+        ) : null}
+      </PageContentBody>
+    </PageContent>
+  );
+}
+
+NflSeasonPage.propTypes = {
+  match: PropTypes.object.isRequired
+};
+
+export default NflSeasonPage;

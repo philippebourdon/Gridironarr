@@ -6,7 +6,7 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Download.Aggregation.Aggregators;
 using NzbDrone.Core.Indexers;
-using NzbDrone.Core.Indexers.TorrentRss;
+using NzbDrone.Core.Indexers.Newznab;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
@@ -72,7 +72,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             var indexerDefinition = new IndexerDefinition
             {
                 Id = 1,
-                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.Original.Id, Language.French.Id } }
+                Settings = new NewznabSettings { MultiLanguages = new List<int> { Language.Original.Id, Language.French.Id } }
             };
             Mocker.GetMock<IIndexerFactory>()
                 .Setup(v => v.Find(1))
@@ -95,13 +95,13 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             {
                 Id = 1,
                 Name = "MyIndexer1",
-                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.Original.Id, Language.French.Id } }
+                Settings = new NewznabSettings { MultiLanguages = new List<int> { Language.Original.Id, Language.French.Id } }
             };
             var indexerDefinition2 = new IndexerDefinition
             {
                 Id = 2,
                 Name = "MyIndexer2",
-                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.Original.Id, Language.German.Id } }
+                Settings = new NewznabSettings { MultiLanguages = new List<int> { Language.Original.Id, Language.German.Id } }
             };
 
             Mocker.GetMock<IIndexerFactory>()
@@ -130,7 +130,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             {
                 Id = 1,
                 Name = "MyIndexer (Prowlarr)",
-                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.Original.Id, Language.French.Id } }
+                Settings = new NewznabSettings { MultiLanguages = new List<int> { Language.Original.Id, Language.French.Id } }
             };
 
             Mocker.GetMock<IIndexerFactory>()
@@ -153,7 +153,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             var indexerDefinition = new IndexerDefinition
             {
                 Id = 1,
-                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.Original.Id, Language.French.Id } }
+                Settings = new NewznabSettings { MultiLanguages = new List<int> { Language.Original.Id, Language.French.Id } }
             };
             Mocker.GetMock<IIndexerFactory>()
                 .Setup(v => v.Find(1))
@@ -175,7 +175,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             var indexerDefinition = new IndexerDefinition
             {
                 Id = 1,
-                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.Original.Id, Language.French.Id } }
+                Settings = new NewznabSettings { MultiLanguages = new List<int> { Language.Original.Id, Language.French.Id } }
             };
             Mocker.GetMock<IIndexerFactory>()
                 .Setup(v => v.Find(1))
@@ -197,7 +197,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             var indexerDefinition = new IndexerDefinition
             {
                 Id = 1,
-                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.Original.Id, Language.French.Id } }
+                Settings = new NewznabSettings { MultiLanguages = new List<int> { Language.Original.Id, Language.French.Id } }
             };
             Mocker.GetMock<IIndexerFactory>()
                 .Setup(v => v.Find(1))
@@ -219,7 +219,7 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             var indexerDefinition = new IndexerDefinition
             {
                 Id = 1,
-                Settings = new TorrentRssIndexerSettings { }
+                Settings = new NewznabSettings { }
             };
             Mocker.GetMock<IIndexerFactory>()
                 .Setup(v => v.Find(1))
@@ -302,13 +302,13 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             {
                 Id = 1,
                 Name = "MyIndexer1",
-                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.Original.Id, Language.French.Id } }
+                Settings = new NewznabSettings { MultiLanguages = new List<int> { Language.Original.Id, Language.French.Id } }
             };
             var indexerDefinition2 = new IndexerDefinition
             {
                 Id = 2,
                 Name = "MyIndexer2",
-                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.Original.Id, Language.German.Id } }
+                Settings = new NewznabSettings { MultiLanguages = new List<int> { Language.Original.Id, Language.German.Id } }
             };
 
             Mocker.GetMock<IIndexerFactory>()
@@ -342,13 +342,13 @@ namespace NzbDrone.Core.Test.Download.Aggregation.Aggregators
             {
                 Id = 1,
                 Name = "MyIndexer1",
-                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.Original.Id, Language.French.Id } }
+                Settings = new NewznabSettings { MultiLanguages = new List<int> { Language.Original.Id, Language.French.Id } }
             };
             var indexerDefinition2 = new IndexerDefinition
             {
                 Id = 2,
                 Name = "MyIndexer2",
-                Settings = new TorrentRssIndexerSettings { MultiLanguages = new List<int> { Language.Original.Id, Language.German.Id } }
+                Settings = new NewznabSettings { MultiLanguages = new List<int> { Language.Original.Id, Language.German.Id } }
             };
 
             Mocker.GetMock<IIndexerFactory>()

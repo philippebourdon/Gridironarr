@@ -195,20 +195,17 @@ class SeriesDetails extends Component {
       lastAired,
       isSaving,
       isRefreshing,
-      isSearching,
       isFetching,
       isPopulated,
       episodesError,
       episodeFilesError,
       hasEpisodes,
-      hasMonitoredEpisodes,
       monitoredGameCount,
       hasEpisodeFiles,
       previousSeries,
       nextSeries,
       onMonitorTogglePress,
-      onRefreshPress,
-      onSearchPress
+      onRefreshPress
     } = this.props;
 
     const {
@@ -275,15 +272,6 @@ class SeriesDetails extends Component {
               title={translate('RefreshAndScanTooltip')}
               isSpinning={isRefreshing}
               onPress={onRefreshPress}
-            />
-
-            <PageToolbarButton
-              label={translate('SearchMonitored')}
-              iconName={icons.SEARCH}
-              isDisabled={!monitored || !hasMonitoredEpisodes || !hasEpisodes}
-              isSpinning={isSearching}
-              title={hasMonitoredEpisodes ? undefined : translate('NoMonitoredEpisodes')}
-              onPress={onSearchPress}
             />
 
             <PageToolbarSeparator />

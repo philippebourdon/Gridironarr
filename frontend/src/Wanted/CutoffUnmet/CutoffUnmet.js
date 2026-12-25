@@ -9,7 +9,6 @@ import PageContentBody from 'Components/Page/PageContentBody';
 import PageToolbar from 'Components/Page/Toolbar/PageToolbar';
 import PageToolbarButton from 'Components/Page/Toolbar/PageToolbarButton';
 import PageToolbarSection from 'Components/Page/Toolbar/PageToolbarSection';
-import PageToolbarSeparator from 'Components/Page/Toolbar/PageToolbarSeparator';
 import Table from 'Components/Table/Table';
 import TableBody from 'Components/Table/TableBody';
 import TableOptionsModalWrapper from 'Components/Table/TableOptions/TableOptionsModalWrapper';
@@ -152,15 +151,6 @@ class CutoffUnmet extends Component {
       <PageContent title={translate('CutoffUnmet')}>
         <PageToolbar>
           <PageToolbarSection>
-            <PageToolbarButton
-              label={itemsSelected ? translate('SearchSelected') : translate('SearchAll')}
-              iconName={icons.SEARCH}
-              isDisabled={isSearchingForCutoffUnmetEpisodes}
-              isSpinning={isSearchingForCutoffUnmetEpisodes}
-              onPress={itemsSelected ? this.onSearchSelectedPress : this.onSearchAllCutoffUnmetPress}
-            />
-
-            <PageToolbarSeparator />
 
             <PageToolbarButton
               label={isShowingMonitored ? translate('UnmonitorSelected') : translate('MonitorSelected')}

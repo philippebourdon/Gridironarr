@@ -51,16 +51,21 @@ def main():
             lab.api('rootfolder', {'path': str(root / 'library')})
             indexer = smoke.configure_provider(lab, 'indexer', 'Newznab',
                                                {'baseUrl': f'http://127.0.0.1:{provider.server_port}', 'apiKey': 'fixture-key', 'categories': [5040]},
-                                               enableRss=args.rss, enableAutomaticSearch=not args.rss, enableInteractiveSearch=True)
+                                               enableRss=args.rss, enableAutomaticSearch=not args.rss, enableInteractiveSearch=False)
             smoke.configure_provider(lab, 'downloadclient', 'Sabnzbd',
                                      {'host': '127.0.0.1', 'port': provider.server_port, 'apiKey': 'fixture-key', 'tvCategory': 'gridironarr'},
                                      enable=True, removeCompletedDownloads=False, removeFailedDownloads=False)
-            series = lab.api('series/lookup?term=nfl%3A2025')[0]
-            series.update(rootFolderPath=str(root / 'library'), qualityProfileId=lab.api('qualityprofile')[0]['id'],
-                          monitored=False, seasonFolder=True, addOptions={'monitor': 'none'})
-            series = lab.api('series', series)
+            root_id = lab.api('rootfolder')[0]['id']
+            lab.api('nflmeta/seasons/sync', {'rootFolderId': root_id, 'qualityProfileId': lab.api('qualityprofile')[0]['id']})
+            series = next(s for s in lab.api('series') if s['tvdbId'] == -2025)
             lab.command('RefreshSeries', seriesId=series['id'])
-            lab.api(f"nflmeta/series/{series['id']}/follow-team", {'teams': ['Pittsburgh Steelers']})
+            lab.api('nflmeta/rules', {'years': [2025], 'teams': ['PIT']})
+            # Saving a rule starts the bounded missing-game search. Let it finish
+            # while the game is still unconfirmed, so it cannot submit anything.
+            for _ in range(120):
+                if not [c for c in lab.api('command') if c['status'] in ('queued', 'started')]:
+                    break
+                time.sleep(0.25)
             with sqlite3.connect(lab.appdata / 'sonarr.db') as db:
                 db.execute("UPDATE Episodes SET NflGameStatus='final'")
             state['requests'].clear()

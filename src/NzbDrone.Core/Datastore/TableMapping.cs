@@ -60,6 +60,8 @@ namespace NzbDrone.Core.Datastore
 
             Mapper.Entity<Config>("Config").RegisterModel();
 
+            Mapper.Entity<MetadataSource.NflMeta.Monitoring.NflMonitoringRule>("NflMonitoringRules").RegisterModel();
+
             Mapper.Entity<RootFolder>("RootFolders").RegisterModel()
                   .Ignore(r => r.Accessible)
                   .Ignore(r => r.FreeSpace)

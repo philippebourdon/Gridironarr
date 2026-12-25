@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { Tab, TabList, TabPanel, Tabs } from 'react-tabs';
 import Button from 'Components/Link/Button';
@@ -14,18 +14,13 @@ import useEpisode, { EpisodeEntities } from 'Episode/useEpisode';
 import Series from 'Series/Series';
 import useSeries from 'Series/useSeries';
 import { toggleEpisodeMonitored } from 'Store/Actions/episodeActions';
-import {
-  cancelFetchReleases,
-  clearReleases,
-} from 'Store/Actions/releaseActions';
 import translate from 'Utilities/String/translate';
 import EpisodeHistory from './History/EpisodeHistory';
-import EpisodeSearch from './Search/EpisodeSearch';
 import SeasonEpisodeNumber from './SeasonEpisodeNumber';
 import EpisodeSummary from './Summary/EpisodeSummary';
 import styles from './EpisodeDetailsModalContent.css';
 
-const TABS: EpisodeDetailsTab[] = ['details', 'history', 'search'];
+const TABS: EpisodeDetailsTab[] = ['details', 'history'];
 
 export interface EpisodeDetailsModalContentProps {
   episodeId: number;
@@ -48,7 +43,6 @@ function EpisodeDetailsModalContent(props: EpisodeDetailsModalContentProps) {
     episodeTitle,
     isSaving = false,
     showOpenSeriesButton = false,
-    startInteractiveSearch = false,
     selectedTab = 'details',
     onTabChange,
     onModalClose,
@@ -96,15 +90,6 @@ function EpisodeDetailsModalContent(props: EpisodeDetailsModalContentProps) {
     [episodeEntity, episodeId, dispatch]
   );
 
-  useEffect(() => {
-    return () => {
-      // Clear pending releases here, so we can reshow the search
-      // results even after switching tabs.
-      dispatch(cancelFetchReleases());
-      dispatch(clearReleases());
-    };
-  }, [dispatch]);
-
   const seriesLink = `/series/${titleSlug}`;
 
   return (
@@ -138,7 +123,7 @@ function EpisodeDetailsModalContent(props: EpisodeDetailsModalContentProps) {
       <ModalBody>
         <Tabs
           className={styles.tabs}
-          selectedIndex={TABS.indexOf(currentlySelectedTab)}
+          selectedIndex={Math.max(TABS.indexOf(currentlySelectedTab), 0)}
           onSelect={handleTabSelect}
         >
           <TabList className={styles.tabList}>
@@ -148,10 +133,6 @@ function EpisodeDetailsModalContent(props: EpisodeDetailsModalContentProps) {
 
             <Tab className={styles.tab} selectedClassName={styles.selectedTab}>
               {translate('History')}
-            </Tab>
-
-            <Tab className={styles.tab} selectedClassName={styles.selectedTab}>
-              {translate('Search')}
             </Tab>
           </TabList>
 
@@ -170,15 +151,6 @@ function EpisodeDetailsModalContent(props: EpisodeDetailsModalContentProps) {
             <div className={styles.tabContent}>
               <EpisodeHistory episodeId={episodeId} />
             </div>
-          </TabPanel>
-
-          <TabPanel>
-            {/* Don't wrap in tabContent so we not have a top margin */}
-            <EpisodeSearch
-              episodeId={episodeId}
-              startInteractiveSearch={startInteractiveSearch}
-              onModalClose={onModalClose}
-            />
           </TabPanel>
         </Tabs>
       </ModalBody>

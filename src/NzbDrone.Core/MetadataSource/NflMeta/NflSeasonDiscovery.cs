@@ -42,7 +42,7 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
         internal static bool InSeason(DateTime now) => now.Month >= 8 || now.Month <= 2;
 
         // January and February playoffs belong to the prior calendar year's season.
-        internal static int SeasonYear(DateTime now) => now.Month <= 2 ? now.Year - 1 : now.Year;
+        public static int SeasonYear(DateTime now) => now.Month <= 2 ? now.Year - 1 : now.Year;
 
         public static Series NewSeason(int year, NflLibrary library) => new Series
         {

@@ -38,8 +38,7 @@ def main():
             library.mkdir()
             root = lab.api('rootfolder', {'path': str(library)})
             lab.api('nflmeta/seasons/sync', dict(rootFolderId=root['id'], qualityProfileId=lab.api('qualityprofile')[0]['id']))
-            series = lab.api('series')[0]['id']
-            lab.api(f'nflmeta/series/{series}/follow-team', {'teams': ['Pittsburgh Steelers']})
+            lab.api('nflmeta/rules', {'years': [2025], 'teams': ['PIT']})
             lab.stop()
             for db in ('main', 'logs'):
                 dump = folder / (db + '.dump')

@@ -4,14 +4,12 @@ import React, { Component } from 'react';
 import Icon from 'Components/Icon';
 import IconButton from 'Components/Link/IconButton';
 import Link from 'Components/Link/Link';
-import SpinnerIconButton from 'Components/Link/SpinnerIconButton';
 import Menu from 'Components/Menu/Menu';
 import MenuButton from 'Components/Menu/MenuButton';
 import MenuContent from 'Components/Menu/MenuContent';
 import MenuItem from 'Components/Menu/MenuItem';
 import ConfirmModal from 'Components/Modal/ConfirmModal';
 import MonitorToggleButton from 'Components/MonitorToggleButton';
-import SpinnerIcon from 'Components/SpinnerIcon';
 import Table from 'Components/Table/Table';
 import TableBody from 'Components/Table/TableBody';
 import Popover from 'Components/Tooltip/Popover';
@@ -20,7 +18,6 @@ import InteractiveImportModal from 'InteractiveImport/InteractiveImportModal';
 import OrganizePreviewModalConnector from 'Organize/OrganizePreviewModalConnector';
 import formatNflWeek from 'Season/formatNflWeek';
 import SeriesHistoryModal from 'Series/History/SeriesHistoryModal';
-import SeasonInteractiveSearchModal from 'Series/Search/SeasonInteractiveSearchModal';
 import isAfter from 'Utilities/Date/isAfter';
 import isBefore from 'Utilities/Date/isBefore';
 import formatBytes from 'Utilities/Number/formatBytes';
@@ -219,13 +216,11 @@ class SeriesDetailsSeason extends Component {
       statistics,
       isSaving,
       isExpanded,
-      isSearching,
       seriesMonitored,
       isNfl,
       isSmallScreen,
       onSortPress,
-      onTableOptionChange,
-      onSearchPress
+      onTableOptionChange
     } = this.props;
 
     const {
@@ -236,15 +231,13 @@ class SeriesDetailsSeason extends Component {
       episodeCount,
       episodeFileCount,
       totalEpisodeCount,
-      monitoredEpisodeCount,
-      hasMonitoredEpisodes
+      monitoredEpisodeCount
     } = getSeasonStatistics(items);
 
     const {
       isOrganizeModalOpen,
       isManageEpisodesOpen,
-      isHistoryModalOpen,
-      isInteractiveSearchModalOpen
+      isHistoryModalOpen
     } = this.state;
 
     const defaultTitle = seasonNumber === 0 ? translate('Specials') : translate('SeasonNumberToken', { seasonNumber });
@@ -353,30 +346,6 @@ class SeriesDetailsSeason extends Component {
                 </MenuButton>
 
                 <MenuContent className={styles.actionsMenuContent}>
-                  <MenuItem
-                    isDisabled={isSearching || !hasMonitoredEpisodes || !seriesMonitored}
-                    onPress={onSearchPress}
-                  >
-                    <SpinnerIcon
-                      className={styles.actionMenuIcon}
-                      name={icons.SEARCH}
-                      isSpinning={isSearching}
-                    />
-
-                    {translate('Search')}
-                  </MenuItem>
-
-                  <MenuItem
-                    onPress={this.onInteractiveSearchPress}
-                    isDisabled={!totalEpisodeCount}
-                  >
-                    <Icon
-                      className={styles.actionMenuIcon}
-                      name={icons.INTERACTIVE}
-                    />
-
-                    {translate('InteractiveSearch')}
-                  </MenuItem>
 
                   <MenuItem
                     onPress={this.onOrganizePress}
@@ -417,24 +386,6 @@ class SeriesDetailsSeason extends Component {
               </Menu> :
 
               <div className={styles.actions}>
-                <SpinnerIconButton
-                  className={styles.actionButton}
-                  name={icons.SEARCH}
-                  title={hasMonitoredEpisodes && seriesMonitored ? translate('SearchForMonitoredEpisodesSeason') : translate('NoMonitoredEpisodesSeason')}
-                  size={24}
-                  isSpinning={isSearching}
-                  isDisabled={isSearching || !hasMonitoredEpisodes || !seriesMonitored}
-                  onPress={onSearchPress}
-                />
-
-                <IconButton
-                  className={styles.actionButton}
-                  name={icons.INTERACTIVE}
-                  title={translate('InteractiveSearchSeason')}
-                  size={24}
-                  isDisabled={!totalEpisodeCount}
-                  onPress={this.onInteractiveSearchPress}
-                />
 
                 <IconButton
                   className={styles.actionButton}
@@ -543,12 +494,6 @@ class SeriesDetailsSeason extends Component {
           onModalClose={this.onHistoryModalClose}
         />
 
-        <SeasonInteractiveSearchModal
-          isOpen={isInteractiveSearchModalOpen}
-          seriesId={seriesId}
-          seasonNumber={seasonNumber}
-          onModalClose={this.onInteractiveSearchModalClose}
-        />
       </div>
     );
   }

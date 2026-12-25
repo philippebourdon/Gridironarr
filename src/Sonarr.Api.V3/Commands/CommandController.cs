@@ -43,6 +43,16 @@ namespace Sonarr.Api.V3.Commands
             PostValidator.RuleFor(c => c.Name).NotBlank();
         }
 
+        // Gridironarr finds releases only through RSS and the bounded NFL backlog.
+        internal static readonly HashSet<string> ManualSearchCommands = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "EpisodeSearch",
+            "SeasonSearch",
+            "SeriesSearch",
+            "MissingEpisodeSearch",
+            "CutoffUnmetEpisodeSearch"
+        };
+
         protected override CommandResource GetResourceById(int id)
         {
             return _commandQueueManager.Get(id).ToResource();
@@ -53,6 +63,11 @@ namespace Sonarr.Api.V3.Commands
         [Produces("application/json")]
         public ActionResult<CommandResource> StartCommand([FromBody] CommandResource commandResource)
         {
+            if (ManualSearchCommands.Contains(commandResource.Name ?? string.Empty))
+            {
+                return BadRequest(new { Message = "Gridironarr searches for monitored games automatically. Manual searches are not available." });
+            }
+
             var commandType =
                 _knownTypes.GetImplementations(typeof(Command))
                                .Single(c => c.Name.Replace("Command", "")

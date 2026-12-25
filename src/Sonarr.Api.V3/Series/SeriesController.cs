@@ -6,13 +6,13 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.DataAugmentation.Scene;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Datastore.Events;
-using NzbDrone.Core.IndexerSearch;
 using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.MetadataSource.NflMeta;
+using NzbDrone.Core.MetadataSource.NflMeta.Monitoring;
 using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.SeriesStats;
 using NzbDrone.Core.Tv;
@@ -40,6 +40,7 @@ namespace Sonarr.Api.V3.Series
                                 IHandle<MediaCoversUpdatedEvent>
     {
         private readonly ISeriesService _seriesService;
+        private readonly INflMonitoringService _nflMonitoring;
         private readonly IAddSeriesService _addSeriesService;
         private readonly ISeriesStatisticsService _seriesStatisticsService;
         private readonly ISceneMappingService _sceneMappingService;
@@ -65,9 +66,11 @@ namespace Sonarr.Api.V3.Series
                             SystemFolderValidator systemFolderValidator,
                             QualityProfileExistsValidator qualityProfileExistsValidator,
                             RootFolderExistsValidator rootFolderExistsValidator,
-                            SeriesFolderAsRootFolderValidator seriesFolderAsRootFolderValidator)
+                            SeriesFolderAsRootFolderValidator seriesFolderAsRootFolderValidator,
+                            INflMonitoringService nflMonitoring)
             : base(signalRBroadcaster)
         {
+            _nflMonitoring = nflMonitoring;
             _seriesService = seriesService;
             _addSeriesService = addSeriesService;
             _seriesStatisticsService = seriesStatisticsService;
@@ -200,20 +203,29 @@ namespace Sonarr.Api.V3.Series
                 }, trigger: CommandTrigger.Manual);
             }
 
+            var wasMonitored = series.Monitored;
+            var weeksBefore = series.Seasons.ToDictionary(w => w.SeasonNumber, w => w.Monitored);
             var model = seriesResource.ToModel(series);
 
-            // NFL season monitor toggles represent the whole season. Keep every
-            // game in sync with the season-level monitor icon.
+            _seriesService.UpdateSeries(model);
+
+            // NFL season and week switches become saved selection rules, so
+            // the next NFLMeta sync keeps them and new games follow them.
             if (NflMetaCatalog.IsSeason(model.TvdbId))
             {
-                _episodeService.SetMonitored(_episodeService.GetEpisodeBySeries(model.Id).Select(e => e.Id), model.Monitored);
-                if (model.Monitored)
+                var year = NflMonitoringService.Year(model);
+                if (wasMonitored != model.Monitored)
                 {
-                    _commandQueueManager.Push(new SeriesSearchCommand(model.Id), trigger: CommandTrigger.Manual);
+                    _nflMonitoring.SetScope(year, null, null, model.Monitored);
+                }
+                else
+                {
+                    foreach (var week in model.Seasons.Where(w => weeksBefore.TryGetValue(w.SeasonNumber, out var before) && before != w.Monitored))
+                    {
+                        _nflMonitoring.SetScope(year, week.SeasonNumber, null, week.Monitored);
+                    }
                 }
             }
-
-            _seriesService.UpdateSeries(model);
 
             BroadcastResourceChange(ModelAction.Updated, seriesResource);
 

@@ -74,10 +74,14 @@ def main():
         assert api_key not in json.dumps(status)
         assert status['hasApiKey']
         count = len(requests)
-        for term, expected in [('2025', [-2025]), ('Steelers', [-2025, -2024]), ('PIT 2024', [-2024]), ('Breaking Bad', []), ('tvdb:75978', [])]:
-            result = lab.api('series/lookup?term=' + urllib.parse.quote(term))
-            assert [s['tvdbId'] for s in result] == expected, term
-        assert len(requests) == count, 'Search did not reuse the short-lived validated cache'
+        for _ in range(3):
+            assert lab.api('nflmeta/status')['gameCount'] == 2
+        assert len(requests) == count, 'Status did not reuse the short-lived validated cache'
+        try:
+            lab.api('series/lookup?term=Steelers')
+            raise AssertionError('Series lookup is still available')
+        except RuntimeError as exc:
+            assert 'HTTP 404' in str(exc) or 'HTTP 405' in str(exc), str(exc)
         for suffix, expected in [('redirect', 'HTTP 302'), ('invalid', 'invalid catalogue'),
                                  ('denied', 'denied access'), ('limited', 'limiting requests')]:
             mode[0] = suffix
@@ -96,7 +100,7 @@ def main():
         lab.start(offline=False)
         assert lab.api('nflmeta/status')['gameCount'] == 2
         assert api_key not in directory.joinpath('application.log').read_text()
-        print('HTTPS fixture passed: connection, season/team search, cache, redirect refusal, invalid response, authentication and rate-limit diagnostics, restart, secret-free logs.')
+        print('HTTPS fixture passed: connection, cache, no series lookup, redirect refusal, invalid response, authentication and rate-limit diagnostics, restart, secret-free logs.')
         print('This verifies transport against a local fixture, not access to the real NFLMeta service.')
     finally:
         lab.stop()

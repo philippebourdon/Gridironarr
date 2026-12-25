@@ -3,20 +3,17 @@ import { Redirect, Route } from 'react-router-dom';
 import Blocklist from 'Activity/Blocklist/Blocklist';
 import History from 'Activity/History/History';
 import Queue from 'Activity/Queue/Queue';
-import ImportSeries from 'AddSeries/ImportSeries/ImportSeries';
 import CalendarPage from 'Calendar/CalendarPage';
 import NotFound from 'Components/NotFound';
 import Switch from 'Components/Router/Switch';
-import FollowTeamsPage from 'NflMeta/FollowTeamsPage';
+import NflSeasonPage from 'NflMeta/NflSeasonPage';
+import NflSeasonsPage from 'NflMeta/NflSeasonsPage';
 import SeriesDetailsPageConnector from 'Series/Details/SeriesDetailsPageConnector';
-import SeriesIndex from 'Series/Index/SeriesIndex';
 import CustomFormatSettingsPage from 'Settings/CustomFormats/CustomFormatSettingsPage';
 import DownloadClientSettingsConnector from 'Settings/DownloadClients/DownloadClientSettingsConnector';
 import GeneralSettingsConnector from 'Settings/General/GeneralSettingsConnector';
-import ImportListSettingsConnector from 'Settings/ImportLists/ImportListSettingsConnector';
 import IndexerSettingsConnector from 'Settings/Indexers/IndexerSettingsConnector';
 import MediaManagementConnector from 'Settings/MediaManagement/MediaManagementConnector';
-import MetadataSettings from 'Settings/Metadata/MetadataSettings';
 import NflMetaSettings from 'Settings/NflMeta/NflMetaSettings';
 import NotificationSettings from 'Settings/Notifications/NotificationSettings';
 import Profiles from 'Settings/Profiles/Profiles';
@@ -29,7 +26,6 @@ import LogsTableConnector from 'System/Events/LogsTableConnector';
 import Logs from 'System/Logs/Logs';
 import Status from 'System/Status/Status';
 import Tasks from 'System/Tasks/Tasks';
-import Updates from 'System/Updates/Updates';
 import getPathWithUrlBase from 'Utilities/getPathWithUrlBase';
 import CutoffUnmetConnector from 'Wanted/CutoffUnmet/CutoffUnmetConnector';
 import MissingConnector from 'Wanted/Missing/MissingConnector';
@@ -45,7 +41,9 @@ function AppRoutes() {
         Series
       */}
 
-      <Route exact={true} path="/" component={SeriesIndex} />
+      <Route exact={true} path="/" component={NflSeasonsPage} />
+
+      <Route path="/nflmeta/season/:year" component={NflSeasonPage} />
 
       {window.Sonarr.urlBase && (
         <Route
@@ -60,8 +58,6 @@ function AppRoutes() {
 
       <Route path="/add/new" render={RedirectWithUrlBase} />
 
-      <Route path="/add/import" component={ImportSeries} />
-
       <Route path="/serieseditor" exact={true} render={RedirectWithUrlBase} />
 
       <Route path="/seasonpass" exact={true} render={RedirectWithUrlBase} />
@@ -73,8 +69,6 @@ function AppRoutes() {
       */}
 
       <Route path="/calendar" component={CalendarPage} />
-
-      <Route path="/nflmeta/teams" component={FollowTeamsPage} />
 
       {/*
         Activity
@@ -121,14 +115,7 @@ function AppRoutes() {
         component={DownloadClientSettingsConnector}
       />
 
-      <Route
-        path="/settings/importlists"
-        component={ImportListSettingsConnector}
-      />
-
       <Route path="/settings/connect" component={NotificationSettings} />
-
-      <Route path="/settings/metadata" component={MetadataSettings} />
 
       <Route path="/settings/metadatasource" component={NflMetaSettings} />
 
@@ -149,8 +136,6 @@ function AppRoutes() {
       <Route path="/system/tasks" component={Tasks} />
 
       <Route path="/system/backup" component={BackupsConnector} />
-
-      <Route path="/system/updates" component={Updates} />
 
       <Route path="/system/events" component={LogsTableConnector} />
 

@@ -2,7 +2,6 @@ import React, { useCallback, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import Label from 'Components/Label';
 import IconButton from 'Components/Link/IconButton';
-import Link from 'Components/Link/Link';
 import ConfirmModal from 'Components/Modal/ConfirmModal';
 import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import TableRow from 'Components/Table/TableRow';
@@ -55,9 +54,7 @@ function RootFolderRow(props: RootFolderRowProps) {
             </Label>
           </div>
         ) : (
-          <Link className={styles.link} to={`/add/import/${id}`}>
-            {path}
-          </Link>
+          <span>{path}</span>
         )}
       </TableRowCell>
 

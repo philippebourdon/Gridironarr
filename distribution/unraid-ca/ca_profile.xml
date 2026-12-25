@@ -1,0 +1,8 @@
+<CommunityApplications>
+  <Profile>
+    Gridironarr is maintained by Philippe Bourdon. It records NFL games automatically on your own server, using NFLMeta for schedules, team history and artwork, and SABnzbd or NZBGet for downloads. The application is a GPLv3 fork of Sonarr. This repository contains only the Unraid template.
+  </Profile>
+  <Icon>https://raw.githubusercontent.com/philippebourdon/unraid-templates/main/gridironarr.png</Icon>
+  <WebPage>https://github.com/philippebourdon/Gridironarr</WebPage>
+  <Forum>https://forums.unraid.net/topic/REPLACE_WITH_SUPPORT_TOPIC</Forum>
+</CommunityApplications>

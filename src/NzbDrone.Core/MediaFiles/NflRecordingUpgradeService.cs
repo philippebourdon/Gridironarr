@@ -21,7 +21,7 @@ namespace NzbDrone.Core.MediaFiles
 
     public class NflRecordingUpgradeService : INflRecordingUpgradeService
     {
-        private static readonly object Gate = new();
+        private static readonly object Gate = new object();
         private readonly IEpisodeService _episodes;
         private readonly IMediaFileService _files;
         private readonly IMoveEpisodeFiles _mover;
@@ -30,8 +30,13 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IMediaFileAttributeService _attributes;
         private readonly Logger _logger;
 
-        public NflRecordingUpgradeService(IEpisodeService episodes, IMediaFileService files, IMoveEpisodeFiles mover,
-            IDiskTransferService transfer, IVideoFileInfoReader reader, IMediaFileAttributeService attributes, Logger logger)
+        public NflRecordingUpgradeService(IEpisodeService episodes,
+                                          IMediaFileService files,
+                                          IMoveEpisodeFiles mover,
+                                          IDiskTransferService transfer,
+                                          IVideoFileInfoReader reader,
+                                          IMediaFileAttributeService attributes,
+                                          Logger logger)
         {
             _episodes = episodes;
             _files = files;

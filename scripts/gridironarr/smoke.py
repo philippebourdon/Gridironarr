@@ -91,6 +91,7 @@ class Fixture(BaseHTTPRequestHandler):
         if action == 'caps':
             return self.send('<caps><server version="1"/><limits max="100" default="100"/><retention days="9999"/><searching><search available="yes" supportedParams="q"/><tv-search available="yes" supportedParams="q,season,ep"/></searching><categories><category id="5000" name="TV"><subcat id="5030" name="TV/SD"/><subcat id="5040" name="TV/HD"/></category></categories></caps>', 'application/xml')
         if self.path.startswith('/download'):
+            state.setdefault('nzbs', []).append(args.get('id', [''])[0])
             return self.send('<?xml version="1.0"?><nzb xmlns="http://www.newzbin.com/DTD/2003/nzb"><file poster="fixture" date="1765126800" subject="fixture"><groups><group>alt.binaries.fixture</group></groups><segments><segment bytes="1" number="1">disposable-fixture</segment></segments></file></nzb>', 'application/x-nzb')
         state['queries'].append(args)
         items = []
@@ -99,8 +100,9 @@ class Fixture(BaseHTTPRequestHandler):
         if state.get('offer_upgrade'):
             titles.append(TITLE.replace('720p', '1080p'))
         for index, title in enumerate(titles):
+            size = 4200000000 if '1080p' in title else 620000000
             link = f'http://127.0.0.1:{self.server.server_port}/download?id={index}'
-            items.append(f'<item><title>{escape(title)}</title><guid isPermaLink="false">fixture-{index}</guid><link>{escape(link)}</link><pubDate>Mon, 08 Dec 2025 12:00:00 +0000</pubDate><category>TV &gt; HD</category><enclosure url="{escape(link)}" length="620000000" type="application/x-nzb"/><newznab:attr name="size" value="620000000"/><newznab:attr name="category" value="5040"/></item>')
+            items.append(f'<item><title>{escape(title)}</title><guid isPermaLink="false">fixture-{index}</guid><link>{escape(link)}</link><pubDate>Mon, 08 Dec 2025 12:00:00 +0000</pubDate><category>TV &gt; HD</category><enclosure url="{escape(link)}" length="{size}" type="application/x-nzb"/><newznab:attr name="size" value="{size}"/><newznab:attr name="category" value="5040"/></item>')
         self.send('<rss version="2.0" xmlns:newznab="http://www.newznab.com/DTD/2010/feeds/attributes/"><channel><title>Gridironarr fixtures</title><description>Disposable fixtures</description><link>http://127.0.0.1</link><newznab:response offset="0" total="' + str(len(items)) + '"/>' + ''.join(items) + '</channel></rss>', 'application/xml')
 
 
@@ -123,7 +125,7 @@ class Lab:
                 with sqlite3.connect(self.appdata / 'logs.db') as target:
                     source.backup(target)
 
-        self.appdata.joinpath('config.xml').write_text(f'<Config><BindAddress>127.0.0.1</BindAddress><Port>{port}</Port><EnableSsl>False</EnableSsl><LaunchBrowser>False</LaunchBrowser><AuthenticationMethod>External</AuthenticationMethod><ApiKey>{self.key}</ApiKey><AnalyticsEnabled>False</AnalyticsEnabled><UpdateAutomatically>False</UpdateAutomatically><InstanceName>Gridironarr fixture lab</InstanceName></Config>')
+        self.appdata.joinpath('config.xml').write_text(f'<Config><BindAddress>127.0.0.1</BindAddress><Port>{port}</Port><EnableSsl>False</EnableSsl><LaunchBrowser>False</LaunchBrowser><AuthenticationMethod>External</AuthenticationMethod><ApiKey>{self.key}</ApiKey><AnalyticsEnabled>False</AnalyticsEnabled><UpdateAutomatically>False</UpdateAutomatically><InstanceName>Gridironarr fixture lab</InstanceName>{'<LogLevel>debug</LogLevel>' if os.environ.get('GRIDIRONARR_LAB_DEBUG') else ''}</Config>')
         # Fresh database migration takes several minutes on some filesystems.
         self.log = directory.joinpath('application.log').open('a')
 
@@ -180,15 +182,15 @@ def configure_provider(lab, kind, implementation, values, **properties):
     return lab.api(kind, provider)
 
 
-def check_diagnostics(lab, library, expected_storage, automatic):
+def check_diagnostics(lab, library, expected_storage):
     report = lab.api('nflmeta/diagnostics')
     allowed = {'schemaVersion', 'version', 'revision', 'platform', 'database', 'storage',
                'lastCatalogRefresh', 'interactiveIndexers', 'automaticIndexers', 'rssIndexers',
                'downloadClients', 'completedHandling', 'warnings', 'errors'}
     assert set(report) <= allowed
     assert report['schemaVersion'] == 1 and report['storage'] == expected_storage
-    assert report['downloadClients'] == 1 and report['interactiveIndexers'] == 1
-    assert report['automaticIndexers'] == int(automatic) and report['completedHandling'] is False
+    assert report['downloadClients'] == 1 and report['interactiveIndexers'] == 0
+    assert report['automaticIndexers'] == 1 and report['completedHandling'] is False
     for secret in (lab.key, str(library), 'fixture-key', TITLE, '127.0.0.1', 'Gridironarr fixture'):
         assert secret not in json.dumps(report), 'Private data leaked into support summary'
 
@@ -299,19 +301,23 @@ def main():
         config['removeCompletedDownloads'] = False
         config['autoRedownloadFailed'] = False
         lab.api('config/downloadclient', config, 'PUT')
-        indexer = configure_provider(lab, 'indexer', 'Newznab', {'baseUrl': f'http://127.0.0.1:{fixture.server_port}', 'apiPath': '/api', 'apiKey': 'fixture-key', 'categories': [5040]}, enableRss=False, enableAutomaticSearch=options.reliability, enableInteractiveSearch=True)
+        indexer = configure_provider(lab, 'indexer', 'Newznab', {'baseUrl': f'http://127.0.0.1:{fixture.server_port}', 'apiPath': '/api', 'apiKey': 'fixture-key', 'categories': [5040]}, enableRss=False, enableAutomaticSearch=True, enableInteractiveSearch=False)
         configure_provider(lab, 'downloadclient', 'Sabnzbd', {'host': '127.0.0.1', 'port': fixture.server_port, 'apiKey': 'fixture-key', 'tvCategory': 'gridironarr'}, enable=True, removeCompletedDownloads=False, removeFailedDownloads=False)
         if options.automatic_import:
             configure_provider(lab, 'notification', 'PlexServer',
                                {'host': '127.0.0.1', 'port': fixture.server_port, 'updateLibrary': True,
                                 'mapFrom': str(library), 'mapTo': '/tv/NFL'}, onDownload=True, onUpgrade=True)
         profiles = lab.api('qualityprofile')
-        series = lab.api('series/lookup?term=nfl%3A2025')[0]
-        series.update(rootFolderPath=str(library), qualityProfileId=profiles[0]['id'], monitored=False, seasonFolder=True, addOptions={'monitor': 'none', 'searchForMissingEpisodes': False, 'searchForCutoffUnmetEpisodes': False})
-        series = lab.api('series', series)
+        selection = {'rootFolderId': lab.api('rootfolder')[0]['id'], 'qualityProfileId': profiles[0]['id']}
+        # Seasons come only from the NFLMeta catalogue. There is no series lookup or add.
+        lab.api('nflmeta/seasons/sync', selection)
+        assert lab.api('nflmeta/storage')['root'] == str(library)
+        assert (library / '.gridironarr-root').is_file()
+        series = next(s for s in lab.api('series') if s['tvdbId'] == -2025)
         lab.command('RefreshSeries', seriesId=series['id'])
         episodes = lab.api('episode?seriesId=' + str(series['id']))
         assert len(episodes) == 1 and episodes[0]['nflMetaGameKey'] == 'game-reg-476'
+        assert not episodes[0]['monitored'], 'Season sync must not monitor games'
         feed_request = urllib.request.Request(f'http://127.0.0.1:{lab.port}/feed/v3/calendar/Sonarr.ics?pastDays=3650&futureDays=3650&unmonitored=true', headers={'X-Api-Key': lab.key})
         with urllib.request.urlopen(feed_request) as response:
             feed = response.read().decode()
@@ -319,50 +325,54 @@ def main():
         assert 'DTEND;VALUE=DATE:20251208' in feed, feed
         print('NFL calendar feed preserves the published date as an all-day event', flush=True)
         game = episodes[0]
-        selection = {'rootFolderId': lab.api('rootfolder')[0]['id'], 'qualityProfileId': profiles[0]['id']}
-        lab.api('nflmeta/seasons/sync', selection)
-        assert lab.api('nflmeta/storage')['root'] == str(library)
-        assert (library / '.gridironarr-root').is_file()
-        check_diagnostics(lab, library, 'verified', options.reliability)
+        check_diagnostics(lab, library, 'verified')
+        for removed in ['release?episodeId=' + str(game['id']), 'series/lookup?term=nfl%3A2025']:
+            try:
+                lab.api(removed)
+                raise AssertionError('Manual search endpoint still available: ' + removed)
+            except RuntimeError as error:
+                assert 'HTTP 404' in str(error) or 'HTTP 405' in str(error), error
+        for name in ['EpisodeSearch', 'SeasonSearch', 'SeriesSearch', 'MissingEpisodeSearch', 'CutoffUnmetEpisodeSearch']:
+            try:
+                lab.api('command', {'name': name, 'episodeIds': [game['id']], 'seriesId': series['id']})
+                raise AssertionError('Manual search command accepted: ' + name)
+            except RuntimeError as error:
+                assert 'HTTP 400' in str(error), error
+        print('Manual release search, series lookup and search commands are unavailable', flush=True)
         fixture.state['queries'].clear()  # Exclude the indexer's connection-test RSS request.
-        releases = lab.api('release?episodeId=' + str(game['id']))
-        directory.joinpath('search-results.json').write_text(json.dumps(releases, indent=2))
-        selected = next(r for r in releases if r['title'] == TITLE)
-        assert selected['episodeNumbers'] == [7], selected
-        assert selected['episodeRequested'] is True, selected
-        assert [r['title'] for r in releases] == [TITLE], releases
-        week_releases = lab.api('release?seriesId=' + str(series['id']) + '&seasonNumber=14')
-        week_match = next(r for r in week_releases if r['title'] == TITLE)
-        assert week_match['episodeNumbers'] == [7], week_match
-        assert week_match['episodeRequested'] is True, week_match
-        assert [r['title'] for r in week_releases] == [TITLE], week_releases
-        assert all(q.get('t') == ['search'] for q in fixture.state['queries']), 'NFL search used TV-season parameters'
+        # The disposable catalogue has no live feed. Simulate a confirmed final.
+        with sqlite3.connect(lab.appdata / 'sonarr.db') as db:
+            db.execute("UPDATE Episodes SET NflGameStatus='final' WHERE Id=?", (game['id'],))
+        # Following both teams saves rules and starts the bounded automatic search.
+        lab.api('nflmeta/rules', {'years': [2025], 'teams': ['PIT', 'BAL']})
+        rules = lab.api('nflmeta/rules')
+        assert sorted(r['team'] for r in rules) == ['BAL', 'PIT'], rules
+        assert lab.api('episode/' + str(game['id']))['monitored']
+        browse = lab.api('nflmeta/browse/2025')
+        listed = browse['weeks'][0]['games'][0]
+        assert listed['monitored'] and set(listed['sources']) == {'BAL 2025', 'PIT 2025'}, listed
+        for _ in range(120):
+            if fixture.state['submitted']:
+                break
+            time.sleep(0.5)
+        assert fixture.state['submitted'] == 1, 'Automatic search did not submit the monitored game'
         queries = [q.get('q', [''])[0] for q in fixture.state['queries']]
-        assert 'NFL 2025 Steelers Ravens' in queries and 'NFL 2025 Ravens Steelers' in queries
-        assert 'NFL 2025.12.07' in queries
+        assert all(q.get('t') == ['search'] for q in fixture.state['queries']), 'NFL search used TV-season parameters'
+        assert 'NFL 2025 Steelers Ravens' in queries or 'NFL 2025 Ravens Steelers' in queries or 'NFL 2025.12.07' in queries, queries
         assert not {'NFL 2025.12.06', 'NFL 2025.12.08'}.intersection(queries)
-        print('NFLMeta game/week text queries and football release matching verified', flush=True)
-        if options.reliability:
-            fixture.state['queries'].clear()
-            lab.command('EpisodeSearch', episodeIds=[game['id']])
-            assert not fixture.state['queries'] and not fixture.state['submitted']
-            followed = lab.api(f"nflmeta/series/{series['id']}/follow-team", {'teams': ['Pittsburgh Steelers', 'Baltimore Ravens']})
-            assert followed['monitoredGames'] == 1
-            lab.command('EpisodeSearch', episodeIds=[game['id']])
-            assert not fixture.state['queries'] and not fixture.state['submitted']
-            # The disposable catalogue has no live feed. Simulate a confirmed final.
-            with sqlite3.connect(lab.appdata / 'sonarr.db') as db:
-                db.execute("UPDATE Episodes SET NflGameStatus='final' WHERE Id=?", (game['id'],))
-            lab.command('EpisodeSearch', episodeIds=[game['id']])
-            assert fixture.state['queries']
-        else:
-            lab.api('release', {'guid': selected['guid'], 'indexerId': indexer['id']})
-        assert fixture.state['submitted'] == 1, selected.get('rejections')
         lab.command('RefreshMonitoredDownloads')
-        if options.reliability:
-            lab.command('MissingEpisodeSearch', seriesId=series['id'], monitored=True)
-            assert fixture.state['submitted'] == 1, selected.get('rejections')
-            print('Following both teams submitted one game. Unmonitored and already queued searches submitted none.', flush=True)
+        queued = next(q for q in lab.api('queue?page=1&pageSize=100')['records'] if q.get('downloadId') == 'GRIDIRONARR_FIXTURE_1')
+        assert queued['title'] == TITLE, queued
+        selected = {'quality': queued['quality']}
+        print('Saved team rules monitored the game and automatic search submitted the exact release once', flush=True)
+        # Turning the game off records an exclusion; turning it back on removes it.
+        lab.api('nflmeta/games', {'episodeIds': [game['id']], 'monitored': False})
+        assert not lab.api('episode/' + str(game['id']))['monitored']
+        lab.command('RefreshSeries', seriesId=series['id'])
+        assert not lab.api('episode/' + str(game['id']))['monitored'], 'Catalogue refresh overrode an exclusion'
+        lab.api('nflmeta/games', {'episodeIds': [game['id']], 'monitored': True})
+        assert lab.api('episode/' + str(game['id']))['monitored']
+        print('Game exclusions persist across catalogue refresh and can be reversed', flush=True)
         fixture.state['complete'] = True
         lab.command('RefreshMonitoredDownloads')
         assert 'history' in fixture.state['calls'] and 'queue' in fixture.state['calls']
@@ -390,7 +400,7 @@ def main():
             offline_marker = library / '.offline-marker'
             marker.rename(offline_marker)
             try:
-                check_diagnostics(lab, library, 'unavailable', False)
+                check_diagnostics(lab, library, 'unavailable')
                 lab.command('ManualImport', files=[request], importMode='move')
                 assert video.exists() and digest(video) == source_hash
                 assert not list(library.rglob('*.mkv'))
@@ -422,13 +432,7 @@ def main():
             profile = lab.api('qualityprofile/' + str(series['qualityProfileId']))
             profile.update(upgradeAllowed=True, cutoff=7)
             lab.api('qualityprofile/' + str(profile['id']), profile, 'PUT')
-            choices = lab.api('release?episodeId=' + str(game['id']))
-            same = next(r for r in choices if r['title'] == TITLE)
-            higher = next(r for r in choices if r['title'] == TITLE.replace('720p', '1080p'))
-            assert any('higher resolution' in reason for reason in same['rejections']), same.get('rejections')
-            assert not any('higher resolution' in reason for reason in higher.get('rejections', []))
-            assert all(r.get('rejected') or r.get('rejections') for r in choices if r['title'] != higher['title'])
-            print('Existing 720p rejected same resolution, wrong dates and wrong teams. 1080p passed the resolution check.', flush=True)
+            higher = {'title': TITLE.replace('720p', '1080p')}
             downloads.mkdir(exist_ok=True)
             upgrade = downloads / (higher['title'] + '.mkv')
             seed = directory / 'seed.mkv'
@@ -440,7 +444,15 @@ def main():
             upgraded_hash = digest(upgrade)
             fixture.state.update(download_id='GRIDIRONARR_FIXTURE_2', download_title=higher['title'], complete=False,
                                  video_size=upgrade.stat().st_size)
-            lab.api('release', {'guid': higher['guid'], 'indexerId': indexer['id']})
+            # The upgrade arrives through RSS like any new release. Only the
+            # higher resolution for the same matchup and date may be grabbed.
+            indexer['enableRss'] = True
+            lab.api('indexer/' + str(indexer['id']), indexer, 'PUT')
+            fixture.state['nzbs'] = []
+            lab.command('RssSync')
+            assert fixture.state['submitted'] == 2, 'RSS did not grab the higher resolution'
+            assert fixture.state['nzbs'] == ['5'], fixture.state['nzbs']
+            print('RSS grabbed only the 1080p upgrade. Same resolution, wrong dates and wrong teams were skipped.', flush=True)
             lab.command('RefreshMonitoredDownloads')
             fixture.state['complete'] = True
             lab.command('RefreshMonitoredDownloads')
@@ -479,7 +491,7 @@ def main():
         assert video.exists() is not options.automatic_import
         assert len(lab.api('episodefile?seriesId=' + str(series['id']))) == 1
         if options.reliability:
-            lab.command('EpisodeSearch', episodeIds=[game['id']])
+            lab.command('SearchNflBacklog')
             assert lab.api('episode/' + str(game['id']))['monitored']
             restored_history = lab.api('history?page=1&pageSize=100')['records']
             assert {row['id'] for row in history} == {row['id'] for row in restored_history}
