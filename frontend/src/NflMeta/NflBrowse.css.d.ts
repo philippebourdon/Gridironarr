@@ -19,9 +19,15 @@ interface CssExports {
   'downloaded': string;
   'field': string;
   'fieldLabel': string;
+  'folderBox': string;
+  'folderEmpty': string;
+  'folderItem': string;
+  'folderList': string;
   'game': string;
   'games': string;
   'grid': string;
+  'info': string;
+  'infoPanel': string;
   'input': string;
   'intro': string;
   'matchup': string;

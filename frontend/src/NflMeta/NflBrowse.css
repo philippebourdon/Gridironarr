@@ -356,3 +356,76 @@
 
   border-color: var(--sonarrBlue);
 }
+
+.info {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-left: 4px;
+  padding: 0;
+  border: 1px solid var(--sonarrBlue);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--sonarrBlue);
+  font-weight: bold;
+  font-style: italic;
+  font-family: Georgia, serif;
+  font-size: 13px;
+  line-height: 1;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.infoPanel {
+  margin: 10px 0 4px;
+  padding: 10px 12px;
+  max-width: 640px;
+  border-left: 4px solid var(--sonarrBlue);
+  background: var(--inputBackgroundColor);
+  font-weight: normal;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.folderBox {
+  position: relative;
+}
+
+.folderList {
+  position: absolute;
+  z-index: 10;
+  top: 100%;
+  right: 0;
+  left: 0;
+  overflow-y: auto;
+  max-height: 260px;
+  border: 1px solid var(--inputBorderColor);
+  border-top: 0;
+  border-radius: 0 0 4px 4px;
+  background: var(--inputBackgroundColor);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+.folderItem {
+  display: block;
+  padding: 7px 10px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--textColor);
+  text-align: left;
+  cursor: pointer;
+}
+
+.folderItem:hover,
+.folderItem:focus {
+  background: var(--themeAlternateBlue);
+  color: var(--white);
+}
+
+.folderEmpty {
+  padding: 7px 10px;
+  color: var(--helpTextColor);
+}

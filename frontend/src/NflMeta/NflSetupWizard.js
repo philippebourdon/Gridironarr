@@ -1,8 +1,10 @@
 import PropTypes from 'prop-types';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import Icon from 'Components/Icon';
 import Link from 'Components/Link/Link';
 import PageContent from 'Components/Page/PageContent';
 import PageContentBody from 'Components/Page/PageContentBody';
+import { icons } from 'Helpers/Props';
 import createAjaxRequest from 'Utilities/createAjaxRequest';
 import styles from './NflBrowse.css';
 
@@ -119,6 +121,129 @@ Actions.propTypes = {
   isDone: PropTypes.bool,
   onNext: PropTypes.func,
   nextLabel: PropTypes.string
+};
+
+function InfoButton({ label, children }) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <>
+      <button
+        type="button"
+        className={styles.info}
+        aria-expanded={isOpen}
+        aria-label={label}
+        title={label}
+        onClick={() => setIsOpen(!isOpen)}
+      >
+        i
+      </button>
+      {isOpen ? <div className={styles.infoPanel}>{children}</div> : null}
+    </>
+  );
+}
+
+InfoButton.propTypes = {
+  label: PropTypes.string.isRequired,
+  children: PropTypes.node.isRequired
+};
+
+// Operating-system folders that are never an NFL library.
+const SYSTEM_FOLDERS = new Set(['bin', 'boot', 'config', 'dev', 'etc', 'lib', 'lib32', 'lib64', 'libx32',
+  'opt', 'proc', 'root', 'run', 'sbin', 'srv', 'sys', 'tmp', 'usr', 'var', 'app', 'home']);
+
+export function folderSuggestions(directories, typed) {
+  const slash = typed.lastIndexOf('/');
+  const parent = typed.substring(0, slash + 1);
+  const partial = typed.substring(slash + 1).toLowerCase();
+
+  return directories
+    .filter((d) => parent !== '/' || !SYSTEM_FOLDERS.has(d.name))
+    .filter((d) => d.name.toLowerCase().startsWith(partial))
+    .slice(0, 50);
+}
+
+function FolderInput({ label, value, onChange, placeholder, help }) {
+  const [folders, setFolders] = useState([]);
+  const [isOpen, setIsOpen] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const pending = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen) {
+      return undefined;
+    }
+
+    const typed = value.startsWith('/') ? value : `/${value}`;
+    const parent = typed.substring(0, typed.lastIndexOf('/') + 1);
+    const timer = setTimeout(() => {
+      if (pending.current) {
+        pending.current.abortRequest();
+      }
+
+      pending.current = createAjaxRequest({ url: `/filesystem?path=${encodeURIComponent(parent)}&includeFiles=false` });
+      pending.current.request
+        .done((result) => {
+          setFolders(folderSuggestions(result.directories || [], typed));
+          setLoaded(true);
+        })
+        .fail((xhr) => {
+          if (!xhr.aborted) {
+            setFolders([]);
+            setLoaded(true);
+          }
+        });
+    }, 200);
+
+    return () => clearTimeout(timer);
+  }, [value, isOpen]);
+
+  return (
+    <Field label={label} help={help}>
+      <div className={styles.folderBox}>
+        <input
+          className={styles.input}
+          type="text"
+          autoComplete="off"
+          spellCheck={false}
+          value={value}
+          placeholder={placeholder}
+          onFocus={() => {
+            setIsOpen(true);
+
+            if (!value) {
+              onChange('/');
+            }
+          }}
+          onBlur={() => setTimeout(() => setIsOpen(false), 150)}
+          onChange={(e) => onChange(e.target.value)}
+        />
+        {isOpen && loaded ? (
+          <div className={styles.folderList} role="listbox">
+            {folders.length ? folders.map((folder) => (
+              <button
+                key={folder.path}
+                type="button"
+                className={styles.folderItem}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => onChange(folder.path)}
+              >
+                <Icon name={icons.FOLDER} /> {folder.path}
+              </button>
+            )) : <div className={styles.folderEmpty}>No folders here</div>}
+          </div>
+        ) : null}
+      </div>
+    </Field>
+  );
+}
+
+FolderInput.propTypes = {
+  label: PropTypes.string.isRequired,
+  value: PropTypes.string.isRequired,
+  onChange: PropTypes.func.isRequired,
+  placeholder: PropTypes.string,
+  help: PropTypes.string
 };
 
 function NflSetupWizard() {
@@ -270,7 +395,22 @@ function NflSetupWizard() {
         <div className={styles.panel}>
           {step === 0 ? (
             <>
-              <div className={styles.panelTitle}>Connect NFLMeta</div>
+              <div className={styles.panelTitle}>
+                Connect NFLMeta{' '}
+                <InfoButton label="Where do I get an NFLMeta API key?">
+                  Gridironarr needs a free NFLMeta API key for the NFL schedule, game names and artwork.{' '}
+                  <a href="https://nflmeta.org/sign-up" target="_blank"
+                    rel="noopener noreferrer"
+                  >Create a free NFLMeta account</a>.
+                  Your key is created after your first verified sign-in. Copy it from your{' '}
+                  <a href="https://nflmeta.org/account" target="_blank"
+                    rel="noopener noreferrer"
+                  >NFLMeta account page</a> and paste it here.{' '}
+                  <a href="https://nflmeta.org/gridironarr/docs" target="_blank"
+                    rel="noopener noreferrer"
+                  >How Gridironarr uses NFLMeta</a>
+                </InfoButton>
+              </div>
               <p className={styles.meta}>
                 {state.status.hasApiKey ? state.status.message : 'Gridironarr gets the NFL schedule and game names from NFLMeta. Paste the API key from your NFLMeta account.'}
               </p>
@@ -300,10 +440,11 @@ function NflSetupWizard() {
                 same folder on your server. Gridironarr writes a small .gridironarr-root file there to
                 confirm it is writable.
               </p>
-              <TextInput
+              <FolderInput
                 label="Library folder"
                 value={libraryPath}
-                placeholder="/nfl"
+                placeholder="/"
+                help="Click the box to see the folders in this container, then choose one to open it."
                 onChange={setLibraryPath}
               />
               <Field label="Quality">
