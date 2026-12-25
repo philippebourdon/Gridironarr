@@ -104,7 +104,15 @@ function NflSeasonPage({ match }) {
                     className={styles.check}
                     checked={allMonitored}
                     disabled={isSaving}
-                    onChange={() => save('/nflmeta/scope', { year, team, monitored: !allMonitored })}
+                    onChange={() => {
+                      const count = allGames.length;
+                      // eslint-disable-next-line no-alert
+                      if (!allMonitored && !window.confirm(`Monitor all ${count} games? Each game is a large download (often 5–10 GB). Already-aired games are searched one game day at a time.`)) {
+                        return;
+                      }
+
+                      save('/nflmeta/scope', { year, team, monitored: !allMonitored });
+                    }}
                   />
                   {allMonitored ? 'Monitored' : 'Monitor all'}
                 </label>
@@ -153,7 +161,7 @@ function NflSeasonPage({ match }) {
                       className={styles.weekName}
                       onClick={() => setExpanded({ ...expanded, [week.week]: !expanded[week.week] })}
                     >
-                      {isOpen ? '▾' : '▸'} {week.name}
+                      {isOpen ? '▾' : '▸'} {week.name}{isOpen ? '' : ' · show games'}
                     </button>
                     <span className={styles.meta} style={{ margin: 0 }}>
                       {monitored}/{week.games.length} monitored · {downloaded} downloaded

@@ -265,3 +265,94 @@
     text-align: left;
   }
 }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+  max-width: 480px;
+}
+
+.fieldLabel {
+  font-weight: bold;
+}
+
+.input {
+  padding: 6px 8px;
+  border: 1px solid var(--inputBorderColor);
+  border-radius: 4px;
+  background: var(--inputBackgroundColor);
+  color: var(--textColor);
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--borderColor);
+  border-radius: 16px;
+  background: var(--inputBackgroundColor);
+  color: var(--defaultColor);
+  cursor: pointer;
+}
+
+.stepActive {
+  composes: step;
+
+  border-color: var(--sonarrBlue);
+  font-weight: bold;
+}
+
+.stepNumber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--borderColor);
+  font-size: 12px;
+}
+
+.stepDone {
+  composes: stepNumber;
+
+  background: var(--successColor);
+  color: var(--white);
+}
+
+.notice {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-left: 4px solid var(--successColor);
+  background: var(--cardBackgroundColor);
+}
+
+.primaryLink {
+  padding: 6px 12px;
+  border: 1px solid var(--sonarrBlue);
+  border-radius: 4px;
+  background: var(--themeAlternateBlue);
+  color: var(--white);
+}
+
+.cardLink {
+  display: inline-block;
+  margin-top: 8px;
+  font-weight: bold;
+}
+
+.setupBanner {
+  composes: panel;
+
+  border-color: var(--sonarrBlue);
+}

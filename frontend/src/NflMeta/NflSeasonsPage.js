@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Redirect } from 'react-router-dom';
 import Link from 'Components/Link/Link';
 import PageContent from 'Components/Page/PageContent';
 import PageContentBody from 'Components/Page/PageContentBody';
@@ -27,6 +28,15 @@ function decadeOf(year) {
   return Math.floor(year / 10) * 10;
 }
 
+export function selectionWarning(seasons, years, teams) {
+  const chosen = seasons.filter((s) => years.includes(s.year));
+  const games = chosen.reduce((sum, s) => sum + s.totalGames, 0);
+  const scope = teams && teams.length ? `the selected teams' games in ${chosen.length === 1 ? 'this season' : `${chosen.length} seasons`}` : `${games} games`;
+
+  return `Monitor ${scope}? Each game is a large download (often 5–10 GB). ` +
+    'Already-aired games are searched one game day at a time, so they fill in gradually.';
+}
+
 function NflSeasonsPage() {
   const [seasons, setSeasons] = useState([]);
   const [rules, setRules] = useState([]);
@@ -37,6 +47,7 @@ function NflSeasonsPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [setup, setSetup] = useState(null);
 
   const load = useCallback(() => {
     return Promise.all([
@@ -49,6 +60,9 @@ function NflSeasonsPage() {
 
   useEffect(() => {
     load();
+    Promise.all([request('/downloadclient'), request('/indexer')])
+      .then(([clients, indexers]) => setSetup({ clients: clients.length, indexers: indexers.length }))
+      .catch(() => setSetup(null));
   }, [load]);
 
   const decades = useMemo(() => {
@@ -79,12 +93,22 @@ function NflSeasonsPage() {
   }, [load]);
 
   const monitorAll = useCallback(() => {
+    // eslint-disable-next-line no-alert
+    if (!window.confirm(selectionWarning(seasons, selected))) {
+      return;
+    }
+
     save(request('/nflmeta/rules', 'POST', { years: selected, futureSeasons }));
-  }, [save, selected, futureSeasons]);
+  }, [save, seasons, selected, futureSeasons]);
 
   const monitorTeams = useCallback((teams) => {
+    // eslint-disable-next-line no-alert
+    if (!window.confirm(selectionWarning(seasons, selected, teams))) {
+      return;
+    }
+
     save(request('/nflmeta/rules', 'POST', { years: selected, teams, futureSeasons }));
-  }, [save, selected, futureSeasons]);
+  }, [save, seasons, selected, futureSeasons]);
 
   const stopMonitoring = useCallback(() => {
     save(selected.reduce((chain, year) => {
@@ -99,14 +123,27 @@ function NflSeasonsPage() {
   const gameRules = rules.filter((r) => r.kind === 'game');
   const scopeRules = rules.filter((r) => r.kind !== 'game');
 
+  if (!isLoading && !error && !seasons.length) {
+    return <Redirect to="/setup" />;
+  }
+
+  const setupIncomplete = setup && (setup.clients === 0 || setup.indexers === 0);
+
   return (
     <PageContent title="NFL Seasons">
       <PageContentBody>
+        {setupIncomplete ? (
+          <div className={styles.setupBanner}>
+            Setup isn't finished. {setup.clients === 0 ? 'Connect SABnzbd or NZBGet' : 'Add a Usenet indexer'} so
+            Gridironarr can download games. <Link to="/setup">Continue setup</Link>
+          </div>
+        ) : null}
+
         <p className={styles.intro}>
-          Choose which games Gridironarr downloads. Select one or more seasons
-          to monitor every game or only certain teams, or open a season to pick
-          weeks and individual games. Gridironarr finds and downloads monitored
-          games automatically after they air.
+          Choose which games Gridironarr downloads. Tick season cards to monitor
+          whole seasons or only certain teams. To pick weeks or single games, use
+          Pick weeks and games on a season. Monitored games download automatically
+          after they air.
         </p>
 
         {error ? <div className={styles.message}>{error}</div> : null}
@@ -252,6 +289,9 @@ function NflSeasonsPage() {
                 <div className={styles.bar}>
                   <div className={styles.barDownloaded} style={{ width: percent(season.downloadedGames, season.totalGames) }} />
                 </div>
+                <Link className={styles.cardLink} to={`/nflmeta/season/${season.year}`}>
+                  Pick weeks and games →
+                </Link>
               </div>
             );
           })}

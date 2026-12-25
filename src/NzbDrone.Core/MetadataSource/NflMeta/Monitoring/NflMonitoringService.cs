@@ -237,8 +237,9 @@ namespace NzbDrone.Core.MetadataSource.NflMeta.Monitoring
 
             if (newlyMonitored)
             {
-                // Uses the same bounded NFL search path as the background backlog.
-                _commandQueue.Push(new MissingEpisodeSearchCommand(season.Id));
+                // Never search the whole selection at once. The NFL backlog sends one
+                // game-date request per run, on its cooldown and daily budget.
+                _commandQueue.Push(new SearchNflBacklogCommand());
             }
         }
 

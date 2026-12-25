@@ -202,7 +202,8 @@ namespace NzbDrone.Core.Tv
                 monitoringOptions.Monitor != MonitorTypes.None &&
                 monitoringOptions.Monitor != MonitorTypes.UnmonitorSpecials)
             {
-                _commandQueueManager.Push(new MissingEpisodeSearchCommand(series.Id));
+                // Bounded: one game date per backlog run, not every missing game.
+                _commandQueueManager.Push(new SearchNflBacklogCommand());
             }
         }
 

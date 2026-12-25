@@ -1,0 +1,502 @@
+import PropTypes from 'prop-types';
+import React, { useCallback, useEffect, useState } from 'react';
+import Link from 'Components/Link/Link';
+import PageContent from 'Components/Page/PageContent';
+import PageContentBody from 'Components/Page/PageContentBody';
+import createAjaxRequest from 'Utilities/createAjaxRequest';
+import styles from './NflBrowse.css';
+
+function request(url, method = 'GET', data) {
+  return createAjaxRequest({
+    url,
+    method,
+    dataType: 'json',
+    data: data === undefined ? undefined : JSON.stringify(data)
+  }).request;
+}
+
+export function setupErrorMessage(xhr, fallback) {
+  const body = xhr && xhr.responseJSON;
+
+  if (Array.isArray(body) && body.length) {
+    return body.map((e) => e.errorMessage).filter(Boolean).join(' ') || fallback;
+  }
+
+  return (body && body.message) || fallback;
+}
+
+function fromSchema(schemas, implementation, values, extra) {
+  const schema = schemas.find((s) => s.implementation === implementation);
+
+  if (!schema) {
+    throw new Error(`${implementation} is not available in this build.`);
+  }
+
+  const resource = JSON.parse(JSON.stringify(schema));
+  delete resource.presets;
+  Object.assign(resource, extra);
+  resource.fields = resource.fields.map((f) => (f.name in values ? { ...f, value: values[f.name] } : f));
+
+  return resource;
+}
+
+const STEPS = ['NFLMeta', 'Library', 'Download client', 'Indexers', 'Plex', 'Pick games'];
+
+function Field({ label, children, help }) {
+  return (
+    <label className={styles.field}>
+      <span className={styles.fieldLabel}>{label}</span>
+      {children}
+      {help ? <span className={styles.meta}>{help}</span> : null}
+    </label>
+  );
+}
+
+Field.propTypes = {
+  label: PropTypes.string.isRequired,
+  children: PropTypes.node.isRequired,
+  help: PropTypes.string
+};
+
+function TextInput({ label, value, onChange, secret, placeholder, help }) {
+  return (
+    <Field label={label} help={help}>
+      <input
+        className={styles.input}
+        type={secret ? 'password' : 'text'}
+        autoComplete="off"
+        value={value}
+        placeholder={placeholder}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    </Field>
+  );
+}
+
+TextInput.propTypes = {
+  label: PropTypes.string.isRequired,
+  value: PropTypes.string.isRequired,
+  onChange: PropTypes.func.isRequired,
+  secret: PropTypes.bool,
+  placeholder: PropTypes.string,
+  help: PropTypes.string
+};
+
+function Actions({ busy, canSave, saveLabel, onSave, isDone, onNext, nextLabel = 'Next' }) {
+  return (
+    <div className={styles.toolbar} style={{ marginTop: 12 }}>
+      {onSave ? (
+        <button
+          type="button"
+          className={styles.primary}
+          disabled={busy || !canSave}
+          onClick={onSave}
+        >
+          {saveLabel}
+        </button>
+      ) : null}
+      {isDone ? (
+        <button
+          type="button"
+          className={styles.button}
+          onClick={onNext}
+        >
+          {nextLabel}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+Actions.propTypes = {
+  busy: PropTypes.bool.isRequired,
+  canSave: PropTypes.bool,
+  saveLabel: PropTypes.string,
+  onSave: PropTypes.func,
+  isDone: PropTypes.bool,
+  onNext: PropTypes.func,
+  nextLabel: PropTypes.string
+};
+
+function NflSetupWizard() {
+  const [step, setStep] = useState(0);
+  const [state, setState] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const [notice, setNotice] = useState(null);
+
+  const [apiKey, setApiKey] = useState('');
+  const [libraryPath, setLibraryPath] = useState('');
+  const [profileId, setProfileId] = useState('');
+  const [client, setClient] = useState({ kind: 'Sabnzbd', host: '', port: '8080', apiKey: '', username: '', password: '', category: 'gridironarr' });
+  const [indexer, setIndexer] = useState({ name: '', baseUrl: '', apiKey: '', nflBacklog: true });
+  const [plex, setPlex] = useState({ host: '', port: '32400', authToken: '' });
+
+  const load = useCallback(() => {
+    return Promise.all([
+      request('/nflmeta/status'),
+      request('/nflmeta/storage'),
+      request('/rootfolder'),
+      request('/qualityprofile'),
+      request('/downloadclient'),
+      request('/indexer'),
+      request('/notification'),
+      request('/nflmeta/browse')
+    ]).then(([status, storage, roots, profiles, clients, indexers, notifications, seasons]) => {
+      const next = { status, storage, roots, profiles, clients, indexers, notifications, seasons };
+      setState(next);
+      setLibraryPath((current) => current || storage.root || (roots[0] && roots[0].path) || '');
+      setProfileId((current) => current || storage.qualityProfileId || (profiles[0] && profiles[0].id) || '');
+      return next;
+    }).catch((xhr) => setError(setupErrorMessage(xhr, 'Setup status could not be loaded. Refresh to retry.')));
+  }, []);
+
+  useEffect(() => {
+    load().then((loaded) => {
+      if (!loaded) {
+        return;
+      }
+
+      // Open at the first unfinished step.
+      const done = [
+        loaded.status.connected,
+        loaded.seasons.length > 0,
+        loaded.clients.length > 0,
+        loaded.indexers.length > 0
+      ];
+      const first = done.indexOf(false);
+      setStep(first === -1 ? 4 : first);
+    });
+  }, [load]);
+
+  const run = useCallback((work, success, advance = true) => {
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+
+    return Promise.resolve()
+      .then(work)
+      .then(() => load())
+      .then(() => {
+        setNotice(success);
+
+        if (advance) {
+          setStep((s) => Math.min(s + 1, STEPS.length - 1));
+        }
+      })
+      .catch((err) => setError(err instanceof Error ? err.message : setupErrorMessage(err, 'That did not work. Check the details and try again.')))
+      .finally(() => setBusy(false));
+  }, [load]);
+
+  if (!state) {
+    return (
+      <PageContent title="Set up Gridironarr">
+        <PageContentBody>
+          {error ? <div className={styles.message}>{error}</div> : <div className={styles.meta}>Loading setup…</div>}
+        </PageContentBody>
+      </PageContent>
+    );
+  }
+
+  const complete = [
+    state.status.connected,
+    state.seasons.length > 0,
+    state.clients.length > 0,
+    state.indexers.length > 0,
+    state.notifications.some((n) => n.implementation === 'PlexServer'),
+    state.seasons.some((s) => s.monitoredGames > 0)
+  ];
+
+  const saveKey = () => run(() => request('/nflmeta/connection', 'POST', { apiKey }), 'NFLMeta key verified and saved.');
+
+  const saveLibrary = () => run(() => {
+    const existing = state.roots.find((r) => r.path.replace(/\/$/, '') === libraryPath.trim().replace(/\/$/, ''));
+    const root = existing ? Promise.resolve(existing) : request('/rootfolder', 'POST', { path: libraryPath.trim() });
+
+    return root.then((r) => request('/nflmeta/seasons/sync', 'POST', { rootFolderId: r.id, qualityProfileId: Number(profileId) }));
+  }, 'Library confirmed and seasons synced. Nothing is monitored yet.');
+
+  const saveClient = () => run(() => request('/downloadclient/schema').then((schemas) => {
+    const values = client.kind === 'Sabnzbd' ?
+      { host: client.host, port: Number(client.port), apiKey: client.apiKey, tvCategory: client.category } :
+      { host: client.host, port: Number(client.port), username: client.username, password: client.password, tvCategory: client.category };
+    const name = client.kind === 'Sabnzbd' ? 'SABnzbd' : 'NZBGet';
+
+    return request('/downloadclient', 'POST', fromSchema(schemas, client.kind, values, { name, enable: true, priority: 1, tags: [], removeCompletedDownloads: true, removeFailedDownloads: true }));
+  }), 'Download client connected.');
+
+  const saveIndexer = () => run(() => request('/indexer/schema').then((schemas) => {
+    const values = { baseUrl: indexer.baseUrl.trim(), apiKey: indexer.apiKey.trim(), nflBacklog: indexer.nflBacklog };
+
+    return request('/indexer', 'POST', fromSchema(schemas, 'Newznab', values, { name: indexer.name.trim() || 'Newznab', enableRss: true, enableAutomaticSearch: true, priority: 25, tags: [] }));
+  }).then(() => setIndexer({ name: '', baseUrl: '', apiKey: '', nflBacklog: true })), 'Indexer added. Add another or continue.', false);
+
+  const savePlex = () => run(() => request('/notification/schema').then((schemas) => {
+    const values = { host: plex.host.trim(), port: Number(plex.port), authToken: plex.authToken.trim(), updateLibrary: true };
+
+    return request('/notification', 'POST', fromSchema(schemas, 'PlexServer', values, { name: 'Plex', onDownload: true, onUpgrade: true, onRename: true, onEpisodeFileDelete: true, onEpisodeFileDeleteForUpgrade: true, tags: [] }));
+  }), 'Plex connected. New games will trigger a library refresh.');
+
+  const next = (i) => () => setStep(i);
+
+  return (
+    <PageContent title="Set up Gridironarr">
+      <PageContentBody>
+        <p className={styles.intro}>
+          Connect the services Gridironarr needs, then choose the games you want.
+          Nothing downloads until you pick games in the last step.
+        </p>
+
+        <div className={styles.steps}>
+          {STEPS.map((name, i) => (
+            <button
+              key={name}
+              type="button"
+              className={i === step ? styles.stepActive : styles.step}
+              onClick={next(i)}
+            >
+              <span className={complete[i] ? styles.stepDone : styles.stepNumber}>{complete[i] ? '✓' : i + 1}</span>
+              {name}
+            </button>
+          ))}
+        </div>
+
+        {error ? <div className={styles.message}>{error}</div> : null}
+        {notice ? <div className={styles.notice}>{notice}</div> : null}
+
+        <div className={styles.panel}>
+          {step === 0 ? (
+            <>
+              <div className={styles.panelTitle}>Connect NFLMeta</div>
+              <p className={styles.meta}>{state.status.message}</p>
+              <TextInput
+                label="NFLMeta API key"
+                secret={true}
+                value={apiKey}
+                placeholder={state.status.hasApiKey ? 'Saved. Enter a new key to replace it.' : 'Paste your NFLMeta API key'}
+                onChange={setApiKey}
+              />
+              <Actions
+                busy={busy}
+                canSave={Boolean(apiKey.trim() || state.status.hasApiKey)}
+                saveLabel="Test and save"
+                onSave={saveKey}
+                isDone={complete[0]}
+                onNext={next(1)}
+              />
+            </>
+          ) : null}
+
+          {step === 1 ? (
+            <>
+              <div className={styles.panelTitle}>Choose your NFL library</div>
+              <p className={styles.meta}>
+                The folder inside this container where games are saved, such as /nfl. Point Plex at the
+                same folder on your server. Gridironarr writes a small .gridironarr-root file there to
+                confirm it is writable.
+              </p>
+              <TextInput
+                label="Library folder"
+                value={libraryPath}
+                placeholder="/nfl"
+                onChange={setLibraryPath}
+              />
+              <Field label="Quality">
+                <select
+                  className={styles.select}
+                  value={profileId}
+                  onChange={(e) => setProfileId(e.target.value)}
+                >
+                  {state.profiles.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                </select>
+              </Field>
+              {state.seasons.length ? <p className={styles.meta}>{state.seasons.length} seasons are synced.</p> : null}
+              {state.status.connected ? null : <p className={styles.meta}>Connect NFLMeta first.</p>}
+              <Actions
+                busy={busy}
+                canSave={Boolean(state.status.connected && libraryPath.trim() && profileId)}
+                saveLabel="Confirm and sync seasons"
+                onSave={saveLibrary}
+                isDone={complete[1]}
+                onNext={next(2)}
+              />
+            </>
+          ) : null}
+
+          {step === 2 ? (
+            <>
+              <div className={styles.panelTitle}>Connect SABnzbd or NZBGet</div>
+              {state.clients.length ? (
+                <p className={styles.meta}>Connected: {state.clients.map((c) => c.name).join(', ')}</p>
+              ) : null}
+              <Field label="Download client">
+                <select
+                  className={styles.select}
+                  value={client.kind}
+                  onChange={(e) => setClient({ ...client, kind: e.target.value, port: e.target.value === 'Sabnzbd' ? '8080' : '6789' })}
+                >
+                  <option value="Sabnzbd">SABnzbd</option>
+                  <option value="Nzbget">NZBGet</option>
+                </select>
+              </Field>
+              <TextInput
+                label="Host"
+                value={client.host}
+                placeholder="192.168.1.10"
+                onChange={(v) => setClient({ ...client, host: v })}
+              />
+              <TextInput
+                label="Port"
+                value={client.port}
+                onChange={(v) => setClient({ ...client, port: v })}
+              />
+              {client.kind === 'Sabnzbd' ? (
+                <TextInput
+                  label="API key"
+                  secret={true}
+                  value={client.apiKey}
+                  help="In SABnzbd: Config → General → API Key."
+                  onChange={(v) => setClient({ ...client, apiKey: v })}
+                />
+              ) : (
+                <>
+                  <TextInput
+                    label="Username"
+                    value={client.username}
+                    onChange={(v) => setClient({ ...client, username: v })}
+                  />
+                  <TextInput
+                    label="Password"
+                    secret={true}
+                    value={client.password}
+                    onChange={(v) => setClient({ ...client, password: v })}
+                  />
+                </>
+              )}
+              <TextInput
+                label="Category"
+                value={client.category}
+                help="Use a category only Gridironarr uses. Its completed folder must be mounted in this container at the same path the download client reports, or add a remote path mapping in Settings → Download Clients."
+                onChange={(v) => setClient({ ...client, category: v })}
+              />
+              <Actions
+                busy={busy}
+                canSave={Boolean(client.host.trim() && client.port)}
+                saveLabel="Test and save"
+                onSave={saveClient}
+                isDone={complete[2]}
+                onNext={next(3)}
+              />
+            </>
+          ) : null}
+
+          {step === 3 ? (
+            <>
+              <div className={styles.panelTitle}>Add your Usenet indexers</div>
+              {state.indexers.length ? (
+                <p className={styles.meta}>Added: {state.indexers.map((i) => i.name).join(', ')}</p>
+              ) : null}
+              <TextInput
+                label="Name"
+                value={indexer.name}
+                placeholder="My indexer"
+                onChange={(v) => setIndexer({ ...indexer, name: v })}
+              />
+              <TextInput
+                label="Newznab URL"
+                value={indexer.baseUrl}
+                placeholder="https://api.example.com"
+                onChange={(v) => setIndexer({ ...indexer, baseUrl: v })}
+              />
+              <TextInput
+                label="API key"
+                secret={true}
+                value={indexer.apiKey}
+                onChange={(v) => setIndexer({ ...indexer, apiKey: v })}
+              />
+              <label className={styles.chip}>
+                <input
+                  type="checkbox"
+                  className={styles.check}
+                  checked={indexer.nflBacklog}
+                  onChange={() => setIndexer({ ...indexer, nflBacklog: !indexer.nflBacklog })}
+                />
+                Also look for older games (one request at most every 15 minutes)
+              </label>
+              <Actions
+                busy={busy}
+                canSave={Boolean(indexer.baseUrl.trim() && indexer.apiKey.trim())}
+                saveLabel="Test and add"
+                onSave={saveIndexer}
+                isDone={complete[3]}
+                onNext={next(4)}
+              />
+            </>
+          ) : null}
+
+          {step === 4 ? (
+            <>
+              <div className={styles.panelTitle}>Connect Plex (optional)</div>
+              <p className={styles.meta}>
+                Gridironarr asks Plex to refresh the library after each game is imported. You can
+                also sign in with Plex under <Link to="/settings/connect">Settings → Plex</Link>.
+              </p>
+              {complete[4] ? <p className={styles.meta}>Plex is connected.</p> : (
+                <>
+                  <TextInput
+                    label="Plex host"
+                    value={plex.host}
+                    placeholder="192.168.1.10"
+                    onChange={(v) => setPlex({ ...plex, host: v })}
+                  />
+                  <TextInput
+                    label="Port"
+                    value={plex.port}
+                    onChange={(v) => setPlex({ ...plex, port: v })}
+                  />
+                  <TextInput
+                    label="Plex token"
+                    secret={true}
+                    value={plex.authToken}
+                    onChange={(v) => setPlex({ ...plex, authToken: v })}
+                  />
+                </>
+              )}
+              <Actions
+                busy={busy}
+                canSave={Boolean(plex.host.trim() && plex.authToken.trim())}
+                saveLabel="Test and save"
+                onSave={complete[4] ? null : savePlex}
+                isDone={true}
+                nextLabel={complete[4] ? 'Next' : 'Skip'}
+                onNext={next(5)}
+              />
+            </>
+          ) : null}
+
+          {step === 5 ? (
+            <>
+              <div className={styles.panelTitle}>Pick your games</div>
+              <p>You can choose games three ways on the NFL Seasons page:</p>
+              <ul>
+                <li>Whole seasons or teams: tick one or more season cards, then choose Monitor all games or Monitor teams.</li>
+                <li>Weeks: choose Pick weeks and games on a season, then tick a week.</li>
+                <li>Single games: open a week on that page and tick individual games.</li>
+              </ul>
+              <p className={styles.meta}>
+                Upcoming games download after they air. Games that already aired are searched
+                gradually, one game day at a time, so a large selection fills in over time instead
+                of all at once.
+              </p>
+              <div className={styles.toolbar}>
+                <Link className={styles.primaryLink} to="/">Go to NFL Seasons</Link>
+              </div>
+            </>
+          ) : null}
+        </div>
+      </PageContentBody>
+    </PageContent>
+  );
+}
+
+export default NflSetupWizard;

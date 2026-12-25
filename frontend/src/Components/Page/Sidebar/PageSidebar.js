@@ -27,6 +27,12 @@ const links = [
   },
 
   {
+    iconName: icons.SETTINGS,
+    title: () => 'Setup',
+    to: '/setup'
+  },
+
+  {
     iconName: icons.CALENDAR,
     title: () => translate('Calendar'),
     to: '/calendar'

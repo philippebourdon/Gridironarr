@@ -5,6 +5,8 @@ using FizzWare.NBuilder;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.IndexerSearch;
+using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 
@@ -71,6 +73,19 @@ namespace NzbDrone.Core.Test.TvTests.EpisodeMonitoredServiceTests
             Assert.That(_series.Seasons.All(s => !s.Monitored), Is.True);
             Assert.That(_series.MonitorNewItems, Is.EqualTo(NewItemMonitorTypes.None));
             Assert.That(_series.Monitored, Is.True);
+        }
+
+        [Test]
+        public void monitoring_an_nfl_season_queues_only_the_bounded_backlog()
+        {
+            // Regression: monitoring a whole NFL season must not search every missing game at once.
+            _series.TvdbId = -2026;
+            Subject.SetEpisodeMonitoredStatus(_series, new AddSeriesOptions { Monitor = MonitorTypes.All });
+
+            Mocker.GetMock<IManageCommandQueue>()
+                  .Verify(q => q.Push(It.IsAny<SearchNflBacklogCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Once());
+            Mocker.GetMock<IManageCommandQueue>()
+                  .Verify(q => q.Push(It.IsAny<MissingEpisodeSearchCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
         }
 
         private void GivenSpecials()

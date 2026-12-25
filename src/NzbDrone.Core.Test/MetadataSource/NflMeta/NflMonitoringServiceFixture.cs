@@ -152,12 +152,18 @@ namespace NzbDrone.Core.Test.MetadataSource.NflMeta
         }
 
         [Test]
-        public void newly_monitored_missing_games_start_the_bounded_missing_search()
+        public void newly_monitored_missing_games_queue_only_the_bounded_backlog()
         {
+            // Regression: saving "All games 2026" pushed MissingEpisodeSearchCommand,
+            // which grabbed 29 releases in one minute.
             Subject.Add(new NflMonitoringRule { Kind = NflMonitoringRuleKind.Games, FromYear = 2025, ToYear = 2025 });
 
             Mocker.GetMock<IManageCommandQueue>()
-                  .Verify(q => q.Push(It.Is<MissingEpisodeSearchCommand>(c => c.SeriesId == 2), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Once());
+                  .Verify(q => q.Push(It.IsAny<SearchNflBacklogCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Once());
+            Mocker.GetMock<IManageCommandQueue>()
+                  .Verify(q => q.Push(It.IsAny<MissingEpisodeSearchCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
+            Mocker.GetMock<IManageCommandQueue>()
+                  .Verify(q => q.Push(It.IsAny<EpisodeSearchCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
         }
 
         [Test]

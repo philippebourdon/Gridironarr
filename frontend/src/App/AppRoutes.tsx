@@ -8,6 +8,7 @@ import NotFound from 'Components/NotFound';
 import Switch from 'Components/Router/Switch';
 import NflSeasonPage from 'NflMeta/NflSeasonPage';
 import NflSeasonsPage from 'NflMeta/NflSeasonsPage';
+import NflSetupWizard from 'NflMeta/NflSetupWizard';
 import SeriesDetailsPageConnector from 'Series/Details/SeriesDetailsPageConnector';
 import CustomFormatSettingsPage from 'Settings/CustomFormats/CustomFormatSettingsPage';
 import DownloadClientSettingsConnector from 'Settings/DownloadClients/DownloadClientSettingsConnector';
@@ -44,6 +45,8 @@ function AppRoutes() {
       <Route exact={true} path="/" component={NflSeasonsPage} />
 
       <Route path="/nflmeta/season/:year" component={NflSeasonPage} />
+
+      <Route path="/setup" component={NflSetupWizard} />
 
       {window.Sonarr.urlBase && (
         <Route
