@@ -350,7 +350,7 @@ def main():
         assert lab.api('episode/' + str(game['id']))['monitored']
         browse = lab.api('nflmeta/browse/2025')
         listed = browse['weeks'][0]['games'][0]
-        assert listed['monitored'] and set(listed['sources']) == {'BAL 2025', 'PIT 2025'}, listed
+        assert listed['monitored'] and set(listed['sources']) == {'Baltimore Ravens 2025', 'Pittsburgh Steelers 2025'}, listed
         for _ in range(120):
             if fixture.state['submitted']:
                 break

@@ -59,6 +59,7 @@ namespace Sonarr.Api.V3.NflMeta
             }
 
             var rules = _monitoring.All();
+            var names = TeamNames();
             var weeks = _episodeService.GetEpisodeBySeries(season.Id)
                 .GroupBy(g => g.SeasonNumber)
                 .OrderBy(w => w.Key)
@@ -83,7 +84,7 @@ namespace Sonarr.Api.V3.NflMeta
                             Home = info?.HomeTeam,
                             AwayName = info?.AwayName,
                             HomeName = info?.HomeName,
-                            Sources = info == null ? new List<string>() : rules.Where(r => r.Kind != NflMonitoringRuleKind.Exclude && r.Matches(info)).Select(NflMonitoringService.Describe).ToList(),
+                            Sources = info == null ? new List<string>() : rules.Where(r => r.Kind != NflMonitoringRuleKind.Exclude && r.Matches(info)).Select(r => Label(r, names)).ToList(),
                             Excluded = info != null && rules.Any(r => r.Kind == NflMonitoringRuleKind.Exclude && r.Matches(info))
                         };
                     }).ToList()

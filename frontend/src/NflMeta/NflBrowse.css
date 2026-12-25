@@ -249,6 +249,15 @@
 @media only screen and (max-width: $breakpointSmall) {
   .game {
     grid-template-columns: 34px 1fr;
+    gap: 2px 10px;
+  }
+
+  .game > *:not(:first-child) {
+    grid-column: 2;
+  }
+
+  .game > :first-child {
+    grid-row: 1 / span 3;
   }
 
   .status,
