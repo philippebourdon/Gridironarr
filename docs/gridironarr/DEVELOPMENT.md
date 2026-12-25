@@ -146,6 +146,10 @@ short and second accounts are rejected), rotates the password, extracts the app'
 backup into a clean instance and repeats catalogue sync. Neither test needs
 real recordings or credentials.
 
+`scripts/gridironarr/ui-smoke.py` opens the season page in Chromium (Python
+Playwright) and checks that ticking a single game and a week sticks after a
+reload. It guards against a save that succeeds but shows as failed.
+
 ## Phase 2 Docker checks
 
 Use a local Phase 1 image and a new Linux x64 candidate. Keep the previous

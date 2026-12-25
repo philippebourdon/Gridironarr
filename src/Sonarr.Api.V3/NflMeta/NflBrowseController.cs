@@ -202,7 +202,7 @@ namespace Sonarr.Api.V3.NflMeta
         public IActionResult RemoveRule(int id)
         {
             _monitoring.Remove(id);
-            return Ok();
+            return Ok(new { Saved = true });
         }
 
         [HttpPost("scope")]
@@ -217,7 +217,7 @@ namespace Sonarr.Api.V3.NflMeta
                 return BadRequest(new { ex.Message });
             }
 
-            return Ok();
+            return Ok(new { Saved = true });
         }
 
         [HttpPost("games")]
@@ -229,7 +229,7 @@ namespace Sonarr.Api.V3.NflMeta
             }
 
             _monitoring.SetGames(games.EpisodeIds, games.Monitored);
-            return Ok();
+            return Ok(new { Saved = true });
         }
 
         private static string Label(NflMonitoringRule rule, Dictionary<string, string> names)

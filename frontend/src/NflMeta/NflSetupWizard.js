@@ -13,7 +13,9 @@ function request(url, method = 'GET', data) {
     url,
     method,
     dataType: 'json',
-    data: data === undefined ? undefined : JSON.stringify(data)
+    data: data === undefined ? undefined : JSON.stringify(data),
+    // An empty success body must not be treated as a failed save.
+    converters: { 'text json': (raw) => (raw ? JSON.parse(raw) : null) }
   }).request;
 }
 

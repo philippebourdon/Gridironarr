@@ -11,7 +11,9 @@ function request(url, method = 'GET', data) {
     url,
     method,
     dataType: 'json',
-    data: data === undefined ? undefined : JSON.stringify(data)
+    data: data === undefined ? undefined : JSON.stringify(data),
+    // An empty success body must not be treated as a failed save.
+    converters: { 'text json': (raw) => (raw ? JSON.parse(raw) : null) }
   }).request;
 }
 
@@ -56,13 +58,27 @@ function NflSeasonPage({ match }) {
     load();
   }, [load]);
 
-  const save = useCallback((url, data) => {
+  const save = useCallback((url, data, affects) => {
     setIsSaving(true);
     setError(null);
 
+    // Show the change immediately; the reload confirms it or puts it back.
+    if (affects) {
+      setSeason((current) => current && {
+        ...current,
+        weeks: current.weeks.map((w) => ({
+          ...w,
+          games: w.games.map((g) => (affects(g, w) ? { ...g, monitored: data.monitored } : g))
+        }))
+      });
+    }
+
     return request(url, 'POST', data)
       .then(load)
-      .fail((xhr) => setError(errorMessage(xhr, 'The selection could not be saved.')))
+      .fail((xhr) => {
+        setError(errorMessage(xhr, 'The selection could not be saved.'));
+        load();
+      })
       .always(() => setIsSaving(false));
   }, [load]);
 
@@ -111,7 +127,7 @@ function NflSeasonPage({ match }) {
                         return;
                       }
 
-                      save('/nflmeta/scope', { year, team, monitored: !allMonitored });
+                      save('/nflmeta/scope', { year, team, monitored: !allMonitored }, (g) => !team || g.away === team || g.home === team);
                     }}
                   />
                   {allMonitored ? 'Monitored' : 'Monitor all'}
@@ -149,10 +165,13 @@ function NflSeasonPage({ match }) {
                       checked={whole}
                       disabled={isSaving}
                       onChange={() => {
+                        const ids = week.games.map((g) => g.episodeId);
+                        const inWeek = (g) => ids.includes(g.episodeId);
+
                         if (team) {
-                          save('/nflmeta/games', { episodeIds: week.games.map((g) => g.episodeId), monitored: !whole });
+                          save('/nflmeta/games', { episodeIds: ids, monitored: !whole }, inWeek);
                         } else {
-                          save('/nflmeta/scope', { year, week: week.week, monitored: !whole });
+                          save('/nflmeta/scope', { year, week: week.week, monitored: !whole }, inWeek);
                         }
                       }}
                     />
@@ -177,7 +196,7 @@ function NflSeasonPage({ match }) {
                             className={styles.check}
                             checked={game.monitored}
                             disabled={isSaving}
-                            onChange={() => save('/nflmeta/games', { episodeIds: [game.episodeId], monitored: !game.monitored })}
+                            onChange={() => save('/nflmeta/games', { episodeIds: [game.episodeId], monitored: !game.monitored }, (g) => g.episodeId === game.episodeId)}
                           />
                           <span className={styles.meta} style={{ margin: 0 }}>{game.airDate}</span>
                           <span>
