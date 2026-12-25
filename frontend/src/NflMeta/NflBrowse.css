@@ -434,3 +434,17 @@
   padding: 7px 10px;
   color: var(--helpTextColor);
 }
+
+.folderHeading {
+  padding: 6px 10px 4px;
+  color: var(--helpTextColor);
+  font-weight: bold;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.folderMeta {
+  float: right;
+  color: var(--helpTextColor);
+  font-size: 12px;
+}

@@ -62,6 +62,17 @@ namespace Sonarr.Api.V3.NflMeta
             };
         }
 
+        [HttpGet("mounts")]
+        public object Mounts()
+        {
+            return NflContainerMounts.Read(_appFolderInfo.AppDataFolder).Select(m => new
+            {
+                m.Path,
+                m.ReadOnly,
+                FreeSpace = _disk.GetAvailableSpace(m.Path)
+            }).ToList();
+        }
+
         [HttpPost("seasons/sync")]
         public IActionResult SyncSeasons([FromBody] NflLibrarySelection selection = null)
         {

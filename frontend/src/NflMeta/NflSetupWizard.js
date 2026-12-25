@@ -164,19 +164,47 @@ export function folderSuggestions(directories, typed) {
     .slice(0, 50);
 }
 
+export function mountSuggestions(mounts, typed) {
+  const lower = typed.toLowerCase();
+
+  return mounts.filter((m) => `${m.path}/`.toLowerCase().startsWith(lower));
+}
+
+function formatFree(bytes) {
+  return bytes == null ? '' : `${(bytes / 1073741824).toFixed(0)} GiB free`;
+}
+
 function FolderInput({ label, value, onChange, placeholder, help }) {
   const [folders, setFolders] = useState([]);
+  const [mounts, setMounts] = useState(null);
   const [isOpen, setIsOpen] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const pending = useRef(null);
 
   useEffect(() => {
-    if (!isOpen) {
+    if (isOpen && mounts == null) {
+      createAjaxRequest({ url: '/nflmeta/mounts' }).request
+        .done(setMounts)
+        .fail(() => setMounts([]));
+    }
+  }, [isOpen, mounts]);
+
+  useEffect(() => {
+    if (!isOpen || mounts == null) {
       return undefined;
     }
 
     const typed = value.startsWith('/') ? value : `/${value}`;
     const parent = typed.substring(0, typed.lastIndexOf('/') + 1);
+
+    // At the top level, offer the folders mounted into the container rather
+    // than the container's own (mostly empty) filesystem.
+    if (parent === '/' && mounts.length) {
+      setFolders(mountSuggestions(mounts, typed).map((m) => ({ ...m, path: `${m.path}/`, isMount: true })));
+      setLoaded(true);
+      return undefined;
+    }
+
     const timer = setTimeout(() => {
       if (pending.current) {
         pending.current.abortRequest();
@@ -197,7 +225,7 @@ function FolderInput({ label, value, onChange, placeholder, help }) {
     }, 200);
 
     return () => clearTimeout(timer);
-  }, [value, isOpen]);
+  }, [value, isOpen, mounts]);
 
   return (
     <Field label={label} help={help}>
@@ -221,6 +249,7 @@ function FolderInput({ label, value, onChange, placeholder, help }) {
         />
         {isOpen && loaded ? (
           <div className={styles.folderList} role="listbox">
+            {folders.length && folders[0].isMount ? <div className={styles.folderHeading}>Folders mounted into this container</div> : null}
             {folders.length ? folders.map((folder) => (
               <button
                 key={folder.path}
@@ -230,6 +259,11 @@ function FolderInput({ label, value, onChange, placeholder, help }) {
                 onClick={() => onChange(folder.path)}
               >
                 <Icon name={icons.FOLDER} /> {folder.path}
+                {folder.isMount ? (
+                  <span className={styles.folderMeta}>
+                    {folder.readOnly ? 'read-only · ' : ''}{formatFree(folder.freeSpace)}
+                  </span>
+                ) : null}
               </button>
             )) : <div className={styles.folderEmpty}>No folders here</div>}
           </div>
@@ -445,7 +479,7 @@ function NflSetupWizard() {
                 label="Library folder"
                 value={libraryPath}
                 placeholder="/"
-                help="Click the box to see the folders in this container, then choose one to open it."
+                help="Choose one of the folders you mounted into the container. To use another folder, add a path to the container first (in Unraid: Docker → Edit → Add another Path), then choose it here."
                 onChange={setLibraryPath}
               />
               <Field label="Quality">
