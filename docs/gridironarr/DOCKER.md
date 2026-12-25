@@ -37,10 +37,10 @@ You can browse the catalogue without connecting a download client.
 4. Open <http://127.0.0.1:9191> **on the Docker host**. The default port
    binding is local. For a remote server, use an SSH tunnel or a private
    HTTPS reverse proxy. Keep authentication enabled.
-5. Sign in as **admin**. Read the generated password privately from the
-   config directory or run `docker compose exec gridironarr cat /config/initial-admin-password`
-   in a private terminal. Change it under **Settings → General → Security**.
-6. Add `/library` in **Settings → Media Management**. Complete the
+5. Create your account on the first visit by choosing a username and a
+   password of at least 8 characters. Account creation only works from the
+   local network. Nothing is generated or written to the config directory.
+6. Follow the setup wizard. Enter `/library` as the library and complete the
    [first sync](USER_GUIDE.md). Leave the download client disconnected until
    you have verified the library and reviewed your automation settings.
 

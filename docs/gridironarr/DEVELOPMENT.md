@@ -141,7 +141,8 @@ scripts/gridironarr/docker-smoke.sh gridironarr-candidate:local
 
 The Docker test creates a temporary volume and isolated container. It checks
 the login redirect, API authentication, private file permissions and restart.
-The recovery test rotates the generated password, extracts the app's SQLite
+The recovery test creates the first account (and checks that mismatched,
+short and second accounts are rejected), rotates the password, extracts the app's SQLite
 backup into a clean instance and repeats catalogue sync. Neither test needs
 real recordings or credentials.
 

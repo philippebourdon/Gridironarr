@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Net;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication;
@@ -7,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Authentication;
 using NzbDrone.Core.Configuration;
+using Sonarr.Http.Extensions;
 
 namespace Sonarr.Http.Authentication
 {
@@ -16,11 +18,55 @@ namespace Sonarr.Http.Authentication
     {
         private readonly IAuthenticationService _authService;
         private readonly IConfigFileProvider _configFileProvider;
+        private readonly IOwnerSetupService _ownerSetup;
 
-        public AuthenticationController(IAuthenticationService authService, IConfigFileProvider configFileProvider)
+        public AuthenticationController(IAuthenticationService authService, IConfigFileProvider configFileProvider, IOwnerSetupService ownerSetup)
         {
             _authService = authService;
             _configFileProvider = configFileProvider;
+            _ownerSetup = ownerSetup;
+        }
+
+        [HttpGet("login/owner")]
+        public IActionResult OwnerStatus()
+        {
+            return Json(new { NeedsOwner = _configFileProvider.AuthenticationMethod == AuthenticationType.Forms && _ownerSetup.NeedsOwner() });
+        }
+
+        [HttpPost("login/owner")]
+        public async Task<IActionResult> CreateOwner([FromForm] OwnerResource resource)
+        {
+            if (_configFileProvider.AuthenticationMethod != AuthenticationType.Forms)
+            {
+                return Redirect("~/login");
+            }
+
+            var local = IPAddress.TryParse(HttpContext.GetRemoteIP(), out var address) && address.IsLocalAddress();
+            var result = _ownerSetup.CreateOwner(resource.Username, resource.Password, resource.ConfirmPassword, local, out var user);
+            if (result == OwnerSetupResult.AlreadyExists)
+            {
+                return Redirect("~/login");
+            }
+
+            if (result != OwnerSetupResult.Created)
+            {
+                return Redirect($"~/login?setupFailed={result}");
+            }
+
+            await SignIn(user, true);
+            return Redirect(_configFileProvider.UrlBase + "/setup");
+        }
+
+        private Task SignIn(NzbDrone.Core.Authentication.User user, bool persistent)
+        {
+            var claims = new List<Claim>
+            {
+                new Claim("user", user.Username),
+                new Claim("identifier", user.Identifier.ToString()),
+                new Claim("AuthType", AuthenticationType.Forms.ToString())
+            };
+
+            return HttpContext.SignInAsync(AuthenticationType.Forms.ToString(), new ClaimsPrincipal(new ClaimsIdentity(claims, "Cookies", "user", "identifier")), new AuthenticationProperties { IsPersistent = persistent });
         }
 
         [HttpPost("login")]

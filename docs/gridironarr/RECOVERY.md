@@ -7,13 +7,15 @@ it writable by UID 99, GID 100 unless the image user is overridden. Keep this
 directory separate from recordings and downloads. Restrict host access to its
 contents, including databases, logs and backups.
 
-1. On the first start, sign in as **admin**. Read `initial-admin-password` in
-   the app data folder locally. In Docker this is `/config/initial-admin-password`.
-   The Windows launcher uses `%LOCALAPPDATA%\GridironarrPreview`.
-2. Change the password immediately in **Settings → General → Security**.
-   Saving a different password removes the initial password file. Keep login
-   required on local networks. Use a trusted network and encrypted transport
-   for remote access.
+1. On the first visit, the sign-in page asks you to create your account.
+   Choose a username and a password of at least 8 characters. This works only
+   from a local-network address, so a new install exposed to the internet cannot
+   be claimed by someone else. Only one account can be created this way.
+2. You can change the password later in **Settings → General → Security**. Keep
+   login required on local networks. Use a trusted network and encrypted
+   transport for remote access. Installs upgraded from earlier previews keep
+   their existing account, and an old `initial-admin-password` file is removed
+   once you change that password.
 3. Under **Settings → Media Management**, add a dedicated, writable root folder
    on the recordings volume. Verify available space and the host mount.
 4. Under **Settings → NFLMeta**, enter your key and choose **Test and Save**.

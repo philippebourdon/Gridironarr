@@ -18,12 +18,12 @@ them. The image runs as UID 99, GID 100. Check access using that identity.
 
 Do not share another application's config database. For the first test, use
 empty directories and a disposable recording. The web UI opens on the host
-port you chose. Sign in as **admin** with the contents of
-`initial-admin-password` in the private app data directory. Change the password
-before connecting other services.
+port you chose. On the first visit, create your account by choosing a username
+and password. Do this from a device on your local network. Gridironarr does not
+generate a password. The setup wizard then opens.
 
-Add `/library` as a root under **Settings → Media Management**. Connect
-NFLMeta and confirm storage using the [user guide](USER_GUIDE.md). A hidden
+In the wizard, connect NFLMeta and enter `/library` as the library. See the
+[user guide](USER_GUIDE.md). A hidden
 `.gridironarr-root` file identifies that volume. Include it in backups. If the
 client reports a different download path, see [remote path mappings](REMOTE_PATH_MAPPINGS.md).
 

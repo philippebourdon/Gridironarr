@@ -33,20 +33,24 @@ verify() {
     docker exec "$container" sh -ec '
         base=http://127.0.0.1:9191
         test "$(stat -c %a /config/config.xml)" = 600
-        test "$(stat -c %a /config/initial-admin-password)" = 600
         key=$(sed -n "s|.*<ApiKey>\\([^<]*\\)</ApiKey>.*|\\1|p" /config/config.xml)
         test -n "$key"
         if [ ! -e /config/lab-identity ]; then
             printf "%s" "$key" > /config/lab-identity
-            cp /config/initial-admin-password /config/lab-password
+            # Older images generated initial-admin-password; current images ask the owner to create one.
+            if [ -e /config/initial-admin-password ]; then
+                cp /config/initial-admin-password /config/lab-password
+            else
+                head -c 18 /dev/urandom | od -An -tx1 | tr -d " \n" > /config/lab-password
+                curl -fs -o /dev/null --data username=admin --data-urlencode password@/config/lab-password --data-urlencode confirmPassword@/config/lab-password "$base/login/owner"
+            fi
             curl -fs -H "X-Api-Key: $key" -H "Content-Type: application/json" -d "{\"label\":\"upgrade-canary\"}" "$base/api/v3/tag" >/dev/null
         fi
         test "$key" = "$(cat /config/lab-identity)"
-        test "$(cat /config/initial-admin-password)" = "$(cat /config/lab-password)"
         tags=$(curl -fs -H "X-Api-Key: $key" "$base/api/v3/tag")
         echo "$tags" | grep -q upgrade-canary
         test "$(curl -s -o /dev/null -w "%{http_code}" "$base/api/v3/system/status")" = 401
-        curl -fs -c /tmp/cookie --data username=admin --data-urlencode password@/config/initial-admin-password "$base/login" >/dev/null
+        curl -fs -c /tmp/cookie --data username=admin --data-urlencode password@/config/lab-password "$base/login" >/dev/null
         test "$(curl -s -b /tmp/cookie -o /dev/null -w "%{http_code}" "$base/")" = 200
     '
     docker stop -t 60 "$container" >/dev/null

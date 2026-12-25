@@ -6,4 +6,11 @@
         public string Password { get; set; }
         public string RememberMe { get; set; }
     }
+
+    public class OwnerResource
+    {
+        public string Username { get; set; }
+        public string Password { get; set; }
+        public string ConfirmPassword { get; set; }
+    }
 }

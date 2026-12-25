@@ -18,7 +18,7 @@
   <License>GPL-3.0</License>
   <Requires>An NFLMeta API key, at least one Usenet indexer and SABnzbd or NZBGet. The container runs as nobody:users (99:100), so the library and download shares must be writable by that user.</Requires>
   <Config Name="Web UI port" Target="9191" Default="9191" Mode="tcp" Description="Port for the Gridironarr web interface." Type="Port" Display="always" Required="true" Mask="false">9191</Config>
-  <Config Name="App data" Target="/config" Default="/mnt/user/appdata/gridironarr" Mode="rw" Description="Settings, database, backups and the NFLMeta key. The first-login password is in initial-admin-password here." Type="Path" Display="advanced-hide" Required="true" Mask="false">/mnt/user/appdata/gridironarr</Config>
+  <Config Name="App data" Target="/config" Default="/mnt/user/appdata/gridironarr" Mode="rw" Description="Settings, database, backups and the NFLMeta key. You create your account on the first visit." Type="Path" Display="advanced-hide" Required="true" Mask="false">/mnt/user/appdata/gridironarr</Config>
   <Config Name="NFL library" Target="/library" Default="/mnt/user/media/NFL" Mode="rw" Description="Where finished games are stored. Point your Plex NFL library at the same share." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/media/NFL</Config>
   <Config Name="Completed downloads" Target="/downloads" Default="/mnt/user/downloads/complete" Mode="rw" Description="The completed-download folder used by your SABnzbd or NZBGet category, mapped to the same path the download client reports or set up a remote path mapping." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/downloads/complete</Config>
 </Container>

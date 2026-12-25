@@ -2,8 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
-using System.Security.Cryptography;
-using System.Xml.Linq;
 using DryIoc;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
@@ -15,13 +13,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.OpenApi.Models;
 using NLog.Extensions.Logging;
-using NzbDrone.Common.Disk;
 using NzbDrone.Common.EnvironmentInfo;
-using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation;
 using NzbDrone.Common.Processes;
 using NzbDrone.Common.Serializer;
-using NzbDrone.Core.Authentication;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.Instrumentation;
@@ -204,26 +199,6 @@ namespace NzbDrone.Host
             services.AddAppAuthentication();
         }
 
-        public static void InitializeOwner(IUserService users, IAppFolderInfo folders, IDiskProvider disk)
-        {
-            if (users.FindUser() != null)
-            {
-                return;
-            }
-
-            // Preserve the existing XML account migration in UserService.
-            var config = XDocument.Load(folders.GetConfigPath());
-            if (config.Root.Element("Username") != null && config.Root.Element("Password") != null)
-            {
-                return;
-            }
-
-            var password = Convert.ToHexString(RandomNumberGenerator.GetBytes(24));
-            disk.WritePrivateFile(Path.Combine(folders.AppDataFolder, "initial-admin-password"), password);
-            users.Add("admin", password);
-            NLog.LogManager.GetCurrentClassLogger().Info("Sign in as admin using initial-admin-password in the app data folder. Change the password in Settings > General.");
-        }
-
         public void Configure(IApplicationBuilder app,
                               IContainer container,
                               IStartupContext startupContext,
@@ -260,12 +235,7 @@ namespace NzbDrone.Host
                 dbTarget.Register();
             }
 
-            if (configFileProvider.AuthenticationMethod == AuthenticationType.Forms &&
-                configFileProvider.AuthenticationRequired == AuthenticationRequiredType.Enabled)
-            {
-                InitializeOwner(container.Resolve<IUserService>(), container.Resolve<IAppFolderInfo>(), container.Resolve<IDiskProvider>());
-            }
-
+            // No account is generated. A fresh install asks for one on the sign-in page.
             SchemaBuilder.Initialize(container);
 
             if (OsInfo.IsNotWindows)

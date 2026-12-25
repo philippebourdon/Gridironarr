@@ -1,8 +1,9 @@
 # Set up your NFL library
 
 Install the preview with [Docker Compose](DOCKER.md), [Unraid](UNRAID.md)
-or the [Windows launcher](WINDOWS.md). Follow [first login](RECOVERY.md)
-and change the generated password.
+or the [Windows launcher](WINDOWS.md). On the first visit, create your
+account (see [first login](RECOVERY.md)). The setup wizard then walks you
+through NFLMeta, the library, SABnzbd or NZBGet, indexers, Plex and picking games.
 
 ## First sync
 

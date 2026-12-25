@@ -131,6 +131,12 @@
           0 0 8px var(--inputFocusBoxShadowColor);
       }
 
+      .create-owner-help {
+        margin: 0 0 16px;
+        color: var(--textColor);
+        line-height: 1.4;
+      }
+
       .button {
         overflow: hidden;
         margin-top: 20px;
@@ -214,9 +220,10 @@
           </div>
 
           <div class="panel-body">
-            <div class="sign-in">SIGN IN TO CONTINUE</div>
+            <div id="sign-in-title" class="sign-in">SIGN IN TO CONTINUE</div>
 
             <form
+              id="sign-in-form"
               role="form"
               data-parsley-validate=""
               novalidate=""
@@ -271,6 +278,58 @@
                 Incorrect Username or Password
               </div>
             </form>
+
+            <form
+              id="create-owner-form"
+              class="mb-lg hidden"
+              method="POST"
+              autocomplete="off"
+            >
+              <p class="create-owner-help">
+                Welcome to Gridironarr. Choose the username and password you
+                will use to sign in. Use at least 8 characters.
+              </p>
+
+              <div class="form-group">
+                <input
+                  type="text"
+                  name="username"
+                  class="form-input"
+                  placeholder="Username"
+                  autocomplete="username"
+                  required
+                  autocapitalize="off"
+                />
+              </div>
+
+              <div class="form-group">
+                <input
+                  type="password"
+                  name="password"
+                  class="form-input"
+                  placeholder="Password"
+                  autocomplete="new-password"
+                  minlength="8"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <input
+                  type="password"
+                  name="confirmPassword"
+                  class="form-input"
+                  placeholder="Confirm password"
+                  autocomplete="new-password"
+                  minlength="8"
+                  required
+                />
+              </div>
+
+              <button type="submit" class="button">Create account</button>
+
+              <div id="create-owner-failed" class="login-failed hidden"></div>
+            </form>
           </div>
         </div>
 
@@ -290,6 +349,46 @@
 
     var copyDiv = document.getElementById('copy');
     copyDiv.classList.remove('hidden');
+
+    var setupMessages = {
+      NotLocal: 'Create the first account from a device on the same network as Gridironarr.',
+      MissingUsername: 'Enter a username.',
+      PasswordTooShort: 'Use a password with at least 8 characters.',
+      PasswordMismatch: 'The passwords do not match.'
+    };
+
+    var ownerPath = window.location.pathname.replace(/\/$/, '') + '/owner';
+    var ownerRequest = new XMLHttpRequest();
+    ownerRequest.open('GET', ownerPath);
+    ownerRequest.onload = function () {
+      var status;
+
+      try {
+        status = JSON.parse(ownerRequest.responseText);
+      } catch (e) {
+        return;
+      }
+
+      if (!status.needsOwner) {
+        return;
+      }
+
+      var createForm = document.getElementById('create-owner-form');
+      createForm.setAttribute('action', ownerPath);
+      createForm.classList.remove('hidden');
+      document.getElementById('sign-in-form').classList.add('hidden');
+      document.getElementById('sign-in-title').textContent = 'CREATE YOUR ACCOUNT';
+      createForm.querySelector('input[name=username]').focus();
+
+      var failed = /[?&]setupFailed=([A-Za-z]+)/.exec(window.location.search);
+
+      if (failed && setupMessages[failed[1]]) {
+        var failedDiv = document.getElementById('create-owner-failed');
+        failedDiv.textContent = setupMessages[failed[1]];
+        failedDiv.classList.remove('hidden');
+      }
+    };
+    ownerRequest.send();
 
     if (window.location.search.indexOf('loginFailed=true') > -1) {
       var loginFailedDiv = document.getElementById('login-failed');

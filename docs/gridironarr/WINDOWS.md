@@ -1,8 +1,8 @@
 # Windows preview
 
 See [first login, storage and recovery](RECOVERY.md) for current builds.
-Sign in as **admin** with the generated password on fresh installs. Verify
-your NFLMeta key, then confirm a library and quality profile to sync seasons.
+On fresh installs, create your account on the first visit, then follow the
+setup wizard to verify your NFLMeta key and choose a library and quality.
 
 The Windows x64 preview is portable and self-contained. It includes the required
 .NET runtime, so a supported package does not require a separate .NET install.

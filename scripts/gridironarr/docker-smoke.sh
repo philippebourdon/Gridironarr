@@ -17,7 +17,7 @@ check_login() {
             docker exec "$container" sh -ec '
                 base=http://127.0.0.1:9191
                 test "$(stat -c %a /config/config.xml)" = 600
-                test "$(stat -c %a /config/initial-admin-password)" = 600
+                test ! -e /config/initial-admin-password
                 expect_status() {
                     actual=$(curl -s -o /dev/null -w "%{http_code}" "$base$1")
                     if [ "$actual" != "$2" ]; then
@@ -29,7 +29,13 @@ check_login() {
                 expect_status /login 200
                 expect_status /api/v3/system/status 401
                 expect_status /api/v3/nflmeta/diagnostics 401
-                curl -fs -c /tmp/login-cookie --data username=admin --data-urlencode password@/config/initial-admin-password "$base/login" >/dev/null
+                if [ ! -e /config/lab-password ]; then
+                    curl -fs "$base/login/owner" | grep -q "\"needsOwner\":true"
+                    head -c 18 /dev/urandom | od -An -tx1 | tr -d " \n" > /config/lab-password
+                    curl -fs -o /dev/null --data username=admin --data-urlencode password@/config/lab-password --data-urlencode confirmPassword@/config/lab-password "$base/login/owner"
+                fi
+                curl -fs "$base/login/owner" | grep -q "\"needsOwner\":false"
+                curl -fs -c /tmp/login-cookie --data username=admin --data-urlencode password@/config/lab-password "$base/login" >/dev/null
                 test "$(curl -s -b /tmp/login-cookie -o /dev/null -w "%{http_code}" "$base/")" = 200
                 rm /tmp/login-cookie
             '
@@ -42,8 +48,6 @@ check_login() {
     return 1
 }
 check_login
-docker exec "$container" cp /config/initial-admin-password /config/first-password
 docker restart "$container" >/dev/null
 check_login
-docker exec "$container" sh -ec 'test "$(cat /config/initial-admin-password)" = "$(cat /config/first-password)"'
-echo "Docker startup, private config, required login and restart passed."
+echo "Docker startup, private config, first-run account creation, required login and restart passed."

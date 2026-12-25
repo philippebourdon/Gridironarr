@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Verify local account rotation and a clean SQLite restore with disposable data."""
+import json
 import os
 import secrets
 import tempfile
@@ -28,15 +29,28 @@ def main():
             lab.start()
             with build_opener().open(base + '/', timeout=20) as response:
                 assert response.url.startswith(base + '/login')
-            assert password_file.is_file()
-            assert os.name == 'nt' or password_file.stat().st_mode & 0o777 == 0o600
-            initial = password_file.read_text()
+            # A fresh install generates nothing. The owner chooses the password.
+            assert not password_file.exists()
+            with build_opener().open(base + '/login/owner', timeout=20) as response:
+                assert json.load(response)['needsOwner'] is True
+            initial = secrets.token_hex(12)
+
+            def create(username, password, confirm):
+                browser = build_opener(HTTPCookieProcessor())
+                form = urlencode(dict(username=username, password=password, confirmPassword=confirm)).encode()
+                with browser.open(base + '/login/owner', form, timeout=20) as response:
+                    return response.url
+
+            assert 'setupFailed=PasswordMismatch' in create('admin', initial, initial + 'x')
+            assert 'setupFailed=PasswordTooShort' in create('admin', 'short', 'short')
+            assert create('admin', initial, initial).endswith('/setup')
+            assert not create('intruder', 'intruder-pass', 'intruder-pass').endswith('/setup')
+            assert not password_file.exists()
             assert sign_in(initial)
             password = secrets.token_hex(24)
             host = lab.api('config/host')
             host.update(password=password, passwordConfirmation=password)
             lab.api('config/host/1', host, 'PUT')
-            assert not password_file.exists()
             assert sign_in(password) and not sign_in(initial)
             library = folder / 'recordings'
             library.mkdir()
@@ -60,7 +74,7 @@ def main():
             assert lab.api('nflmeta/storage')['root'] == str(library)
             assert lab.api('nflmeta/seasons/sync', {})['added'] == []
             assert len(lab.api('series')) == 1
-            print('Login, password rotation, SQLite backup, clean restore and repeat season sync passed.')
+            print('Owner creation, login, password rotation, SQLite backup, clean restore and repeat season sync passed.')
         finally:
             lab.stop()
             lab.log.close()
