@@ -6,7 +6,6 @@ using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Extensions;
-using NzbDrone.Core.MetadataSource.SkyHook;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Core.Tv;
 using NzbDrone.Test.Common;
@@ -24,12 +23,33 @@ namespace NzbDrone.Core.Test.TvTests
         [OneTimeSetUp]
         public void TestFixture()
         {
-            UseRealHttp();
+            // Deterministic offline data; Gridironarr never calls SkyHook.
+            var series = new Series { Title = "Fixture Series", TvdbId = 121361, FirstAired = new DateTime(2011, 4, 17, 21, 0, 0, DateTimeKind.Utc), Seasons = new List<Season>() };
+            var episodes = new List<Episode>();
+            var absolute = 1;
 
-            _gameOfThrones = Mocker.Resolve<SkyHookProxy>().GetSeriesInfo(121361); // Game of thrones
+            for (var season = 1; season <= 3; season++)
+            {
+                series.Seasons.Add(new Season { SeasonNumber = season, Monitored = true });
 
-            // Remove specials.
-            _gameOfThrones.Item2.RemoveAll(v => v.SeasonNumber == 0);
+                for (var number = 1; number <= 10; number++)
+                {
+                    var airDate = new DateTime(2011, 4, 17, 21, 0, 0, DateTimeKind.Utc).AddDays(((season - 1) * 365) + ((number - 1) * 7));
+
+                    episodes.Add(new Episode
+                    {
+                        TvdbId = (season * 1000) + number,
+                        SeasonNumber = season,
+                        EpisodeNumber = number,
+                        AbsoluteEpisodeNumber = absolute++,
+                        Title = $"Episode {season}x{number}",
+                        AirDate = airDate.ToString("yyyy-MM-dd"),
+                        AirDateUtc = airDate
+                    });
+                }
+            }
+
+            _gameOfThrones = Tuple.Create(series, episodes);
         }
 
         private List<Episode> GetEpisodes()

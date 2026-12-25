@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using NLog;
-using NzbDrone.Common.Cloud;
 using NzbDrone.Common.Http;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Configuration.Events;
 using NzbDrone.Core.Localization;
+using NzbDrone.Core.MetadataSource.NflMeta;
 
 namespace NzbDrone.Core.HealthCheck.Checks
 {
@@ -18,16 +18,12 @@ namespace NzbDrone.Core.HealthCheck.Checks
         private readonly IConfigService _configService;
         private readonly IHttpClient _client;
 
-        private readonly IHttpRequestBuilderFactory _cloudRequestBuilder;
-
-        public ProxyCheck(ISonarrCloudRequestBuilder cloudRequestBuilder, IConfigService configService, IHttpClient client, Logger logger, ILocalizationService localizationService)
+        public ProxyCheck(IConfigService configService, IHttpClient client, Logger logger, ILocalizationService localizationService)
             : base(localizationService)
         {
             _configService = configService;
             _client = client;
             _logger = logger;
-
-            _cloudRequestBuilder = cloudRequestBuilder.Services;
         }
 
         public override HealthCheck Check()
@@ -50,9 +46,9 @@ namespace NzbDrone.Core.HealthCheck.Checks
                     "#proxy-failed-resolve-ip");
             }
 
-            var request = _cloudRequestBuilder.Create()
-                .Resource("/ping")
-                .Build();
+            // Gridironarr talks to NFLMeta, so test the proxy against it.
+            // A 401 without a key is expected; only a 400 indicates a proxy fault.
+            var request = new HttpRequest(NflMetaCatalogSource.CatalogEndpoint().AbsoluteUri);
 
             try
             {

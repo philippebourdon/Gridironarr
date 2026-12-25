@@ -168,7 +168,7 @@ namespace NzbDrone.Core.DataAugmentation.Scene
                     }
                     else
                     {
-                        _logger.Warn("Received empty list of mapping. will not update");
+                        _logger.Debug("No scene mappings received; Gridironarr does not use TV scene mappings.");
                     }
                 }
                 catch (Exception ex)

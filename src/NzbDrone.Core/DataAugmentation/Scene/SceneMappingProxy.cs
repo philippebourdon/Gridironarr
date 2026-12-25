@@ -1,6 +1,4 @@
 using System.Collections.Generic;
-using NzbDrone.Common.Cloud;
-using NzbDrone.Common.Http;
 
 namespace NzbDrone.Core.DataAugmentation.Scene
 {
@@ -9,24 +7,13 @@ namespace NzbDrone.Core.DataAugmentation.Scene
         List<SceneMapping> Fetch();
     }
 
+    // Gridironarr: Sonarr's TV scene-name list does not apply to NFL games,
+    // so no request is made to services.sonarr.tv.
     public class SceneMappingProxy : ISceneMappingProxy
     {
-        private readonly IHttpClient _httpClient;
-        private readonly IHttpRequestBuilderFactory _requestBuilder;
-
-        public SceneMappingProxy(IHttpClient httpClient, ISonarrCloudRequestBuilder requestBuilder)
-        {
-            _httpClient = httpClient;
-            _requestBuilder = requestBuilder.Services;
-        }
-
         public List<SceneMapping> Fetch()
         {
-            var request = _requestBuilder.Create()
-                                         .Resource("/scenemapping")
-                                         .Build();
-
-            return _httpClient.Get<List<SceneMapping>>(request).Resource;
+            return new List<SceneMapping>();
         }
     }
 }

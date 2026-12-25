@@ -32,7 +32,6 @@ namespace NzbDrone.Core.Download
         private readonly IIndexerStatusService _indexerStatusService;
         private readonly IRateLimitService _rateLimitService;
         private readonly IEventAggregator _eventAggregator;
-        private readonly ISeedConfigProvider _seedConfigProvider;
         private readonly IEpisodeService _episodes;
         private readonly IQueueService _queue;
         private readonly Logger _logger;
@@ -43,7 +42,6 @@ namespace NzbDrone.Core.Download
                                IIndexerStatusService indexerStatusService,
                                IRateLimitService rateLimitService,
                                IEventAggregator eventAggregator,
-                               ISeedConfigProvider seedConfigProvider,
                                IEpisodeService episodes,
                                IQueueService queue,
                                Logger logger)
@@ -54,7 +52,6 @@ namespace NzbDrone.Core.Download
             _indexerStatusService = indexerStatusService;
             _rateLimitService = rateLimitService;
             _eventAggregator = eventAggregator;
-            _seedConfigProvider = seedConfigProvider;
             _episodes = episodes;
             _queue = queue;
             _logger = logger;
@@ -102,9 +99,6 @@ namespace NzbDrone.Core.Download
             {
                 throw new DownloadClientUnavailableException($"{remoteEpisode.Release.DownloadProtocol} Download client isn't configured yet");
             }
-
-            // Get the seed configuration for this release.
-            remoteEpisode.SeedConfiguration = _seedConfigProvider.GetSeedConfiguration(remoteEpisode);
 
             // Limit grabs to 2 per second.
             if (remoteEpisode.Release.DownloadUrl.IsNotNullOrWhiteSpace() && !remoteEpisode.Release.DownloadUrl.StartsWith("magnet:"))

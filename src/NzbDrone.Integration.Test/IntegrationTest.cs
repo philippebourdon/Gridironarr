@@ -41,7 +41,6 @@ namespace NzbDrone.Integration.Test
                 CreatePostgresDb(PostgresOptions);
             }
 
-            Environment.SetEnvironmentVariable("GRIDIRONARR_TEST_ALLOW_SKYHOOK", "false");
             Environment.SetEnvironmentVariable(
                 "GRIDIRONARR_CATALOG_FILE",
                 Path.Combine(TestContext.CurrentContext.TestDirectory, "Files", "nflmeta-integration-catalog.json"));

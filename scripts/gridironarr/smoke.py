@@ -301,7 +301,7 @@ def main():
         config['removeCompletedDownloads'] = False
         config['autoRedownloadFailed'] = False
         lab.api('config/downloadclient', config, 'PUT')
-        indexer = configure_provider(lab, 'indexer', 'Newznab', {'baseUrl': f'http://127.0.0.1:{fixture.server_port}', 'apiPath': '/api', 'apiKey': 'fixture-key', 'categories': [5040]}, enableRss=False, enableAutomaticSearch=True, enableInteractiveSearch=False)
+        indexer = configure_provider(lab, 'indexer', 'Newznab', {'baseUrl': f'http://127.0.0.1:{fixture.server_port}', 'apiPath': '/api', 'apiKey': 'fixture-key', 'categories': [5040], 'nflBacklog': True}, enableRss=False, enableAutomaticSearch=True, enableInteractiveSearch=False)
         configure_provider(lab, 'downloadclient', 'Sabnzbd', {'host': '127.0.0.1', 'port': fixture.server_port, 'apiKey': 'fixture-key', 'tvCategory': 'gridironarr'}, enable=True, removeCompletedDownloads=False, removeFailedDownloads=False)
         if options.automatic_import:
             configure_provider(lab, 'notification', 'PlexServer',

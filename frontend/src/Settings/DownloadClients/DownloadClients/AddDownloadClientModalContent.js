@@ -94,7 +94,6 @@ AddDownloadClientModalContent.propTypes = {
   isSchemaPopulated: PropTypes.bool.isRequired,
   schemaError: PropTypes.object,
   usenetDownloadClients: PropTypes.arrayOf(PropTypes.object).isRequired,
-  torrentDownloadClients: PropTypes.arrayOf(PropTypes.object).isRequired,
   onDownloadClientSelect: PropTypes.func.isRequired,
   onModalClose: PropTypes.func.isRequired
 };

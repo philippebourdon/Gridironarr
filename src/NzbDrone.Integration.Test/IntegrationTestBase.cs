@@ -55,8 +55,6 @@ namespace NzbDrone.Integration.Test
         public ClientBase<NamingConfigResource> NamingConfig;
         public NotificationClient Notifications;
         public ClientBase<QualityProfileResource> QualityProfiles;
-        public ReleaseClient Releases;
-        public ReleasePushClient ReleasePush;
         public ClientBase<RootFolderResource> RootFolders;
         public SeriesClient Series;
         public ClientBase<TagResource> Tags;
@@ -120,8 +118,6 @@ namespace NzbDrone.Integration.Test
             NamingConfig = new ClientBase<NamingConfigResource>(RestClient, ApiKey, "config/naming");
             Notifications = new NotificationClient(RestClient, ApiKey);
             QualityProfiles = new ClientBase<QualityProfileResource>(RestClient, ApiKey);
-            Releases = new ReleaseClient(RestClient, ApiKey);
-            ReleasePush = new ReleasePushClient(RestClient, ApiKey);
             RootFolders = new ClientBase<RootFolderResource>(RestClient, ApiKey);
             Series = new SeriesClient(RestClient, ApiKey);
             Tags = new ClientBase<TagResource>(RestClient, ApiKey);

@@ -300,13 +300,13 @@ function Naming() {
               background: 'var(--themeDarkColor)',
               border: '1px solid var(--themeAlternateBlue)',
               borderRadius: '4px',
+              color: 'var(--white)',
             }}
           >
             <strong>NFL naming is fixed for Plex compatibility</strong>
             <p>
-              Gridironarr uses the NFLMeta-published filename for every NFL
-              game. The generic TV naming controls are retained internally for
-              Sonarr compatibility but do not affect NFL files.
+              Gridironarr names every game with its NFLMeta filename so Plex
+              matches it automatically. Naming can't be changed.
             </p>
             <code>
               NFL 2025 - S01E01 - 2025-09-04 - Dallas Cowboys at Philadelphia

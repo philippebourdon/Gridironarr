@@ -18,14 +18,12 @@ function createMapStateToProps() {
       } = indexers;
 
       const usenetIndexers = _.filter(schema, { protocol: 'usenet' });
-      const torrentIndexers = _.filter(schema, { protocol: 'torrent' });
 
       return {
         isSchemaFetching,
         isSchemaPopulated,
         schemaError,
-        usenetIndexers,
-        torrentIndexers
+        usenetIndexers
       };
     }
   );

@@ -15,7 +15,6 @@ namespace NzbDrone.Core.Blocklisting
     public interface IBlocklistService
     {
         bool Blocklisted(int seriesId, ReleaseInfo release);
-        bool BlocklistedTorrentHash(int seriesId, string hash);
         PagingSpec<Blocklist> Paged(PagingSpec<Blocklist> pagingSpec);
         void Block(RemoteEpisode remoteEpisode, string message);
         void Delete(int id);
@@ -36,34 +35,9 @@ namespace NzbDrone.Core.Blocklisting
 
         public bool Blocklisted(int seriesId, ReleaseInfo release)
         {
-            if (release.DownloadProtocol == DownloadProtocol.Torrent)
-            {
-                if (release is not TorrentInfo torrentInfo)
-                {
-                    return false;
-                }
-
-                if (torrentInfo.InfoHash.IsNotNullOrWhiteSpace())
-                {
-                    var blocklistedByTorrentInfohash = _blocklistRepository.BlocklistedByTorrentInfoHash(seriesId, torrentInfo.InfoHash);
-
-                    return blocklistedByTorrentInfohash.Any(b => SameTorrent(b, torrentInfo));
-                }
-
-                return _blocklistRepository.BlocklistedByTitle(seriesId, release.Title)
-                    .Where(b => b.Protocol == DownloadProtocol.Torrent)
-                    .Any(b => SameTorrent(b, torrentInfo));
-            }
-
             return _blocklistRepository.BlocklistedByTitle(seriesId, release.Title)
                 .Where(b => b.Protocol == DownloadProtocol.Usenet)
                 .Any(b => SameNzb(b, release));
-        }
-
-        public bool BlocklistedTorrentHash(int seriesId, string hash)
-        {
-            return _blocklistRepository.BlocklistedByTorrentInfoHash(seriesId, hash).Any(b =>
-                b.TorrentInfoHash.Equals(hash, StringComparison.InvariantCultureIgnoreCase));
         }
 
         public PagingSpec<Blocklist> Paged(PagingSpec<Blocklist> pagingSpec)
@@ -87,11 +61,6 @@ namespace NzbDrone.Core.Blocklisting
                                 Message = message,
                                 Languages = remoteEpisode.ParsedEpisodeInfo.Languages
                             };
-
-            if (remoteEpisode.Release is TorrentInfo torrentRelease)
-            {
-                blocklist.TorrentInfoHash = torrentRelease.InfoHash;
-            }
 
             _blocklistRepository.Insert(blocklist);
         }
@@ -121,16 +90,6 @@ namespace NzbDrone.Core.Blocklisting
             }
 
             return false;
-        }
-
-        private bool SameTorrent(Blocklist item, TorrentInfo release)
-        {
-            if (release.InfoHash.IsNotNullOrWhiteSpace())
-            {
-                return release.InfoHash.Equals(item.TorrentInfoHash, StringComparison.InvariantCultureIgnoreCase);
-            }
-
-            return HasSameIndexer(item, release.Indexer);
         }
 
         private bool HasSameIndexer(Blocklist item, string indexer)
@@ -185,10 +144,7 @@ namespace NzbDrone.Core.Blocklisting
                 Indexer = message.Data.GetValueOrDefault("indexer"),
                 Protocol = (DownloadProtocol)Convert.ToInt32(message.Data.GetValueOrDefault("protocol")),
                 Message = message.Message,
-                Languages = message.Languages,
-                TorrentInfoHash = message.TrackedDownload?.Protocol == DownloadProtocol.Torrent
-                    ? message.TrackedDownload.DownloadItem.DownloadId
-                    : message.Data.GetValueOrDefault("torrentInfoHash", null)
+                Languages = message.Languages
             };
 
             if (Enum.TryParse(message.Data.GetValueOrDefault("indexerFlags"), true, out IndexerFlags flags))

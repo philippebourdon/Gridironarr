@@ -5,6 +5,7 @@ Regression for an empty JSON response that made every save look like a failure,
 so checkboxes never stayed ticked. Needs Python Playwright with Chromium.
 """
 import tempfile
+import time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from smoke import Lab, ROOT, free_port
@@ -21,7 +22,15 @@ def main():
             library.mkdir()
             root = lab.api('rootfolder', {'path': str(library)})
             lab.api('nflmeta/seasons/sync', {'rootFolderId': root['id'], 'qualityProfileId': lab.api('qualityprofile')[0]['id']})
-            year = lab.api('nflmeta/browse')[0]['year']
+            # Season sync queues a background refresh; wait until its games exist.
+            deadline = time.time() + 60
+            while True:
+                seasons = lab.api('nflmeta/browse')
+                if seasons and seasons[0]['totalGames'] > 0:
+                    break
+                assert time.time() < deadline, f'season refresh did not finish: {seasons}'
+                time.sleep(0.5)
+            year = seasons[0]['year']
             season = lab.api(f'nflmeta/browse/{year}')
             week = season['weeks'][0]
             game = week['games'][0]

@@ -89,8 +89,6 @@ namespace NzbDrone.Core.Test.DataAugmentation.Scene
             Subject.Execute(new UpdateSceneMappingCommand());
 
             AssertNoUpdate();
-
-            ExceptionVerification.ExpectedWarns(1);
         }
 
         [Test]

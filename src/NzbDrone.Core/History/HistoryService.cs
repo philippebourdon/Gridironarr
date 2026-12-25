@@ -9,7 +9,6 @@ using NzbDrone.Core.Download;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Events;
-using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Tv.Events;
 
 namespace NzbDrone.Core.History
@@ -176,11 +175,6 @@ namespace NzbDrone.Core.History
                 if (!message.Episode.ParsedEpisodeInfo.ReleaseHash.IsNullOrWhiteSpace())
                 {
                     history.Data.Add("ReleaseHash", message.Episode.ParsedEpisodeInfo.ReleaseHash);
-                }
-
-                if (message.Episode.Release is TorrentInfo torrentRelease)
-                {
-                    history.Data.Add("TorrentInfoHash", torrentRelease.InfoHash);
                 }
 
                 _historyRepository.Insert(history);

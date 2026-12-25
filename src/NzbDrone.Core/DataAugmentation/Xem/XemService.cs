@@ -216,7 +216,7 @@ namespace NzbDrone.Core.DataAugmentation.Xem
                 }
 
                 _cache.ExtendTTL();
-                _logger.Warn("Failed to update Xem series list.");
+                _logger.Debug("No Xem series list available; Gridironarr does not use TV scene numbering.");
             }
             catch (Exception ex)
             {

@@ -5,7 +5,6 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.MetadataSource.NflMeta;
-using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Delay;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Tv;
@@ -39,7 +38,6 @@ namespace NzbDrone.Core.DecisionEngine
                 CompareEpisodeCount,
                 CompareEpisodeNumber,
                 CompareIndexerPriority,
-                ComparePeersIfTorrent,
                 CompareAgeIfUsenet,
                 CompareSize
             };
@@ -135,31 +133,6 @@ namespace NzbDrone.Core.DecisionEngine
         private int CompareEpisodeNumber(DownloadDecision x, DownloadDecision y)
         {
             return CompareByReverse(x.RemoteEpisode, y.RemoteEpisode, remoteEpisode => remoteEpisode.Episodes.Select(e => e.EpisodeNumber).MinOrDefault());
-        }
-
-        private int ComparePeersIfTorrent(DownloadDecision x, DownloadDecision y)
-        {
-            // Different protocols should get caught when checking the preferred protocol,
-            // since we're dealing with the same series in our comparisons
-            if (x.RemoteEpisode.Release.DownloadProtocol != DownloadProtocol.Torrent ||
-                y.RemoteEpisode.Release.DownloadProtocol != DownloadProtocol.Torrent)
-            {
-                return 0;
-            }
-
-            return CompareAll(
-                CompareBy(x.RemoteEpisode, y.RemoteEpisode, remoteEpisode =>
-                {
-                    var seeders = TorrentInfo.GetSeeders(remoteEpisode.Release);
-
-                    return seeders.HasValue && seeders.Value > 0 ? Math.Round(Math.Log10(seeders.Value)) : 0;
-                }),
-                CompareBy(x.RemoteEpisode, y.RemoteEpisode, remoteEpisode =>
-                {
-                    var peers = TorrentInfo.GetPeers(remoteEpisode.Release);
-
-                    return peers.HasValue && peers.Value > 0 ? Math.Round(Math.Log10(peers.Value)) : 0;
-                }));
         }
 
         private int CompareAgeIfUsenet(DownloadDecision x, DownloadDecision y)

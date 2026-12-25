@@ -135,6 +135,13 @@ function NflSeasonsPage() {
   return (
     <PageContent title="NFL Seasons">
       <PageContentBody>
+        {window.location.search.includes('setup=complete') && !setupIncomplete ? (
+          <div className={styles.notice}>
+            Setup is complete. Gridironarr checks your indexers about every 15 minutes and downloads
+            selected games once they are released. Progress appears under Activity.
+          </div>
+        ) : null}
+
         {setupIncomplete ? (
           <div className={styles.setupBanner}>
             Setup isn't finished. {setup.clients === 0 ? 'Connect or turn on SABnzbd or NZBGet' : 'Add or turn on a Usenet indexer'} so

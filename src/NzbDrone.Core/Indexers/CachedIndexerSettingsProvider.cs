@@ -53,11 +53,6 @@ public class CachedIndexerSettingsProvider : ICachedIndexerSettingsProvider, IHa
             FailDownloads = indexerSettings.FailDownloads.Select(f => (FailDownloads)f).ToHashSet()
         };
 
-        if (indexer.Settings is ITorrentIndexerSettings torrentIndexerSettings)
-        {
-            settings.SeedCriteriaSettings = torrentIndexerSettings.SeedCriteria;
-        }
-
         return settings;
     }
 
@@ -75,5 +70,4 @@ public class CachedIndexerSettingsProvider : ICachedIndexerSettingsProvider, IHa
 public class CachedIndexerSettings
 {
     public HashSet<FailDownloads> FailDownloads { get; set; }
-    public SeedCriteriaSettings SeedCriteriaSettings { get; set; }
 }

@@ -3,7 +3,10 @@ using System.Linq;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
+using NzbDrone.Core.Configuration;
 using NzbDrone.Core.IndexerSearch;
+using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.MetadataSource.NflMeta.Monitoring;
 using NzbDrone.Core.Test.Framework;
@@ -164,6 +167,47 @@ namespace NzbDrone.Core.Test.MetadataSource.NflMeta
                   .Verify(q => q.Push(It.IsAny<MissingEpisodeSearchCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
             Mocker.GetMock<IManageCommandQueue>()
                   .Verify(q => q.Push(It.IsAny<EpisodeSearchCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Never());
+        }
+
+        private void DeleteFileOf(int gameId, DeleteMediaFileReason reason)
+        {
+            var file = new EpisodeFile { Id = 50, Episodes = new List<Episode> { _games.Single(g => g.Id == gameId) } };
+            Subject.Handle(new EpisodeFileDeletedEvent(file, reason));
+        }
+
+        [Test]
+        public void deleting_a_game_with_unmonitor_deleted_on_keeps_it_off_after_refresh()
+        {
+            Mocker.GetMock<IConfigService>().SetupGet(c => c.AutoUnmonitorPreviouslyDownloadedEpisodes).Returns(true);
+            Subject.Add(new NflMonitoringRule { Kind = NflMonitoringRuleKind.Games, FromYear = 2024, ToYear = 2024 });
+
+            DeleteFileOf(2, DeleteMediaFileReason.Manual);
+            Subject.ApplyAll();
+
+            Monitored().Should().Equal(1, 3);
+            _rules.Should().Contain(r => r.Kind == NflMonitoringRuleKind.Exclude && r.GameKey == "game-reg-2");
+        }
+
+        [TestCase(DeleteMediaFileReason.Upgrade)]
+        [TestCase(DeleteMediaFileReason.MissingFromDisk)]
+        public void upgrades_and_missing_files_do_not_turn_games_off(DeleteMediaFileReason reason)
+        {
+            Mocker.GetMock<IConfigService>().SetupGet(c => c.AutoUnmonitorPreviouslyDownloadedEpisodes).Returns(true);
+            Subject.Add(new NflMonitoringRule { Kind = NflMonitoringRuleKind.Games, FromYear = 2024, ToYear = 2024 });
+
+            DeleteFileOf(2, reason);
+
+            Monitored().Should().Equal(1, 2, 3);
+        }
+
+        [Test]
+        public void deleting_a_game_with_unmonitor_deleted_off_changes_nothing()
+        {
+            Subject.Add(new NflMonitoringRule { Kind = NflMonitoringRuleKind.Games, FromYear = 2024, ToYear = 2024 });
+
+            DeleteFileOf(2, DeleteMediaFileReason.Manual);
+
+            Monitored().Should().Equal(1, 2, 3);
         }
 
         [Test]

@@ -856,8 +856,7 @@ function InteractiveImportModalContent(
             <p>
               Confirm each file's game and quality, then import selected files.
               Completed SABnzbd downloads are renamed and moved. Copy mode keeps
-              the source; seeding torrents also keep their source. Existing
-              recordings will not be replaced.
+              the source. Existing recordings will not be replaced.
             </p>
             <p>
               Destination: {nflDestinations.join(', ')}. Read-only libraries

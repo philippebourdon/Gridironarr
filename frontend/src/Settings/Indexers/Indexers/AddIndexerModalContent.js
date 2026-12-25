@@ -94,7 +94,6 @@ AddIndexerModalContent.propTypes = {
   isSchemaPopulated: PropTypes.bool.isRequired,
   schemaError: PropTypes.object,
   usenetIndexers: PropTypes.arrayOf(PropTypes.object).isRequired,
-  torrentIndexers: PropTypes.arrayOf(PropTypes.object).isRequired,
   onIndexerSelect: PropTypes.func.isRequired,
   onModalClose: PropTypes.func.isRequired
 };

@@ -117,12 +117,6 @@ export const defaultState = {
         isVisible: false
       },
       {
-        name: 'protocol',
-        label: () => translate('Protocol'),
-        isSortable: true,
-        isVisible: false
-      },
-      {
         name: 'indexer',
         label: () => translate('Indexer'),
         isSortable: true,
@@ -206,12 +200,6 @@ export const defaultState = {
         label: () => translate('Languages'),
         type: filterBuilderTypes.CONTAINS,
         valueType: filterBuilderValueTypes.LANGUAGE
-      },
-      {
-        name: 'protocol',
-        label: () => translate('Protocol'),
-        type: filterBuilderTypes.EQUAL,
-        valueType: filterBuilderValueTypes.PROTOCOL
       },
       {
         name: 'status',

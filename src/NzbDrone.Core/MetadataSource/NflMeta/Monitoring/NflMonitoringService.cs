@@ -2,7 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NLog;
+using NzbDrone.Core.Configuration;
 using NzbDrone.Core.IndexerSearch;
+using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MediaFiles.Events;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Tv;
@@ -27,12 +30,14 @@ namespace NzbDrone.Core.MetadataSource.NflMeta.Monitoring
     // re-evaluated whenever NFLMeta adds or updates games, so playoff games and
     // newly published seasons follow the owner's choices without user action.
     public class NflMonitoringService : INflMonitoringService,
-                                        IHandle<EpisodeInfoRefreshedEvent>
+                                        IHandle<EpisodeInfoRefreshedEvent>,
+                                        IHandle<EpisodeFileDeletedEvent>
     {
         private readonly INflMonitoringRuleRepository _rules;
         private readonly ISeriesService _seriesService;
         private readonly IEpisodeService _episodeService;
         private readonly IManageCommandQueue _commandQueue;
+        private readonly IConfigService _config;
         private readonly Logger _logger;
         private readonly object _lock = new object();
 
@@ -40,8 +45,10 @@ namespace NzbDrone.Core.MetadataSource.NflMeta.Monitoring
                                     ISeriesService seriesService,
                                     IEpisodeService episodeService,
                                     IManageCommandQueue commandQueue,
+                                    IConfigService config,
                                     Logger logger)
         {
+            _config = config;
             _rules = rules;
             _seriesService = seriesService;
             _episodeService = episodeService;
@@ -253,6 +260,29 @@ namespace NzbDrone.Core.MetadataSource.NflMeta.Monitoring
             if (message.Added.Any() || message.Updated.Any())
             {
                 Apply(_seriesService.GetSeries(message.Series.Id));
+            }
+        }
+
+        // With "Unmonitor deleted games" on, a game the owner deletes gets an
+        // exclusion. Otherwise its saved selection would monitor it again on the
+        // next refresh and download it again. Files missing from disk are left
+        // alone, because an unavailable mount must not turn off a whole library.
+        public void Handle(EpisodeFileDeletedEvent message)
+        {
+            if (!_config.AutoUnmonitorPreviouslyDownloadedEpisodes ||
+                message.Reason == DeleteMediaFileReason.Upgrade ||
+                message.Reason == DeleteMediaFileReason.ManualOverride ||
+                message.Reason == DeleteMediaFileReason.MissingFromDisk)
+            {
+                return;
+            }
+
+            var file = message.EpisodeFile;
+            var episodes = file.Episodes != null && file.Episodes.IsLoaded ? file.Episodes.Value : _episodeService.GetEpisodesByFileId(file.Id);
+            var ids = episodes.Where(e => !string.IsNullOrEmpty(e.NflMetaGameKey)).Select(e => e.Id).ToList();
+            if (ids.Any())
+            {
+                SetGames(ids, false);
             }
         }
 

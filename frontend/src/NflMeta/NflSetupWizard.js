@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useHistory } from 'react-router-dom';
 import Icon from 'Components/Icon';
 import Link from 'Components/Link/Link';
 import PageContent from 'Components/Page/PageContent';
@@ -284,6 +285,7 @@ FolderInput.propTypes = {
 };
 
 function NflSetupWizard() {
+  const history = useHistory();
   const [step, setStep] = useState(0);
   const [state, setState] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -371,6 +373,9 @@ function NflSetupWizard() {
     state.notifications.some((n) => n.implementation === 'PlexServer'),
     state.seasons.some((s) => s.monitoredGames > 0)
   ];
+
+  const requiredDone = complete.slice(0, 4).every(Boolean);
+  const monitoredGames = state.seasons.reduce((sum, season) => sum + season.monitoredGames, 0);
 
   const saveKey = () => run(() => request('/nflmeta/connection', 'POST', { apiKey }), 'NFLMeta key verified and saved.');
 
@@ -661,7 +666,24 @@ function NflSetupWizard() {
 
           {step === 5 ? (
             <>
-              <div className={styles.panelTitle}>Pick your games</div>
+              <div className={styles.panelTitle}>Pick your games and finish</div>
+              <ul className={styles.checklist}>
+                {STEPS.slice(0, 5).map((name, i) => (
+                  <li key={name}>
+                    <span className={complete[i] ? styles.stepDone : styles.stepNumber}>{complete[i] ? '✓' : i + 1}</span>
+                    {name}{i === 4 ? ' (optional)' : ''}
+                    {complete[i] || i === 4 ? null : (
+                      <button type="button" className={styles.linkButton}
+                        onClick={next(i)}
+                      >Finish this step</button>
+                    )}
+                  </li>
+                ))}
+                <li>
+                  <span className={complete[5] ? styles.stepDone : styles.stepNumber}>{complete[5] ? '✓' : 6}</span>
+                  {complete[5] ? `${monitoredGames} ${monitoredGames === 1 ? 'game' : 'games'} selected` : 'No games selected yet'}
+                </li>
+              </ul>
               <p>You can choose games three ways on the NFL Seasons page:</p>
               <ul>
                 <li>Whole seasons or teams: tick one or more season cards, then choose Monitor all games or Monitor teams.</li>
@@ -674,8 +696,17 @@ function NflSetupWizard() {
                 of all at once.
               </p>
               <div className={styles.toolbar}>
-                <Link className={styles.primaryLink} to="/">Go to NFL Seasons</Link>
+                <Link className={styles.button} to="/">Pick games</Link>
+                <button
+                  type="button"
+                  className={styles.primary}
+                  disabled={!requiredDone}
+                  onClick={() => history.push('/?setup=complete')}
+                >
+                  Finish setup
+                </button>
               </div>
+              {requiredDone ? null : <p className={styles.meta}>Finish NFLMeta, Library, Download client and Indexers to complete setup.</p>}
             </>
           ) : null}
         </div>

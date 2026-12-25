@@ -11,6 +11,7 @@ interface CssExports {
   'cardLink': string;
   'cardSelected': string;
   'check': string;
+  'checklist': string;
   'chip': string;
   'chipActive': string;
   'chipRemove': string;
@@ -32,6 +33,7 @@ interface CssExports {
   'infoPanel': string;
   'input': string;
   'intro': string;
+  'linkButton': string;
   'matchup': string;
   'message': string;
   'meta': string;

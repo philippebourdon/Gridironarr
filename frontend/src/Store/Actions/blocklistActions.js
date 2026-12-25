@@ -95,12 +95,6 @@ export const defaultState = {
       label: () => translate('Series'),
       type: filterBuilderTypes.EQUAL,
       valueType: filterBuilderValueTypes.SERIES
-    },
-    {
-      name: 'protocols',
-      label: () => translate('Protocol'),
-      type: filterBuilderTypes.EQUAL,
-      valueType: filterBuilderValueTypes.PROTOCOL
     }
   ]
 };

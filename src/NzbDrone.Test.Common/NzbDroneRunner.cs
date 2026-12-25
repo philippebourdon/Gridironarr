@@ -137,12 +137,6 @@ namespace NzbDrone.Test.Common
         private void Start(string outputSonarrConsoleExe)
         {
             StringDictionary envVars = new ();
-            var allowSkyHook = Environment.GetEnvironmentVariable("GRIDIRONARR_TEST_ALLOW_SKYHOOK");
-            if (allowSkyHook.IsNotNullOrWhiteSpace())
-            {
-                envVars.Add("GRIDIRONARR_TEST_ALLOW_SKYHOOK", allowSkyHook);
-            }
-
             if (PostgresOptions?.Host != null)
             {
                 envVars.Add("Sonarr__Postgres__Host", PostgresOptions.Host);

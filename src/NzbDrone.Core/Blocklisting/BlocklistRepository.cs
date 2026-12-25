@@ -8,7 +8,6 @@ namespace NzbDrone.Core.Blocklisting
     public interface IBlocklistRepository : IBasicRepository<Blocklist>
     {
         List<Blocklist> BlocklistedByTitle(int seriesId, string sourceTitle);
-        List<Blocklist> BlocklistedByTorrentInfoHash(int seriesId, string torrentInfoHash);
         List<Blocklist> BlocklistedBySeries(int seriesId);
         void DeleteForSeriesIds(List<int> seriesIds);
     }
@@ -23,11 +22,6 @@ namespace NzbDrone.Core.Blocklisting
         public List<Blocklist> BlocklistedByTitle(int seriesId, string sourceTitle)
         {
             return Query(e => e.SeriesId == seriesId && e.SourceTitle.Contains(sourceTitle));
-        }
-
-        public List<Blocklist> BlocklistedByTorrentInfoHash(int seriesId, string torrentInfoHash)
-        {
-            return Query(e => e.SeriesId == seriesId && e.TorrentInfoHash.Contains(torrentInfoHash));
         }
 
         public List<Blocklist> BlocklistedBySeries(int seriesId)

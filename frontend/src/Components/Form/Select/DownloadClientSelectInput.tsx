@@ -62,7 +62,7 @@ interface DownloadClientSelectInputProps
 
 function DownloadClientSelectInput({
   includeAny = false,
-  protocol = 'torrent',
+  protocol = 'usenet',
   ...otherProps
 }: DownloadClientSelectInputProps) {
   const dispatch = useDispatch();
