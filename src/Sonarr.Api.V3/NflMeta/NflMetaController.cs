@@ -73,6 +73,14 @@ namespace Sonarr.Api.V3.NflMeta
             }).ToList();
         }
 
+        [HttpGet("library/check")]
+        public object CheckLibrary([FromQuery] string path)
+        {
+            // The mount check only means something inside a container.
+            var inContainer = global::System.IO.File.Exists("/.dockerenv") || global::System.IO.File.Exists("/run/.containerenv");
+            return NflLibraryScan.Scan(path, inContainer ? NflContainerMounts.Read(_appFolderInfo.AppDataFolder) : null);
+        }
+
         [HttpPost("seasons/sync")]
         public IActionResult SyncSeasons([FromBody] NflLibrarySelection selection = null)
         {

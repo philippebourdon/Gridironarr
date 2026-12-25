@@ -284,6 +284,100 @@ FolderInput.propTypes = {
   help: PropTypes.string
 };
 
+const MOUNT_HELP = 'Recordings must be on a folder you mounted into the container. ' +
+  'On Unraid: Docker → Gridironarr → Edit, set NFL library to your NFL folder (for example /mnt/user/TV Shows/NFL), then Apply. ' +
+  'With Docker Compose: add the folder under volumes, for example "/srv/media/NFL:/library", then recreate the container.';
+
+function LibraryCheck({ path, onResult }) {
+  const [check, setCheck] = useState(null);
+
+  useEffect(() => {
+    const trimmed = path.trim();
+    setCheck(null);
+    onResult(null);
+    if (!trimmed.startsWith('/')) {
+      return undefined;
+    }
+
+    // Wait until typing pauses before reading the folder.
+    let ajax = null;
+    const timer = setTimeout(() => {
+      ajax = createAjaxRequest({ url: '/nflmeta/library/check', data: { path: trimmed } }).request;
+      ajax.done((result) => {
+        setCheck(result);
+        onResult(result);
+      });
+    }, 400);
+
+    return () => {
+      clearTimeout(timer);
+      if (ajax && ajax.abort) {
+        ajax.abort();
+      }
+    };
+  }, [path, onResult]);
+
+  if (!check) {
+    return null;
+  }
+
+  if (!check.exists) {
+    return <div className={styles.warning}>This folder does not exist in the container. {MOUNT_HELP}</div>;
+  }
+
+  if (!check.onMountedVolume) {
+    return (
+      <div className={styles.warning}>
+        This folder is inside the container itself, not on your server. Recordings saved here are lost
+        when the container is updated or recreated. {MOUNT_HELP}
+      </div>
+    );
+  }
+
+  if (check.readOnly) {
+    return <div className={styles.warning}>This folder is mounted read-only, so Gridironarr cannot save games to it. Mount it read and write.</div>;
+  }
+
+  const more = check.truncated ? ' (stopped counting after a large number of files)' : '';
+
+  if (check.recordings > 0) {
+    return (
+      <div className={styles.notice}>
+        Found {check.recordings} {check.recordings === 1 ? 'recording' : 'recordings'} in {check.seasonFolders} NFL
+        season {check.seasonFolders === 1 ? 'folder' : 'folders'}{more}. They will show as downloaded after the sync.
+        {check.otherVideos > 0 ? ` ${check.otherVideos} other video files are not named the Gridironarr way and will not be recognized.` : ''}
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.notice}>
+      {check.otherVideos > 0 ? (
+        <>
+          Found {check.otherVideos} video files{more}, but none are named the Gridironarr way
+          (for example NFL 2025/Season 14/NFL 2025 - S14E07 - 2025-12-07 - PIT at BAL.mkv), so they will not be
+          recognized. New games will still be saved here. Example: {check.otherExamples[0]}
+        </>
+      ) : (
+        <>
+          This folder is empty, which is fine if you are starting fresh. If you already have NFL
+          recordings, they are not visible in the container yet. {MOUNT_HELP}
+        </>
+      )}
+    </div>
+  );
+}
+
+LibraryCheck.propTypes = {
+  path: PropTypes.string.isRequired,
+  onResult: PropTypes.func.isRequired
+};
+
+// An empty folder is a valid fresh start; only block folders that cannot hold recordings.
+function libraryUsable(check) {
+  return Boolean(check && check.exists && check.onMountedVolume && !check.readOnly);
+}
+
 function NflSetupWizard() {
   const history = useHistory();
   const [step, setStep] = useState(0);
@@ -294,6 +388,7 @@ function NflSetupWizard() {
 
   const [apiKey, setApiKey] = useState('');
   const [libraryPath, setLibraryPath] = useState('');
+  const [libraryCheck, setLibraryCheck] = useState(null);
   const [profileId, setProfileId] = useState('');
   const [client, setClient] = useState({ kind: 'Sabnzbd', host: '', port: '8080', apiKey: '', username: '', password: '', category: 'gridironarr' });
   const [indexer, setIndexer] = useState({ name: '', baseUrl: '', apiKey: '', nflBacklog: true });
@@ -478,17 +573,18 @@ function NflSetupWizard() {
             <>
               <div className={styles.panelTitle}>Choose your NFL library</div>
               <p className={styles.meta}>
-                The folder inside this container where games are saved, such as /nfl. Point Plex at the
-                same folder on your server. Gridironarr writes a small .gridironarr-root file there to
-                confirm it is writable.
+                The folder where your NFL recordings live and new games are saved. If you already have
+                recordings, choose their folder so Gridironarr recognizes them. Point Plex at the same folder
+                on your server. Gridironarr writes a small .gridironarr-root file there.
               </p>
               <FolderInput
                 label="Library folder"
                 value={libraryPath}
                 placeholder="/"
-                help="Choose one of the folders you mounted into the container. To use another folder, add a path to the container first (in Unraid: Docker → Edit → Add another Path), then choose it here."
+                help="Choose the folder that holds your NFL recordings. Only folders mounted into the container are listed. To use another folder, mount it first (in Unraid: Docker → Gridironarr → Edit), then choose it here."
                 onChange={setLibraryPath}
               />
+              <LibraryCheck path={libraryPath} onResult={setLibraryCheck} />
               <Field label="Quality">
                 <select
                   className={styles.select}
@@ -502,7 +598,7 @@ function NflSetupWizard() {
               {state.status.connected ? null : <p className={styles.meta}>Connect NFLMeta first.</p>}
               <Actions
                 busy={busy}
-                canSave={Boolean(state.status.connected && libraryPath.trim() && profileId)}
+                canSave={Boolean(state.status.connected && libraryPath.trim() && profileId && libraryUsable(libraryCheck))}
                 saveLabel="Confirm and sync seasons"
                 onSave={saveLibrary}
                 isDone={complete[1]}

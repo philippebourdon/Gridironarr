@@ -52,6 +52,7 @@ interface CssExports {
   'stepNumber': string;
   'steps': string;
   'toolbar': string;
+  'warning': string;
   'week': string;
   'weekHeader': string;
   'weekName': string;

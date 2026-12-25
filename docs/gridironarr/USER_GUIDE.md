@@ -6,9 +6,13 @@ On the first visit from your own network, create the owner account (see
 
 1. **NFLMeta.** Enter your free NFLMeta API key. Use the info button for the
    sign-up link.
-2. **Library.** Choose the folder for recordings, such as `/library`. The
-   folder list shows what is mounted in the container. Gridironarr writes a
-   volume marker and adds every published season, with no games selected.
+2. **Library.** Choose the folder that holds your NFL recordings, such as
+   `/library`. Only folders mounted into the container are listed. The step
+   reports how many recordings it found. An empty folder is fine for a fresh
+   start. The step blocks a folder that is missing, inside the container
+   instead of on your server, or read-only. Gridironarr
+   writes a volume marker and adds every published season, with no games
+   selected.
 3. **Download client.** SABnzbd or NZBGet. Use a dedicated category such as
    `gridironarr`.
 4. **Indexers.** One or more Newznab (Usenet) indexers. **Search for picked
@@ -131,6 +135,11 @@ its own layout and names, for example:
 ```
 
 These are picked up when seasons sync or refresh and count as downloaded.
+
+Gridironarr only sees folders mounted into the container. If the Library
+step reports no recordings, map your NFL folder to `/library` (Unraid:
+**Docker → Gridironarr → Edit**; Docker Compose: `GRIDIRONARR_LIBRARY`) and
+recreate the container.
 
 Recordings in another folder, or with other names, are not matched yet.
 Manual Import reports them as an unknown series. Copy or rename them into the

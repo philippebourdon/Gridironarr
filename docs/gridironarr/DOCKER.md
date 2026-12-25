@@ -40,7 +40,11 @@ You can browse the catalogue without connecting a download client.
 5. Create your account on the first visit by choosing a username and a
    password of at least 8 characters. Account creation only works from the
    local network. Nothing is generated or written to the config directory.
-6. Follow the setup wizard. Enter `/library` as the library and complete the
+   Set `GRIDIRONARR_LIBRARY` to the folder that already holds your NFL
+   recordings (the one Plex uses) so Gridironarr recognizes them. Gridironarr
+   only sees folders mounted into the container.
+6. Follow the setup wizard. Choose `/library` as the library and check that the
+   Library step reports the recordings you expect. Complete the
    [first sync](USER_GUIDE.md). Leave the download client disconnected until
    you have verified the library and reviewed your automation settings.
 
