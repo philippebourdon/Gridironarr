@@ -102,7 +102,16 @@
   padding: 12px 16px;
   border: 1px solid var(--sonarrBlue);
   border-radius: 6px;
-  background: var(--toolbarBackgroundColor);
+  background: var(--cardBackgroundColor);
+  color: var(--defaultColor);
+}
+
+.select {
+  padding: 5px 8px;
+  border: 1px solid var(--borderColor);
+  border-radius: 4px;
+  background: var(--inputBackgroundColor);
+  color: var(--defaultColor);
 }
 
 .grid {

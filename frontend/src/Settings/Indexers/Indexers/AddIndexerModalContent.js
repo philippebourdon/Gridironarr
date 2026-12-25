@@ -24,7 +24,6 @@ class AddIndexerModalContent extends Component {
       isSchemaPopulated,
       schemaError,
       usenetIndexers,
-      torrentIndexers,
       onIndexerSelect,
       onModalClose
     } = this.props;
@@ -54,10 +53,7 @@ class AddIndexerModalContent extends Component {
 
                 <Alert kind={kinds.INFO}>
                   <div>
-                    {translate('SupportedIndexers')}
-                  </div>
-                  <div>
-                    {translate('SupportedIndexersMoreInfo')}
+                    Gridironarr works with any Usenet indexer that supports the Newznab standard.
                   </div>
                 </Alert>
 
@@ -78,22 +74,6 @@ class AddIndexerModalContent extends Component {
                   </div>
                 </FieldSet>
 
-                <FieldSet legend={translate('Torrents')}>
-                  <div className={styles.indexers}>
-                    {
-                      torrentIndexers.map((indexer) => {
-                        return (
-                          <AddIndexerItem
-                            key={indexer.implementation}
-                            implementation={indexer.implementation}
-                            {...indexer}
-                            onIndexerSelect={onIndexerSelect}
-                          />
-                        );
-                      })
-                    }
-                  </div>
-                </FieldSet>
               </div>
           }
         </ModalBody>

@@ -24,7 +24,6 @@ class AddDownloadClientModalContent extends Component {
       isSchemaPopulated,
       schemaError,
       usenetDownloadClients,
-      torrentDownloadClients,
       onDownloadClientSelect,
       onModalClose
     } = this.props;
@@ -54,10 +53,7 @@ class AddDownloadClientModalContent extends Component {
 
                 <Alert kind={kinds.INFO}>
                   <div>
-                    {translate('SupportedDownloadClients')}
-                  </div>
-                  <div>
-                    {translate('SupportedDownloadClientsMoreInfo')}
+                    Gridironarr sends releases to SABnzbd or NZBGet.
                   </div>
                 </Alert>
 
@@ -78,22 +74,6 @@ class AddDownloadClientModalContent extends Component {
                   </div>
                 </FieldSet>
 
-                <FieldSet legend={translate('Torrents')}>
-                  <div className={styles.downloadClients}>
-                    {
-                      torrentDownloadClients.map((downloadClient) => {
-                        return (
-                          <AddDownloadClientItem
-                            key={downloadClient.implementation}
-                            implementation={downloadClient.implementation}
-                            {...downloadClient}
-                            onDownloadClientSelect={onDownloadClientSelect}
-                          />
-                        );
-                      })
-                    }
-                  </div>
-                </FieldSet>
               </div>
           }
         </ModalBody>

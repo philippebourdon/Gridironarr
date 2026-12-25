@@ -141,6 +141,7 @@ namespace Sonarr.Api.V3.NflMeta
         [HttpGet("rules")]
         public IActionResult Rules()
         {
+            var names = TeamNames();
             return Ok(_monitoring.All()
                 .Where(r => r.Kind != NflMonitoringRuleKind.Exclude)
                 .OrderBy(r => r.Kind)
@@ -155,7 +156,7 @@ namespace Sonarr.Api.V3.NflMeta
                     r.Week,
                     r.Team,
                     r.GameKey,
-                    Description = NflMonitoringService.Describe(r)
+                    Description = Label(r, names)
                 }).ToList());
         }
 
@@ -228,6 +229,38 @@ namespace Sonarr.Api.V3.NflMeta
 
             _monitoring.SetGames(games.EpisodeIds, games.Monitored);
             return Ok();
+        }
+
+        private static string Label(NflMonitoringRule rule, Dictionary<string, string> names)
+        {
+            var description = NflMonitoringService.Describe(rule);
+            return !string.IsNullOrEmpty(rule.Team) && names.TryGetValue(rule.Team, out var name)
+                ? string.Concat(name, description.AsSpan(rule.Team.Length))
+                : description;
+        }
+
+        // The most recent name for each franchise code, such as LV = Las Vegas Raiders.
+        private Dictionary<string, string> TeamNames()
+        {
+            var names = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var season in NflSeasons().OrderByDescending(NflMonitoringService.Year).Take(3))
+            {
+                var year = NflMonitoringService.Year(season);
+                foreach (var info in _episodeService.GetEpisodeBySeries(season.Id).Select(g => NflGameInfo.From(g, year)).Where(i => i != null))
+                {
+                    if (!string.IsNullOrEmpty(info.AwayTeam))
+                    {
+                        names.TryAdd(info.AwayTeam, info.AwayName);
+                    }
+
+                    if (!string.IsNullOrEmpty(info.HomeTeam))
+                    {
+                        names.TryAdd(info.HomeTeam, info.HomeName);
+                    }
+                }
+            }
+
+            return names;
         }
 
         private IEnumerable<NzbDrone.Core.Tv.Series> NflSeasons() => _seriesService.GetAllSeries().Where(s => NflMetaCatalog.IsSeason(s.TvdbId));

@@ -19,24 +19,27 @@ function errorMessage(xhr, fallback) {
   return (xhr && xhr.responseJSON && xhr.responseJSON.message) || fallback;
 }
 
-function statusText(game) {
+function statusText(game, today) {
   if (game.hasFile) {
     return 'Downloaded';
-  }
-
-  if (game.status === 'final' || game.status === 'result') {
-    return 'Aired';
   }
 
   if (game.status === 'inProgress') {
     return 'Live';
   }
 
-  return game.airDate ? `Kickoff ${game.airDate}` : '';
+  const aired = game.status === 'final' || game.status === 'result' || (game.airDate && game.airDate < today);
+
+  if (aired) {
+    return game.monitored ? 'Waiting for a release' : 'Aired';
+  }
+
+  return game.monitored ? 'Upcoming' : '';
 }
 
 function NflSeasonPage({ match }) {
   const year = parseInt(match.params.year);
+  const today = new Date().toISOString().substring(0, 10);
   const [season, setSeason] = useState(null);
   const [team, setTeam] = useState(null);
   const [expanded, setExpanded] = useState({});
@@ -107,25 +110,19 @@ function NflSeasonPage({ match }) {
                 </label>
               </div>
 
-              <div className={styles.chips}>
-                <button
-                  type="button"
-                  className={team == null ? styles.chipActive : styles.chip}
-                  onClick={() => setTeam(null)}
+              <label className={styles.meta}>
+                Team{' '}
+                <select
+                  className={styles.select}
+                  value={team || ''}
+                  onChange={(event) => setTeam(event.target.value || null)}
                 >
-                  All teams
-                </button>
-                {season.teams.map((t) => (
-                  <button
-                    key={t.code}
-                    type="button"
-                    className={team === t.code ? styles.chipActive : styles.chip}
-                    onClick={() => setTeam(team === t.code ? null : t.code)}
-                  >
-                    {t.name}
-                  </button>
-                ))}
-              </div>
+                  <option value="">All teams</option>
+                  {season.teams.map((t) => (
+                    <option key={t.code} value={t.code}>{t.name}</option>
+                  ))}
+                </select>
+              </label>
             </div>
 
             {weeks.map((week) => {
@@ -182,7 +179,7 @@ function NflSeasonPage({ match }) {
                             ) : null}
                             {game.excluded ? <div className={styles.sources}>Turned off for this game</div> : null}
                           </span>
-                          <span className={game.hasFile ? styles.downloaded : styles.status}>{statusText(game)}</span>
+                          <span className={game.hasFile ? styles.downloaded : styles.status}>{statusText(game, today)}</span>
                         </div>
                       ))}
                     </div>

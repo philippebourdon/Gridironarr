@@ -26,6 +26,7 @@ interface CssExports {
   'panel': string;
   'panelTitle': string;
   'primary': string;
+  'select': string;
   'sources': string;
   'status': string;
   'toolbar': string;
