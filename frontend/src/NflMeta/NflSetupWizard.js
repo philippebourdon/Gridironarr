@@ -271,7 +271,9 @@ function NflSetupWizard() {
           {step === 0 ? (
             <>
               <div className={styles.panelTitle}>Connect NFLMeta</div>
-              <p className={styles.meta}>{state.status.message}</p>
+              <p className={styles.meta}>
+                {state.status.hasApiKey ? state.status.message : 'Gridironarr gets the NFL schedule and game names from NFLMeta. Paste the API key from your NFLMeta account.'}
+              </p>
               <TextInput
                 label="NFLMeta API key"
                 secret={true}
