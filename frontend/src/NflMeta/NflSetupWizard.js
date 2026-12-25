@@ -695,17 +695,44 @@ function NflSetupWizard() {
                 gradually, one game day at a time, so a large selection fills in over time instead
                 of all at once.
               </p>
-              <div className={styles.toolbar}>
-                <Link className={styles.button} to="/">Pick games</Link>
-                <button
-                  type="button"
-                  className={styles.primary}
-                  disabled={!requiredDone}
-                  onClick={() => history.push('/?setup=complete')}
-                >
-                  Finish setup
-                </button>
-              </div>
+              {complete[5] ? (
+                <div className={styles.toolbar}>
+                  <Link className={styles.button} to="/">Pick more games</Link>
+                  <button
+                    type="button"
+                    className={styles.primary}
+                    disabled={!requiredDone}
+                    onClick={() => history.push('/?setup=complete')}
+                  >
+                    Finish setup
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <p className={styles.meta}>
+                    Not ready to decide? Pick later finishes setup with no games selected, so
+                    nothing downloads. Pick games on the NFL Seasons page whenever you like.
+                  </p>
+                  <div className={styles.toolbar}>
+                    <button
+                      type="button"
+                      className={styles.primary}
+                      disabled={!requiredDone}
+                      onClick={() => history.push('/?setup=complete')}
+                    >
+                      Finish and pick games now
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.button}
+                      disabled={!requiredDone}
+                      onClick={() => history.push('/?setup=later')}
+                    >
+                      Pick later
+                    </button>
+                  </div>
+                </>
+              )}
               {requiredDone ? null : <p className={styles.meta}>Finish NFLMeta, Library, Download client and Indexers to complete setup.</p>}
             </>
           ) : null}

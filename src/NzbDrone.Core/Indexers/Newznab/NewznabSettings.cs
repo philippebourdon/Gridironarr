@@ -60,6 +60,10 @@ namespace NzbDrone.Core.Indexers.Newznab
             AnimeCategories = Enumerable.Empty<int>();
             MultiLanguages = Array.Empty<int>();
             FailDownloads = Array.Empty<int>();
+
+            // On by default so picking games searches for them. The search is
+            // bounded: one game date every 15 minutes, at most one grab per game.
+            NflBacklog = true;
         }
 
         [FieldDefinition(0, Label = "URL")]
@@ -91,7 +95,7 @@ namespace NzbDrone.Core.Indexers.Newznab
         public IEnumerable<int> FailDownloads { get; set; }
 
         // Field numbers 9-11 are used by TorznabSettings.
-        [FieldDefinition(12, Type = FieldType.Checkbox, Label = "NflBacklog", HelpText = "NflBacklogHelpText", Advanced = true)]
+        [FieldDefinition(12, Type = FieldType.Checkbox, Label = "NflBacklog", HelpText = "NflBacklogHelpText")]
         public bool NflBacklog { get; set; }
 
         public virtual NzbDroneValidationResult Validate()

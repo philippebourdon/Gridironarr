@@ -135,10 +135,19 @@ function NflSeasonsPage() {
   return (
     <PageContent title="NFL Seasons">
       <PageContentBody>
-        {window.location.search.includes('setup=complete') && !setupIncomplete ? (
+        {(/setup=(complete|later)/).test(window.location.search) && !setupIncomplete ? (
           <div className={styles.notice}>
-            Setup is complete. Gridironarr checks your indexers about every 15 minutes and downloads
-            selected games once they are released. Progress appears under Activity.
+            {seasons.some((s) => s.monitoredGames > 0) ? (
+              <>
+                Setup is complete. Gridironarr checks your indexers about every 15 minutes and downloads
+                selected games once they are released. Progress appears under Activity.
+              </>
+            ) : (
+              <>
+                Setup is complete. No games are selected yet, so nothing will download. When you are
+                ready, tick a season, a team, a week or a single game below.
+              </>
+            )}
           </div>
         ) : null}
 
