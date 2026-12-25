@@ -75,3 +75,22 @@ It must contain `Start Gridironarr.cmd` and the bundled .NET runtime; see the
 [Windows preview guide](WINDOWS.md). A locally built ZIP is not a published
 release. Windows, macOS, Linux, and Docker artifacts must all complete release QA
 before the project describes the full cross-platform matrix as released.
+
+## Unraid Community Applications
+
+Community Applications lists templates from a public GitHub repository, not
+from this application repository. `distribution/unraid-ca/` contains that
+repository's files. Before submitting:
+
+1. Publish a stable image to `ghcr.io/philippebourdon/gridironarr` with the
+   release workflow and make the GHCR package public.
+2. Create a support thread in the Unraid forums under Docker Containers and
+   put its URL in `<Support>` and `<Forum>`.
+3. Create the public repository `philippebourdon/unraid-templates` from
+   `distribution/unraid-ca/`, then confirm that every raw URL in the template
+   opens.
+4. Sign in at https://ca.unraid.net/submit with the owner's Unraid account,
+   add the repository, run Validate and Scan, fix any findings, and submit.
+
+After approval, template changes reach Community Applications at its next
+catalogue build. Existing installs keep their saved template.
