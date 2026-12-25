@@ -150,7 +150,8 @@ InfoButton.propTypes = {
 
 // Operating-system folders that are never an NFL library.
 const SYSTEM_FOLDERS = new Set(['bin', 'boot', 'config', 'dev', 'etc', 'lib', 'lib32', 'lib64', 'libx32',
-  'opt', 'proc', 'root', 'run', 'sbin', 'srv', 'sys', 'tmp', 'usr', 'var', 'app', 'home']);
+  'opt', 'proc', 'root', 'run', 'sbin', 'srv', 'sys', 'tmp', 'usr', 'var', 'app', 'home', 'lost+found', 'snap',
+  'cdrom', 'boot.efi']);
 
 export function folderSuggestions(directories, typed) {
   const slash = typed.lastIndexOf('/');
@@ -158,7 +159,7 @@ export function folderSuggestions(directories, typed) {
   const partial = typed.substring(slash + 1).toLowerCase();
 
   return directories
-    .filter((d) => parent !== '/' || !SYSTEM_FOLDERS.has(d.name))
+    .filter((d) => parent !== '/' || !(SYSTEM_FOLDERS.has(d.name) || d.name.endsWith('.usr-is-merged')))
     .filter((d) => d.name.toLowerCase().startsWith(partial))
     .slice(0, 50);
 }

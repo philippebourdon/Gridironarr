@@ -393,6 +393,11 @@
   position: relative;
 }
 
+.folderBox .input {
+  box-sizing: border-box;
+  width: 100%;
+}
+
 .folderList {
   position: absolute;
   z-index: 10;
