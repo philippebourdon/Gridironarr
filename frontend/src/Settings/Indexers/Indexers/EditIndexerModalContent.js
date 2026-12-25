@@ -43,7 +43,6 @@ function EditIndexerModalContent(props) {
     name,
     enableRss,
     enableAutomaticSearch,
-    enableInteractiveSearch,
     supportsRss,
     supportsSearch,
     tags,
@@ -111,20 +110,6 @@ function EditIndexerModalContent(props) {
                   helpTextWarning={supportsSearch.value ? undefined : translate('SearchIsNotSupportedWithThisIndexer')}
                   isDisabled={!supportsSearch.value}
                   {...enableAutomaticSearch}
-                  onChange={onInputChange}
-                />
-              </FormGroup>
-
-              <FormGroup>
-                <FormLabel>{translate('EnableInteractiveSearch')}</FormLabel>
-
-                <FormInputGroup
-                  type={inputTypes.CHECK}
-                  name="enableInteractiveSearch"
-                  helpText={supportsSearch.value ? translate('EnableInteractiveSearchHelpText') : undefined}
-                  helpTextWarning={supportsSearch.value ? undefined : translate('SearchIsNotSupportedWithThisIndexer')}
-                  isDisabled={!supportsSearch.value}
-                  {...enableInteractiveSearch}
                   onChange={onInputChange}
                 />
               </FormGroup>
