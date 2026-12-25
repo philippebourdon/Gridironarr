@@ -141,10 +141,18 @@ step reports no recordings, map your NFL folder to `/library` (Unraid:
 **Docker → Gridironarr → Edit**; Docker Compose: `GRIDIRONARR_LIBRARY`) and
 recreate the container.
 
-Recordings in another folder, or with other names, are not matched yet.
-Manual Import reports them as an unknown series. Copy or rename them into the
-layout above, or leave them where they are and let Gridironarr download fresh
-copies of the games you pick.
+Recordings with other names are matched when they sit inside an `NFL YYYY`
+season folder and their names include both teams and the game date, for
+example `NFL 2025/Season 14/Steelers vs Ravens 2025-12-07.mkv` or
+`NFL 2025/PIT at BAL 2025-12-07.mkv`. Gridironarr does not rename existing
+files on its own. Open the season and choose **Preview Rename** to review the
+new names, for example `Season 14/NFL 2025 - S14E07 - 2025-12-07 - PIT at BAL.mkv`,
+then apply them. Preview Rename is unavailable on a season with no recognized
+recordings.
+
+A name without the game date, such as `Week 14 - Steelers at Ravens.mkv`, or a
+file outside the `NFL YYYY` folders is not recognized. Rename or move it by
+hand, or let Gridironarr download a fresh copy of the game.
 
 ## Upgrades
 

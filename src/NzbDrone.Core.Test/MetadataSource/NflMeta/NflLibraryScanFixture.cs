@@ -60,6 +60,20 @@ namespace NzbDrone.Core.Test.MetadataSource.NflMeta
             result.Recordings.Should().Be(0);
             result.OtherVideos.Should().Be(1);
             result.OtherExamples.Should().Equal("NFL.2025.12.07.Pittsburgh.Steelers.at.Baltimore.Ravens.720p.mkv");
+            result.OtherInSeasonFolders.Should().Be(0);
+        }
+
+        [Test]
+        public void counts_misnamed_videos_inside_season_folders()
+        {
+            Touch("NFL 2025/Season 14/Steelers vs Ravens 2025-12-07.mkv");
+            Touch("NFL 2025/PIT at BAL 2025-12-07.mkv");
+            Touch("Misc/Steelers vs Ravens.mkv");
+
+            var result = NflLibraryScan.Scan(_root, MountedAtRoot());
+
+            result.OtherVideos.Should().Be(3);
+            result.OtherInSeasonFolders.Should().Be(2);
         }
 
         [Test]

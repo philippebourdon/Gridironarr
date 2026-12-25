@@ -18,6 +18,10 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
         public int SeasonFolders { get; set; }
         public int Recordings { get; set; }
         public int OtherVideos { get; set; }
+
+        // Of OtherVideos, those inside an "NFL YYYY" season folder. Gridironarr can
+        // match these by teams and date, then rename them with Preview Rename.
+        public int OtherInSeasonFolders { get; set; }
         public List<string> OtherExamples { get; set; } = new List<string>();
         public bool Truncated { get; set; }
     }
@@ -98,6 +102,13 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
                     else
                     {
                         result.OtherVideos++;
+                        var relative = System.IO.Path.GetRelativePath(normalized, file);
+                        var top = relative.Split(System.IO.Path.DirectorySeparatorChar)[0];
+                        if (top != relative && SeasonFolder.IsMatch(top))
+                        {
+                            result.OtherInSeasonFolders++;
+                        }
+
                         if (result.OtherExamples.Count < 3)
                         {
                             result.OtherExamples.Add(name);

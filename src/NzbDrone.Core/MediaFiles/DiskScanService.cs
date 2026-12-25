@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -74,7 +75,20 @@ namespace NzbDrone.Core.MediaFiles
         private static readonly Regex ExcludedExtraFilesRegex = new Regex(@"(-(trailer|other|behindthescenes|deleted|featurette|interview|scene|short)\.[^.]+$)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex ExcludedFilesRegex = new Regex(@"^\.(_|unmanic|DS_Store$)|^Thumbs\.db$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
+        // Scans of the same season must not overlap. A season sync's refresh and a
+        // manual rescan running together would both add the same new file,
+        // leaving a duplicate EpisodeFile row.
+        private static readonly ConcurrentDictionary<int, object> SeriesScanLocks = new ConcurrentDictionary<int, object>();
+
         public void Scan(Series series)
+        {
+            lock (SeriesScanLocks.GetOrAdd(series.Id, _ => new object()))
+            {
+                ScanSeries(series);
+            }
+        }
+
+        private void ScanSeries(Series series)
         {
             var rootFolder = _rootFolderService.GetBestRootFolderPath(series.Path);
 

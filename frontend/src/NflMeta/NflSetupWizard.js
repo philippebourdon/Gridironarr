@@ -288,6 +288,22 @@ const MOUNT_HELP = 'Recordings must be on a folder you mounted into the containe
   'On Unraid: Docker → Gridironarr → Edit, set NFL library to your NFL folder (for example /mnt/user/TV Shows/NFL), then Apply. ' +
   'With Docker Compose: add the folder under volumes, for example "/srv/media/NFL:/library", then recreate the container.';
 
+function otherVideosNote(check) {
+  const inSeasons = check.otherInSeasonFolders || 0;
+  const elsewhere = check.otherVideos - inSeasons;
+  let note = '';
+
+  if (inSeasons > 0) {
+    note += ` ${inSeasons} ${inSeasons === 1 ? 'file is' : 'files are'} inside NFL season folders: those whose names include both teams and the game date are matched after the sync, and Preview Rename on each season gives them Gridironarr names.`;
+  }
+
+  if (elsewhere > 0) {
+    note += ` ${elsewhere} ${elsewhere === 1 ? 'file is' : 'files are'} outside NFL season folders (named like "NFL 2025") and will not be recognized.`;
+  }
+
+  return note;
+}
+
 function LibraryCheck({ path, onResult }) {
   const [check, setCheck] = useState(null);
 
@@ -345,7 +361,7 @@ function LibraryCheck({ path, onResult }) {
       <div className={styles.notice}>
         Found {check.recordings} {check.recordings === 1 ? 'recording' : 'recordings'} in {check.seasonFolders} NFL
         season {check.seasonFolders === 1 ? 'folder' : 'folders'}{more}. They will show as downloaded after the sync.
-        {check.otherVideos > 0 ? ` ${check.otherVideos} other video files are not named the Gridironarr way and will not be recognized.` : ''}
+        {otherVideosNote(check)}
       </div>
     );
   }
@@ -354,9 +370,9 @@ function LibraryCheck({ path, onResult }) {
     <div className={styles.notice}>
       {check.otherVideos > 0 ? (
         <>
-          Found {check.otherVideos} video files{more}, but none are named the Gridironarr way
-          (for example NFL 2025/Season 14/NFL 2025 - S14E07 - 2025-12-07 - PIT at BAL.mkv), so they will not be
-          recognized. New games will still be saved here. Example: {check.otherExamples[0]}
+          Found {check.otherVideos} video files{more}, none named the Gridironarr way (for example
+          NFL 2025/Season 14/NFL 2025 - S14E07 - 2025-12-07 - PIT at BAL.mkv).{otherVideosNote(check)} New games
+          will be saved here. Example: {check.otherExamples[0]}
         </>
       ) : (
         <>
