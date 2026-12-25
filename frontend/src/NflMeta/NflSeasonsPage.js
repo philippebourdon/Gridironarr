@@ -4,6 +4,7 @@ import Link from 'Components/Link/Link';
 import PageContent from 'Components/Page/PageContent';
 import PageContentBody from 'Components/Page/PageContentBody';
 import createAjaxRequest from 'Utilities/createAjaxRequest';
+import { clientOn, indexerOn } from './NflSetupWizard';
 import NflTeamPicker from './NflTeamPicker';
 import styles from './NflBrowse.css';
 
@@ -61,7 +62,7 @@ function NflSeasonsPage() {
   useEffect(() => {
     load();
     Promise.all([request('/downloadclient'), request('/indexer')])
-      .then(([clients, indexers]) => setSetup({ clients: clients.length, indexers: indexers.length }))
+      .then(([clients, indexers]) => setSetup({ clients: clients.filter(clientOn).length, indexers: indexers.filter(indexerOn).length }))
       .catch(() => setSetup(null));
   }, [load]);
 
@@ -134,7 +135,7 @@ function NflSeasonsPage() {
       <PageContentBody>
         {setupIncomplete ? (
           <div className={styles.setupBanner}>
-            Setup isn't finished. {setup.clients === 0 ? 'Connect SABnzbd or NZBGet' : 'Add a Usenet indexer'} so
+            Setup isn't finished. {setup.clients === 0 ? 'Connect or turn on SABnzbd or NZBGet' : 'Add or turn on a Usenet indexer'} so
             Gridironarr can download games. <Link to="/setup">Continue setup</Link>
           </div>
         ) : null}

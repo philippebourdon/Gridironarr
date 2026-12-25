@@ -40,6 +40,9 @@ function fromSchema(schemas, implementation, values, extra) {
   return resource;
 }
 
+export const clientOn = (c) => c.enable;
+export const indexerOn = (i) => i.enableRss || i.enableAutomaticSearch;
+
 const STEPS = ['NFLMeta', 'Library', 'Download client', 'Indexers', 'Plex', 'Pick games'];
 
 function Field({ label, children, help }) {
@@ -161,8 +164,8 @@ function NflSetupWizard() {
       const done = [
         loaded.status.connected,
         loaded.seasons.length > 0,
-        loaded.clients.length > 0,
-        loaded.indexers.length > 0
+        loaded.clients.some(clientOn),
+        loaded.indexers.some(indexerOn)
       ];
       const first = done.indexOf(false);
       setStep(first === -1 ? 4 : first);
@@ -201,8 +204,8 @@ function NflSetupWizard() {
   const complete = [
     state.status.connected,
     state.seasons.length > 0,
-    state.clients.length > 0,
-    state.indexers.length > 0,
+    state.clients.some(clientOn),
+    state.indexers.some(indexerOn),
     state.notifications.some((n) => n.implementation === 'PlexServer'),
     state.seasons.some((s) => s.monitoredGames > 0)
   ];
@@ -327,7 +330,8 @@ function NflSetupWizard() {
             <>
               <div className={styles.panelTitle}>Connect SABnzbd or NZBGet</div>
               {state.clients.length ? (
-                <p className={styles.meta}>Connected: {state.clients.map((c) => c.name).join(', ')}</p>
+                <p className={styles.meta}>Connected: {state.clients.map((c) => (clientOn(c) ? c.name : `${c.name} (turned off)`)).join(', ')}.
+                  {state.clients.some(clientOn) ? null : <> Turn it on in <Link to="/settings/downloadclients">Settings → Download Clients</Link>, or add one below.</>}</p>
               ) : null}
               <Field label="Download client">
                 <select
@@ -394,7 +398,8 @@ function NflSetupWizard() {
             <>
               <div className={styles.panelTitle}>Add your Usenet indexers</div>
               {state.indexers.length ? (
-                <p className={styles.meta}>Added: {state.indexers.map((i) => i.name).join(', ')}</p>
+                <p className={styles.meta}>Added: {state.indexers.map((i) => (indexerOn(i) ? i.name : `${i.name} (turned off)`)).join(', ')}.
+                  {state.indexers.some(indexerOn) ? null : <> Turn them on in <Link to="/settings/indexers">Settings → Indexers</Link>, or add one below.</>}</p>
               ) : null}
               <TextInput
                 label="Name"
