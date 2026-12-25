@@ -17,7 +17,7 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
     // so setup can offer them instead of the container's own filesystem.
     public static class NflContainerMounts
     {
-        private static readonly string[] SystemPrefixes = { "/proc", "/sys", "/dev", "/etc", "/run", "/usr", "/var", "/tmp", "/opt", "/bin", "/sbin", "/lib", "/boot" };
+        private static readonly string[] SystemPrefixes = { "/proc", "/sys", "/dev", "/etc", "/run", "/usr", "/var", "/tmp", "/opt", "/bin", "/sbin", "/lib", "/boot", "/snap" };
 
         public static List<NflMount> Read(string appDataFolder)
         {
