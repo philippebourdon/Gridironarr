@@ -124,7 +124,7 @@ before the project describes the full cross-platform matrix as released.
 
 Gridironarr is listed in Community Applications from the public template
 repository [philippebourdon/PBLabs](https://github.com/philippebourdon/PBLabs)
-(branch `main`), shown as **PBLabs' Repository**. `distribution/unraid-ca/` in
+(branch `main`). `distribution/unraid-ca/` in
 this repository is the source of that repository's files:
 
 | File | Purpose |
