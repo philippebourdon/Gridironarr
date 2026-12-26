@@ -8,7 +8,9 @@ set "Sonarr__Auth__Method=Forms"
 set "Sonarr__Auth__Required=Enabled"
 set "Sonarr__Update__Automatically=false"
 
-set "GRIDIRONARR_DATA=%LOCALAPPDATA%\GridironarrPreview"
+rem Give each numbered preview its own profile. Relaunches reuse only that preview.
+set "GRIDIRONARR_PREVIEW=4"
+set "GRIDIRONARR_DATA=%LOCALAPPDATA%\GridironarrPreview-%GRIDIRONARR_PREVIEW%"
 set "GRIDIRONARR_API_KEY_FILE=%GRIDIRONARR_DATA%\nflmeta-api-key"
 
 if not exist "%GRIDIRONARR_DATA%" mkdir "%GRIDIRONARR_DATA%"

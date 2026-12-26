@@ -16,6 +16,7 @@ namespace NzbDrone
             using var dialog = new Form
             {
                 Text = "Gridironarr for Windows",
+                Icon = Properties.Resources.Gridironarr,
                 StartPosition = FormStartPosition.CenterScreen,
                 FormBorderStyle = FormBorderStyle.FixedDialog,
                 MaximizeBox = false,

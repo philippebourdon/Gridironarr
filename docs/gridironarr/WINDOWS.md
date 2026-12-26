@@ -7,6 +7,14 @@ setup wizard to verify your NFLMeta key and choose a library and quality.
 The Windows x64 preview is portable and self-contained. It includes the required
 .NET runtime, so a supported package does not require a separate .NET install.
 
+## Preview profiles
+
+Preview 4 starts with a new local account, API key setup, library selection
+and download client configuration. Restarting the same preview keeps these
+settings. Earlier previews keep their separate profile in
+`%LOCALAPPDATA%\GridironarrPreview`. To resume it, exit Preview 4 and use
+the launcher from the previous installation. Do not copy a running database.
+
 ## Install or update
 
 1. Stop the currently running Gridironarr preview.
@@ -25,13 +33,13 @@ again with the launcher. This preview listens on this computer only.
 The launcher creates and uses this persistent data folder:
 
 ```text
-%LOCALAPPDATA%\GridironarrPreview
+%LOCALAPPDATA%\GridironarrPreview-4
 ```
 
 Its NFLMeta key file is:
 
 ```text
-%LOCALAPPDATA%\GridironarrPreview\nflmeta-api-key
+%LOCALAPPDATA%\GridironarrPreview-4\nflmeta-api-key
 ```
 
 Replacing the extracted application folder does not erase settings. Do not
@@ -64,7 +72,7 @@ They no longer fail with `Value cannot be null. (Parameter 'path1')` from
 If Windows asks to install .NET, the extracted package is framework-dependent or
 stale. Delete only that extracted application folder, obtain a current
 self-contained Windows x64 package, extract it into a fresh folder, and use the
-launcher. Keep `%LOCALAPPDATA%\GridironarrPreview` unless you intentionally want
+launcher. Keep `%LOCALAPPDATA%\GridironarrPreview-4` unless you intentionally want
 to reset the preview.
 
 If the launcher window closes immediately, run it from Command Prompt so the
