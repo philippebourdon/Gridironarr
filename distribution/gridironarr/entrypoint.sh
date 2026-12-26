@@ -11,7 +11,7 @@ if [ ! -f /config/config.xml ]; then
   <LaunchBrowser>False</LaunchBrowser><AuthenticationMethod>Forms</AuthenticationMethod>
   <AuthenticationRequired>Enabled</AuthenticationRequired>
   <ApiKey>$api_key</ApiKey><AnalyticsEnabled>False</AnalyticsEnabled>
-  <UpdateAutomatically>False</UpdateAutomatically><InstanceName>Gridironarr preview</InstanceName>
+  <UpdateAutomatically>False</UpdateAutomatically><InstanceName>Gridironarr</InstanceName>
 </Config>
 CONFIG
 fi

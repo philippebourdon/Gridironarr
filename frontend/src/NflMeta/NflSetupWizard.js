@@ -294,7 +294,7 @@ function otherVideosNote(check) {
   let note = '';
 
   if (inSeasons > 0) {
-    note += ` ${inSeasons} ${inSeasons === 1 ? 'file is' : 'files are'} inside NFL season folders: those whose names include both teams and the game date are matched after the sync, and Preview Rename on each season gives them Gridironarr names.`;
+    note += ` ${inSeasons} ${inSeasons === 1 ? 'file is' : 'files are'} inside NFL season folders: those whose names include both teams and the game date are matched after the sync, and Rename all on NFL Seasons (or Preview Rename on a season) gives them Gridironarr names.`;
   }
 
   if (elsewhere > 0) {
@@ -371,8 +371,8 @@ function LibraryCheck({ path, onResult }) {
       {check.otherVideos > 0 ? (
         <>
           Found {check.otherVideos} video files{more}, none named the Gridironarr way (for example
-          NFL 2025/Season 14/NFL 2025 - S14E07 - 2025-12-07 - PIT at BAL.mkv).{otherVideosNote(check)} New games
-          will be saved here. Example: {check.otherExamples[0]}
+          NFL 2025/Season 14/NFL 2025 - S14E07 - 2025-12-07 - PIT at BAL.mkv), such as {check.otherExamples[0]}.
+          {otherVideosNote(check)} New games are saved here with Gridironarr names.
         </>
       ) : (
         <>
@@ -498,7 +498,7 @@ function DownloadFolderCheck({ client, onResult }) {
       <p>
         Which folder in Gridironarr is that same folder on your server?
         {candidates.length ? ' The suggestion below has a matching name.' : ''}
-        {check.inContainer ? <> On Unraid it is inside the Completed downloads folder (normally /downloads).</> : null}
+        {check.inContainer ? <> On Unraid it is inside the Downloads folder (normally /downloads).</> : null}
       </p>
       <div className={styles.toolbar}>
         {candidates.length || roots.length ? (
@@ -533,7 +533,7 @@ function DownloadFolderCheck({ client, onResult }) {
       <p style={{ marginBottom: 0 }}>
         {check.inContainer ? (
           <>If it is not there, map {client.name}&apos;s folder into Gridironarr (Unraid: Docker → Gridironarr → Edit →
-            Completed downloads) or use a {client.name} category whose folder is already mapped, then reopen this step.</>
+            Downloads) or use a {client.name} category whose folder is already mapped, then reopen this step.</>
         ) : (
           <>Or use a {client.name} category whose folder Gridironarr can already see.</>
         )}
