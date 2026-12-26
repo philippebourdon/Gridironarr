@@ -15,10 +15,10 @@ health counts. It contains no raw health messages, URLs, paths, credentials,
 recording titles or logs. A verified marker confirms storage identity. It
 does not guarantee write access or available space.
 
-Report ordinary problems through the private preview contact or
-[Gridironarr issues](https://github.com/philippebourdon/Gridironarr/issues)
-if you have repository access. Include what you expected, what happened,
-the image tag and steps using disposable data. The summary is optional.
+Sign in to NFLMeta Community to [report an issue in Ask NFLMeta](https://community.nflmeta.org/session/sso?return_path=%2Fc%2Ffeedback)
+or [request a feature](https://community.nflmeta.org/session/sso?return_path=%2Fc%2Ffeature-requests).
+Include **Gridironarr** in the title. For problems, describe what you expected,
+what happened, your version and steps using disposable data. The summary is optional.
 Follow the [security policy](../../SECURITY.md) for sensitive problems.
 
 Preview support covers reproducible Gridironarr setup, catalogue, matching,
