@@ -23,3 +23,20 @@ assert.equal(paths.parentFolder('/library/N'), '/library/');
 assert.equal(paths.trailing('D:\\Games'), 'D:\\Games\\');
 assert.equal(paths.trailing('/downloads'), '/downloads/');
 console.log('Windows and Linux folder checks passed');
+
+for (const value of ['C:\\', 'C:/', '\\\\nas\\share', 'D:\\Games\\..', 'C:\\.']) {
+  assert.equal(paths.downloadFolder(value, true), false);
+}
+assert.equal(paths.downloadFolder('D:\\Downloads\\Complete', true), true);
+assert.equal(paths.downloadFolder('\\\\nas\\share\\finished', true), true);
+assert.equal(paths.downloadFolder('/', false), false);
+assert.equal(paths.downloadFolder('/downloads/complete', false), true);
+const mapping = { id: 42, host: 'SAB.local', remotePath: '/Complete/' };
+assert.equal(paths.exactMapping([mapping], 'sab.local', '/Complete'), mapping);
+assert.equal(paths.exactMapping([mapping], 'sab.local', '/complete'), undefined);
+assert.equal(paths.exactMapping([mapping], 'other', '/Complete/'), undefined);
+assert.equal(paths.exactMapping([mapping], 'sab.local', '/Complete/category'), undefined);
+assert.throws(() => paths.exactMapping([mapping, mapping], 'sab.local', '/Complete'));
+const drive = { ...mapping, remotePath: 'C:\\Complete\\' };
+assert.equal(paths.exactMapping([drive], 'sab.local', 'c:/complete'), drive);
+console.log('Download folder and mapping checks passed');

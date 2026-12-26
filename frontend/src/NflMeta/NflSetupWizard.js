@@ -8,7 +8,7 @@ import PageContent from 'Components/Page/PageContent';
 import PageContentBody from 'Components/Page/PageContentBody';
 import { icons } from 'Helpers/Props';
 import createAjaxRequest from 'Utilities/createAjaxRequest';
-import { absoluteFolder, folderKey, parentFolder, trailing, windowsPath } from './libraryPaths';
+import { absoluteFolder, downloadFolder, exactMapping, folderKey, parentFolder, trailing, windowsPath } from './libraryPaths';
 import styles from './NflBrowse.css';
 
 function request(url, method = 'GET', data) {
@@ -399,111 +399,127 @@ function DownloadFolderCheck({ client, onResult }) {
   const windows = useSelector((state) => state.system.status.item?.isWindows);
   const [check, setCheck] = useState(null);
   const [choice, setChoice] = useState('');
+  const [editing, setEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState(null);
 
-  const load = useCallback(() => {
+  const load = useCallback(async() => {
     setError(null);
-    return createAjaxRequest({ url: `/nflmeta/downloadclient/${client.id}/check` }).request
-      .done((result) => {
-        setCheck(result);
-        setChoice((current) => current || (result.candidates && result.candidates[0]) || '');
-        onResult(client.id, result);
-      })
-      .fail((xhr) => setError(setupErrorMessage(xhr, 'The download folder could not be checked.')));
+    setCheck(null);
+    onResult(client.id, null);
+    try {
+      const result = await request(`/nflmeta/downloadclient/${client.id}/check`);
+      setCheck(result);
+      setChoice((result.mapped && result.localPath) || result.candidates?.[0] || '');
+      setEditing(false);
+      onResult(client.id, result);
+    } catch (xhr) {
+      setError(setupErrorMessage(xhr, 'The download folder could not be checked.'));
+    }
   }, [client.id, onResult]);
 
   useEffect(() => {
-    setCheck(null);
-    onResult(client.id, null);
     load();
-  }, [load, onResult, client.id]);
+  }, [load]);
 
-  const map = () => {
+  const map = async() => {
     setIsSaving(true);
     setError(null);
-    createAjaxRequest({
-      url: '/remotepathmapping',
-      method: 'POST',
-      dataType: 'json',
-      contentType: 'application/json',
-      data: JSON.stringify({ host: check.host, remotePath: trailing(check.remotePath), localPath: trailing(choice) })
-    }).request
-      .then(() => load())
-      .fail((xhr) => setError(setupErrorMessage(xhr, 'The folder mapping could not be saved.')))
-      .always(() => setIsSaving(false));
+    try {
+      const mappings = await request('/remotepathmapping');
+      const existing = exactMapping(mappings, check.host, check.remotePath);
+      const localPath = trailing(windows ? windowsPath(choice.trim()) : choice.trim());
+
+      if (existing) {
+        await request(`/remotepathmapping/${existing.id}`, 'PUT', { ...existing, localPath });
+      } else {
+        if (check.mapped) {
+          throw new Error('A different mapping applies to this path. Review it under Settings → Download Clients.');
+        }
+        await request('/remotepathmapping', 'POST', { host: check.host, remotePath: trailing(check.remotePath), localPath });
+      }
+      await load();
+    } catch (xhr) {
+      setError(xhr instanceof Error ? xhr.message : setupErrorMessage(xhr, 'The folder mapping could not be saved.'));
+    } finally {
+      setIsSaving(false);
+    }
   };
 
-  if (error) {
-    return <div className={styles.warning}>{error}</div>;
-  }
+  const retry = (
+    <button type="button" className={styles.button}
+      disabled={isSaving} onClick={load}
+    >
+      Check again
+    </button>
+  );
+
+  const changeChoice = (e) => {
+    setError(null);
+    setChoice(e.target.value);
+  };
 
   if (!check) {
+    if (error) {
+      return <div role="alert" className={styles.warning}>{error} {retry}</div>;
+    }
+
     return <div className={styles.meta}>Checking where {client.name} saves finished downloads…</div>;
   }
 
   if (!check.reachable) {
-    return <div className={styles.warning}>{client.name} could not be reached: {check.message}</div>;
+    return <div className={styles.warning}>{client.name} could not be reached: {check.message} {retry}</div>;
   }
 
   if (!check.categoryFound) {
     return (
       <div className={styles.warning}>
         {client.name} has no category named “{check.category}” and no default folder. Create the category
-        in {client.name}, then come back to this step.
+        in {client.name}, then check again. {retry}
       </div>
     );
   }
 
-  if (check.pending && check.writable) {
+  if (folderUsable(check) && !editing) {
     return (
       <div className={styles.notice}>
-        Finished downloads: {client.name} saves category “{check.category}” to {check.remotePath}
-        {check.mapped ? `, which is ${check.localPath} in Gridironarr` : ''}. The folder does not exist yet;
-        {' '}{client.name} creates it with the first download, and Gridironarr can reach it.
-      </div>
-    );
-  }
-
-  if (check.visible && check.writable) {
-    return (
-      <div className={styles.notice}>
-        Finished downloads: {client.name} saves category “{check.category}” to {check.remotePath}
-        {check.mapped ? `, which is ${check.localPath} in Gridironarr` : ''}. Gridironarr can read it.
-      </div>
-    );
-  }
-
-  if (check.visible) {
-    return (
-      <div className={styles.warning}>
-        {check.localPath} is visible but read-only, so finished games cannot be moved into your library.
-        Mount it read and write.
+        <span className={styles.stepDone}>✓</span>{' '}
+        {client.name} saves category “{check.category}” to {check.remotePath}
+        {check.mapped ? <span> (local folder <strong>{check.localPath}</strong>)</span> : null}.
+        {check.pending ? ' The parent folder is writable. The client will create the folder on the first download.' :
+          ' Gridironarr can read and write here.'}
+        {' '}
+        <button type="button" className={styles.button}
+          onClick={() => setEditing(true)}
+        >
+          Change folder
+        </button>
       </div>
     );
   }
 
   const candidates = check.candidates || [];
   const roots = (check.mounts || []).filter((m) => !m.readOnly && !candidates.includes(m.path)).map((m) => m.path);
-  const where = check.inContainer ?
-    <>That path is inside {client.name}&apos;s own container, and Gridironarr cannot see it</> :
-    <>Gridironarr cannot find that folder on this computer</>;
+  const where = check.visible ?
+    <>Gridironarr can see <strong>{check.localPath}</strong> but cannot write there. Check write permissions or correct the folder below.</> :
+    <>Gridironarr cannot find the finished downloads folder at <strong>{check.localPath}</strong>.</>;
 
   return (
     <div className={styles.warning}>
       <p style={{ marginTop: 0 }}>
-        {client.name} saves finished downloads for category “{check.category}” to <strong>{check.remotePath}</strong>.
-        {' '}{where}, so finished games could not be imported.
+        {client.name} saves category “{check.category}” to <strong>{check.remotePath}</strong>.
+        {' '}{editing ? null : where}
       </p>
       <p>
-        Which folder in Gridironarr is that same folder on your server?
+        Enter the path on this {windows ? 'PC' : 'server'} to the same finished downloads folder.
+        This changes how Gridironarr finds the files. It does not move them or change {client.name} settings.
         {candidates.length ? ' The suggestion below has a matching name.' : ''}
-        {check.inContainer ? <> On Unraid it is inside the Downloads folder (normally /downloads).</> : null}
       </p>
+      {error ? <div role="alert" className={styles.message}>{error}</div> : null}
       <div className={styles.toolbar}>
         {candidates.length || roots.length ? (
           <select className={styles.select} value={candidates.concat(roots).includes(choice) ? choice : ''}
-            onChange={(e) => setChoice(e.target.value)}
+            onChange={changeChoice}
           >
             <option value="">Choose a folder…</option>
             {candidates.length ? (
@@ -520,16 +536,22 @@ function DownloadFolderCheck({ client, onResult }) {
         ) : null}
         <input
           className={styles.input}
+          aria-label="Local finished downloads folder"
+          disabled={isSaving}
           value={choice}
           placeholder={windows ? 'D:\\Downloads\\Gridironarr' : '/downloads/complete/gridironarr'}
-          onChange={(e) => setChoice(e.target.value)}
+          onChange={changeChoice}
         />
         <button type="button" className={styles.primary}
-          disabled={!absoluteFolder(choice, windows) || isSaving} onClick={map}
+          disabled={!downloadFolder(choice, windows) || isSaving} onClick={map}
         >
           Use this folder
         </button>
+        {retry}
       </div>
+      {choice && !downloadFolder(choice, windows) ? (
+        <p role="alert">Choose a specific downloads folder using its full path. A drive or share root cannot be used.</p>
+      ) : null}
       <p style={{ marginBottom: 0 }}>
         {check.inContainer ? (
           <>If it is not there, map {client.name}&apos;s folder into Gridironarr (Unraid: Docker → Gridironarr → Edit →
@@ -675,6 +697,8 @@ function NflSetupWizard() {
   const [libraryCheck, setLibraryCheck] = useState(null);
   const [folderChecks, setFolderChecks] = useState({});
   const onFolderResult = useCallback((id, result) => setFolderChecks((current) => ({ ...current, [id]: result })), []);
+  const [clientAttempt, setClientAttempt] = useState(null);
+  const [testedClient, setTestedClient] = useState(null);
   const [clientRevision, setClientRevision] = useState(0);
   const [profileId, setProfileId] = useState('');
   const [client, setClient] = useState({ kind: 'Sabnzbd', host: '', port: '8080', apiKey: '', username: '', password: '', category: 'gridironarr' });
@@ -793,21 +817,33 @@ function NflSetupWizard() {
     return root.then((r) => request('/nflmeta/seasons/sync', 'POST', { rootFolderId: r.id, qualityProfileId: Number(profileId) }));
   }, 'Library confirmed and seasons synced. Nothing is monitored yet.');
 
-  const saveClient = () => run(() => request('/downloadclient/schema').then((schemas) => {
-    const values = client.kind === 'Sabnzbd' ?
-      { host: client.host, port: Number(client.port), apiKey: client.apiKey, tvCategory: client.category } :
-      { host: client.host, port: Number(client.port), username: client.username, password: client.password, tvCategory: client.category };
-    const name = client.kind === 'Sabnzbd' ? 'SABnzbd' : 'NZBGet';
+  const saveClient = () => run(() => {
+    setClientAttempt(client);
+    setTestedClient(null);
+    return request('/downloadclient/schema').then(async(schemas) => {
+      const values = client.kind === 'Sabnzbd' ?
+        { host: client.host, port: Number(client.port), apiKey: client.apiKey, tvCategory: client.category } :
+        { host: client.host, port: Number(client.port), username: client.username, password: client.password, tvCategory: client.category };
+      const name = client.kind === 'Sabnzbd' ? 'SABnzbd' : 'NZBGet';
 
-    const body = fromSchema(schemas, client.kind, values, { name, enable: true, priority: 1, tags: [], removeCompletedDownloads: true, removeFailedDownloads: true });
-    // Saving again (for example with another category) updates the client instead of adding a second one.
-    const existing = state.clients.find((c) => c.implementation === client.kind);
-    const save = existing ?
-      request(`/downloadclient/${existing.id}`, 'PUT', { ...existing, enable: true, fields: existing.fields.map((f) => (f.name in values ? { ...f, value: values[f.name] } : f)) }) :
-      request('/downloadclient', 'POST', body);
+      const body = fromSchema(schemas, client.kind, values, { name, enable: true, priority: 1, tags: [], removeCompletedDownloads: true, removeFailedDownloads: true });
+      // Saving again (for example with another category) updates the client instead of adding a second one.
+      const existing = state.clients.find((c) => c.implementation === client.kind);
+      if (existing) {
+        const updated = { ...existing, enable: true, fields: existing.fields.map((f) => (f.name in values ? { ...f, value: values[f.name] } : f)) };
 
-    return save.then(() => setClientRevision((r) => r + 1));
-  }), 'Download client connected. Checking its finished downloads folder…', false);
+        // An unchanged PUT skips provider validation. Always test saved credentials.
+        await request('/downloadclient/test', 'POST', updated);
+        await request(`/downloadclient/${existing.id}`, 'PUT', updated);
+      } else {
+        // Creation tests enabled clients before saving them.
+        await request('/downloadclient', 'POST', body);
+      }
+
+      setTestedClient(client);
+      setClientRevision((r) => r + 1);
+    });
+  }, null, false);
 
   const saveIndexer = () => run(() => request('/indexer/schema').then((schemas) => {
     const values = { baseUrl: indexer.baseUrl.trim(), apiKey: indexer.apiKey.trim(), nflBacklog: indexer.nflBacklog };
@@ -845,7 +881,7 @@ function NflSetupWizard() {
           ))}
         </div>
 
-        {error ? <div className={styles.message}>{error}</div> : null}
+        {error && !(step === 2 && clientAttempt === client && !testedClient) ? <div className={styles.message}>{error}</div> : null}
         {notice ? <div className={styles.notice}>{notice}</div> : null}
 
         <div className={styles.panel}>
@@ -988,9 +1024,16 @@ function NflSetupWizard() {
                 canSave={Boolean(client.host.trim() && client.port)}
                 saveLabel="Test and save"
                 onSave={saveClient}
-                isDone={complete[2]}
+                isDone={complete[2] && !busy && (!clientAttempt || testedClient === client)}
                 onNext={next(3)}
               />
+              {clientAttempt === client && !testedClient && error ? <div role="alert" className={styles.message}>{error}</div> : null}
+              {testedClient === client ? (
+                <div role="status" className={styles.notice}>
+                  <span className={styles.stepDone}>✓</span>{' '}
+                  {client.kind === 'Sabnzbd' ? 'SABnzbd API key verified. Connection saved.' : 'NZBGet credentials verified. Connection saved.'}
+                </div>
+              ) : null}
             </>
           ) : null}
 
