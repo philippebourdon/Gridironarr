@@ -30,43 +30,89 @@ contents and verify checksums before distribution. A checksum is not a signature
 - Confirm a monitored private security contact, customer support route,
   supported versions, release notes and upgrade instructions.
 - Review bundled dependencies, FFprobe, artwork, names, upstream notices,
-  NFLMeta usage terms and the source distribution with the owner. Inspect
-  previous repository history separately before making the repository public.
+  NFLMeta usage terms and the source distribution with the owner. (The
+  repository history was reviewed and cleaned before it was made public on
+  2026-12-26.)
 - Arrange signing, publish the reviewed source and checksums with the exact
   image digest, and verify installation from a clean customer environment.
 
-## Stable release automation
+## Publishing a stable release
 
-The following workflow is separate from local preview testing. A skipped
-branch build cannot qualify a commit for a stable release.
+GitHub Actions is disabled for this repository; releases are built, tested
+and published from a maintainer workstation with Docker. The
+`gridironarr-release.yml` workflow is kept for reference only and does not run.
+Commit messages include `[skip ci]`.
 
-Wait for the **Build** workflow on the gridironarr branch to pass for the
-exact commit. Only stable vMAJOR.MINOR.PATCH tags are eligible for publication.
-The release workflow checks the resolved tag commit against branch CI and tests
-login, file permissions and restart on the candidate image before uploading it.
-If CI was pending, rerun the release workflow after CI passes.
+1. Start from a clean checkout of the exact commit on the `gridironarr`
+   branch and build from empty output folders:
 
-When a release has been approved, use a tag such as `v0.1.0`:
+   ```sh
+   rm -rf _output
+   scripts/gridironarr/build.sh
+   ```
 
-```sh
-git tag -a v0.1.0 -m "Gridironarr 0.1.0"
-git push origin v0.1.0
-```
+2. Package and build the image with the version and revision labels:
 
-The **Gridironarr Release** workflow builds the backend and frontend, runs the
-frontend lint check, publishes the Docker image to GHCR, and creates a GitHub
-release with generated notes. Stable tags publish both:
+   ```sh
+   version=0.1.0
+   rev=$(git rev-parse HEAD)
+   ctx=$(scripts/gridironarr/package-preview.sh | tail -1)
+   docker build --build-arg REVISION="$rev" --build-arg VERSION="$version" \
+     -t ghcr.io/philippebourdon/gridironarr:$version \
+     -t ghcr.io/philippebourdon/gridironarr:latest "$ctx"
+   ```
 
-- `ghcr.io/philippebourdon/gridironarr:0.1.0`
-- `ghcr.io/philippebourdon/gridironarr:latest`
+3. Test the exact image before publishing it. The smoke test runs without a
+   network or host mounts and checks startup, private config permissions,
+   first-run account creation, required login and a restart:
 
-Update an installation by replacing the container with the new image while
-keeping the existing `/config` mount. Do not use the inherited built-in updater
-for the Docker image. Back up `/config` before an upgrade and keep the previous
-image tag available for rollback.
+   ```sh
+   scripts/gridironarr/docker-smoke.sh ghcr.io/philippebourdon/gridironarr:$version
+   ```
 
-Preview images continue to use commit tags and are deployed separately from the
-release workflow.
+4. Tag the source commit the image was built from and push the tag:
+
+   ```sh
+   git tag -a "v$version" "$rev" -m "Gridironarr $version"
+   git push origin "v$version"
+   ```
+
+5. Push both tags to GHCR. Pushing container images needs a **classic**
+   GitHub token for `philippebourdon` with `write:packages`; fine-grained
+   tokens can sign in to ghcr.io but cannot push. Use a throwaway Docker config
+   so the login is not saved:
+
+   ```sh
+   cfg=$(mktemp -d)
+   printf %s "$TOKEN" | docker --config "$cfg" login ghcr.io -u philippebourdon --password-stdin
+   docker --config "$cfg" push ghcr.io/philippebourdon/gridironarr:$version
+   docker --config "$cfg" push ghcr.io/philippebourdon/gridironarr:latest
+   docker --config "$cfg" logout ghcr.io; rm -rf "$cfg"
+   ```
+
+   If the first push to a new tag is refused with `denied`, push it again.
+
+6. Verify from a clean client that the image is public and is the one you
+   tested:
+
+   ```sh
+   docker rmi ghcr.io/philippebourdon/gridironarr:latest
+   docker --config "$(mktemp -d)" pull ghcr.io/philippebourdon/gridironarr:latest
+   docker inspect ghcr.io/philippebourdon/gridironarr:latest \
+     --format '{{index .Config.Labels "org.opencontainers.image.version"}} {{index .Config.Labels "org.opencontainers.image.revision"}}'
+   ```
+
+7. If the template or install notes changed, update
+   `distribution/unraid-ca/` and the PBLabs repository together (see below) and
+   add a dated entry to the template's `<Changes>`.
+
+After GA, releases are security fixes only. Update an installation by
+replacing the container with the new image while keeping the existing
+`/config` mount. Do not use the inherited built-in updater for the Docker
+image. Back up `/config` before an upgrade and keep the previous image tag
+available for rollback.
+
+Preview images use commit tags and are deployed separately.
 
 The repository can also produce a portable, self-contained Windows x64 package.
 It must contain `Start Gridironarr.cmd` and the bundled .NET runtime; see the
@@ -76,19 +122,46 @@ before the project describes the full cross-platform matrix as released.
 
 ## Unraid Community Applications
 
-Community Applications lists templates from a public GitHub repository, not
-from this application repository. `distribution/unraid-ca/` contains that
-repository's files. Before submitting:
+Gridironarr is listed in Community Applications from the public template
+repository [philippebourdon/PBLabs](https://github.com/philippebourdon/PBLabs)
+(branch `main`), shown as **PBLabs' Repository**. `distribution/unraid-ca/` in
+this repository is the source of that repository's files:
 
-1. Publish a stable image to `ghcr.io/philippebourdon/gridironarr` with the
-   release workflow and make the GHCR package public.
-2. Support points to GitHub issues. If you open an Unraid forum support thread
-   under Docker Containers, put its URL in `<Support>` and `<Forum>`.
-3. Create the public repository `philippebourdon/PBLabs` from
-   `distribution/unraid-ca/`, then confirm that every raw URL in the template
-   opens.
-4. Sign in at https://ca.unraid.net/submit with the owner's Unraid account,
-   add the repository, run Validate and Scan, fix any findings, and submit.
+| File | Purpose |
+| --- | --- |
+| `ca_profile.xml` | Maintainer profile text, PBLabs icon, web page and support link |
+| `templates/gridironarr.xml` | The Gridironarr container template |
+| `gridironarr.png`, `pblabs.png` | App and profile icons, served from raw.githubusercontent.com |
+| `README.md`, `LICENSE` | Template repository readme and MIT license |
 
-After approval, template changes reach Community Applications at its next
-catalogue build. Existing installs keep their saved template.
+To change the template:
+
+1. Edit `distribution/unraid-ca/` here and commit.
+2. Copy the same files to the PBLabs repository, commit and push to `main`.
+3. Confirm every raw URL in the template opens (icon, TemplateURL, screenshots).
+
+Community Applications picks up changes at its next catalogue build. Existing
+installs keep their saved template until the user reapplies it.
+
+Requirements that the submission checks enforce: the template repository must
+be public with an OSI license, `ca_profile.xml` must have a non-empty
+`<Profile>`, every image must be hosted on GitHub (raw.githubusercontent.com),
+the Docker image must be pullable anonymously, and the Unraid Community Apps
+GitHub app must be installed on the template repository with Contents read
+and Issues write access. Moderators may open issues on PBLabs.
+
+Support currently points to this repository's GitHub issues. If an Unraid
+forum support thread is opened, put its URL in `<Support>` and `<Forum>`.
+
+## Release history
+
+| Version | Date | Image digest | Notes |
+| --- | --- | --- | --- |
+| 0.1.0 | 2026-12-26 | `sha256:e6e0fcb2da61d36564eb1c7e43950e55d87a7f1d7049ae8a6af8fc7b42bebfae` | First public release, tag `v0.1.0`. Published as `0.1.0` and `latest`. Submitted to Unraid Community Applications from PBLabs and auto-approved the same day. |
+
+## Repository hygiene
+
+This repository is public. Keep personal working notes, operator handoffs,
+server addresses and credentials out of it, including out of commit history.
+Before pushing, check new files and diffs for private IP addresses, local
+paths and tokens. Do not push local backup branches.
