@@ -68,7 +68,7 @@ class Fixture(BaseHTTPRequestHandler):
             if mode == 'version':
                 return self.send({'version': '4.4.1'})
             if mode == 'get_config':
-                return self.send({'config': {'misc': {'complete_dir': str(state['downloads']), 'tv_categories': [], 'movie_categories': [], 'date_categories': [], 'history_retention': '0'}, 'categories': [{'name': 'gridironarr', 'dir': '', 'pp': '3'}], 'sorters': []}})
+                return self.send({'config': {'misc': {'complete_dir': state.get('complete_dir') or str(state['downloads']), 'tv_categories': [], 'movie_categories': [], 'date_categories': [], 'history_retention': '0'}, 'categories': [{'name': 'gridironarr', 'dir': '', 'pp': '3'}], 'sorters': []}})
             if mode == 'fullstatus':
                 return self.send({'status': {'completedir': str(state['downloads'])}})
             download_id = state.get('download_id', 'GRIDIRONARR_FIXTURE_1')
@@ -303,6 +303,20 @@ def main():
         lab.api('config/downloadclient', config, 'PUT')
         indexer = configure_provider(lab, 'indexer', 'Newznab', {'baseUrl': f'http://127.0.0.1:{fixture.server_port}', 'apiPath': '/api', 'apiKey': 'fixture-key', 'categories': [5040], 'nflBacklog': True}, enableRss=False, enableAutomaticSearch=True, enableInteractiveSearch=True)
         configure_provider(lab, 'downloadclient', 'Sabnzbd', {'host': '127.0.0.1', 'port': fixture.server_port, 'apiKey': 'fixture-key', 'tvCategory': 'gridironarr'}, enable=True, removeCompletedDownloads=False, removeFailedDownloads=False)
+        # Setup's folder check: a client path Gridironarr cannot see is reported,
+        # and a remote path mapping to a mounted folder fixes it.
+        client = lab.api('downloadclient')[0]
+        check = lab.api(f"nflmeta/downloadclient/{client['id']}/check")
+        assert check['visible'] and check['writable'] and not check['mapped'], check
+        fixture.state['complete_dir'] = '/Complete'
+        check = lab.api(f"nflmeta/downloadclient/{client['id']}/check")
+        assert check['categoryFound'] and not check['visible'] and check['remotePath'].startswith('/Complete'), check
+        mapping = lab.api('remotepathmapping', {'host': '127.0.0.1', 'remotePath': '/Complete/', 'localPath': str(downloads) + '/'})
+        check = lab.api(f"nflmeta/downloadclient/{client['id']}/check")
+        assert check['visible'] and check['mapped'] and check['localPath'].startswith(str(downloads)), check
+        lab.api(f"remotepathmapping/{mapping['id']}", method='DELETE')
+        fixture.state['complete_dir'] = None
+        print('Setup folder check reports an unmapped download folder and accepts a mapping', flush=True)
         if options.automatic_import:
             configure_provider(lab, 'notification', 'PlexServer',
                                {'host': '127.0.0.1', 'port': fixture.server_port, 'updateLibrary': True,

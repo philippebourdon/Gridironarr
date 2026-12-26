@@ -389,6 +389,151 @@ LibraryCheck.propTypes = {
   onResult: PropTypes.func.isRequired
 };
 
+function trailing(path) {
+  return path.endsWith('/') ? path : `${path}/`;
+}
+
+// After a download client is connected, confirm Gridironarr can see the folder
+// where that client puts finished games for its category. If not, offer to map
+// it to one of the folders mounted into this container.
+function DownloadFolderCheck({ client, onResult }) {
+  const [check, setCheck] = useState(null);
+  const [choice, setChoice] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState(null);
+
+  const load = useCallback(() => {
+    setError(null);
+    return createAjaxRequest({ url: `/nflmeta/downloadclient/${client.id}/check` }).request
+      .done((result) => {
+        setCheck(result);
+        onResult(result);
+      })
+      .fail((xhr) => setError(setupErrorMessage(xhr, 'The download folder could not be checked.')));
+  }, [client.id, onResult]);
+
+  useEffect(() => {
+    setCheck(null);
+    onResult(null);
+    load();
+  }, [load, onResult]);
+
+  const map = () => {
+    setIsSaving(true);
+    setError(null);
+    createAjaxRequest({
+      url: '/remotepathmapping',
+      method: 'POST',
+      dataType: 'json',
+      contentType: 'application/json',
+      data: JSON.stringify({ host: check.host, remotePath: trailing(check.remotePath), localPath: trailing(choice) })
+    }).request
+      .then(() => load())
+      .fail((xhr) => setError(setupErrorMessage(xhr, 'The folder mapping could not be saved.')))
+      .always(() => setIsSaving(false));
+  };
+
+  if (error) {
+    return <div className={styles.warning}>{error}</div>;
+  }
+
+  if (!check) {
+    return <div className={styles.meta}>Checking where {client.name} saves finished downloads…</div>;
+  }
+
+  if (!check.reachable) {
+    return <div className={styles.warning}>{client.name} could not be reached: {check.message}</div>;
+  }
+
+  if (!check.categoryFound) {
+    return (
+      <div className={styles.warning}>
+        {client.name} has no category named “{check.category}” and no default folder. Create the category
+        in {client.name}, then come back to this step.
+      </div>
+    );
+  }
+
+  if (check.visible && check.writable) {
+    return (
+      <div className={styles.notice}>
+        Finished downloads: {client.name} saves category “{check.category}” to {check.remotePath}
+        {check.mapped ? `, which is ${check.localPath} in Gridironarr` : ''}. Gridironarr can read it.
+      </div>
+    );
+  }
+
+  if (check.visible) {
+    return (
+      <div className={styles.warning}>
+        {check.localPath} is visible but read-only, so finished games cannot be moved into your library.
+        Mount it read and write.
+      </div>
+    );
+  }
+
+  const options = (check.mounts || []).filter((m) => !m.readOnly);
+  const where = check.inContainer ?
+    <>That path is inside {client.name}&apos;s own container, and Gridironarr cannot see it</> :
+    <>Gridironarr cannot find that folder on this computer</>;
+
+  return (
+    <div className={styles.warning}>
+      <p style={{ marginTop: 0 }}>
+        {client.name} saves finished downloads for category “{check.category}” to <strong>{check.remotePath}</strong>.
+        {' '}{where}, so finished games could not be imported.
+      </p>
+      <p>
+        {check.inContainer ?
+          <>Which Gridironarr folder holds that same folder from your server? On Unraid this is the folder you
+            set as Completed downloads (normally /downloads), pointed at the same server folder {client.name} uses
+            for this category.</> :
+          <>Where does Gridironarr see that same folder? Enter its path here.</>}
+      </p>
+      <div className={styles.toolbar}>
+        {options.length ? (
+          <select className={styles.select} value={choice}
+            onChange={(e) => setChoice(e.target.value)}
+          >
+            <option value="">Choose a folder…</option>
+            {options.map((m) => <option key={m.path} value={m.path}>{m.path}</option>)}
+          </select>
+        ) : (
+          <input
+            className={styles.input}
+            value={choice}
+            placeholder="/downloads/complete"
+            onChange={(e) => setChoice(e.target.value)}
+          />
+        )}
+        <button type="button" className={styles.primary}
+          disabled={!choice.startsWith('/') || isSaving} onClick={map}
+        >
+          Use this folder
+        </button>
+      </div>
+      <p style={{ marginBottom: 0 }}>
+        {check.inContainer ? (
+          <>If none of these is right, map {client.name}&apos;s folder for this category into Gridironarr (Unraid:
+            Docker → Gridironarr → Edit → Completed downloads) or use a {client.name} category whose folder is
+            already mapped, then reopen this step.</>
+        ) : (
+          <>Or use a {client.name} category whose folder Gridironarr can already see.</>
+        )}
+      </p>
+    </div>
+  );
+}
+
+DownloadFolderCheck.propTypes = {
+  client: PropTypes.object.isRequired,
+  onResult: PropTypes.func.isRequired
+};
+
+function folderUsable(check) {
+  return Boolean(check && check.reachable && check.categoryFound && check.visible && check.writable);
+}
+
 // An empty folder is a valid fresh start; only block folders that cannot hold recordings.
 function libraryUsable(check) {
   return Boolean(check && check.exists && check.onMountedVolume && !check.readOnly);
@@ -405,6 +550,8 @@ function NflSetupWizard() {
   const [apiKey, setApiKey] = useState('');
   const [libraryPath, setLibraryPath] = useState('');
   const [libraryCheck, setLibraryCheck] = useState(null);
+  const [folderCheck, setFolderCheck] = useState(null);
+  const [clientRevision, setClientRevision] = useState(0);
   const [profileId, setProfileId] = useState('');
   const [client, setClient] = useState({ kind: 'Sabnzbd', host: '', port: '8080', apiKey: '', username: '', password: '', category: 'gridironarr' });
   const [indexer, setIndexer] = useState({ name: '', baseUrl: '', apiKey: '', nflBacklog: true });
@@ -476,10 +623,12 @@ function NflSetupWizard() {
     );
   }
 
+  const activeClient = state.clients.find(clientOn);
+
   const complete = [
     state.status.connected,
     state.seasons.length > 0,
-    state.clients.some(clientOn),
+    state.clients.some(clientOn) && folderUsable(folderCheck),
     state.indexers.some(indexerOn),
     state.notifications.some((n) => n.implementation === 'PlexServer'),
     state.seasons.some((s) => s.monitoredGames > 0)
@@ -503,8 +652,15 @@ function NflSetupWizard() {
       { host: client.host, port: Number(client.port), username: client.username, password: client.password, tvCategory: client.category };
     const name = client.kind === 'Sabnzbd' ? 'SABnzbd' : 'NZBGet';
 
-    return request('/downloadclient', 'POST', fromSchema(schemas, client.kind, values, { name, enable: true, priority: 1, tags: [], removeCompletedDownloads: true, removeFailedDownloads: true }));
-  }), 'Download client connected.');
+    const body = fromSchema(schemas, client.kind, values, { name, enable: true, priority: 1, tags: [], removeCompletedDownloads: true, removeFailedDownloads: true });
+    // Saving again (for example with another category) updates the client instead of adding a second one.
+    const existing = state.clients.find((c) => c.implementation === client.kind);
+    const save = existing ?
+      request(`/downloadclient/${existing.id}`, 'PUT', { ...existing, enable: true, fields: existing.fields.map((f) => (f.name in values ? { ...f, value: values[f.name] } : f)) }) :
+      request('/downloadclient', 'POST', body);
+
+    return save.then(() => setClientRevision((r) => r + 1));
+  }), 'Download client connected. Checking its finished downloads folder…', false);
 
   const saveIndexer = () => run(() => request('/indexer/schema').then((schemas) => {
     const values = { baseUrl: indexer.baseUrl.trim(), apiKey: indexer.apiKey.trim(), nflBacklog: indexer.nflBacklog };
@@ -677,7 +833,7 @@ function NflSetupWizard() {
               <TextInput
                 label="Category"
                 value={client.category}
-                help="Use a category only Gridironarr uses. Its completed folder must be mounted in this container at the same path the download client reports, or add a remote path mapping in Settings → Download Clients."
+                help="Use a category only Gridironarr uses. After saving, setup checks that Gridironarr can see the folder where this category's finished downloads go."
                 onChange={(v) => setClient({ ...client, category: v })}
               />
               <Actions
@@ -845,10 +1001,19 @@ function NflSetupWizard() {
                   </div>
                 </>
               )}
-              {requiredDone ? null : <p className={styles.meta}>Finish NFLMeta, Library, Download client and Indexers to complete setup.</p>}
+              {requiredDone ? null : <p className={styles.meta}>Finish NFLMeta, Library, Download client (including its finished downloads folder) and Indexers to complete setup.</p>}
             </>
           ) : null}
         </div>
+
+        {activeClient ? (
+          <div className={styles.panel} style={step === 2 || (step === 5 && !folderUsable(folderCheck)) ? undefined : { display: 'none' }}>
+            <div className={styles.panelTitle}>Finished downloads folder</div>
+            <DownloadFolderCheck key={`${activeClient.id}-${clientRevision}`} client={activeClient}
+              onResult={setFolderCheck}
+            />
+          </div>
+        ) : null}
       </PageContentBody>
     </PageContent>
   );

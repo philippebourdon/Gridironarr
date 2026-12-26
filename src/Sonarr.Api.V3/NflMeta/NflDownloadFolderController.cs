@@ -1,0 +1,84 @@
+using System;
+using System.Linq;
+using Microsoft.AspNetCore.Mvc;
+using NzbDrone.Common.Disk;
+using NzbDrone.Common.EnvironmentInfo;
+using NzbDrone.Core.Download;
+using NzbDrone.Core.MetadataSource.NflMeta;
+using NzbDrone.Core.RemotePathMappings;
+using Sonarr.Http;
+
+namespace Sonarr.Api.V3.NflMeta
+{
+    // Setup check: can Gridironarr see the folder where the download client
+    // puts finished games for its category? Without it every import fails.
+    [V3ApiController("nflmeta")]
+    public class NflDownloadFolderController : Controller
+    {
+        private readonly IDownloadClientFactory _downloadClientFactory;
+        private readonly IRemotePathMappingService _remotePathMappingService;
+        private readonly IDiskProvider _disk;
+        private readonly IAppFolderInfo _appFolderInfo;
+
+        public NflDownloadFolderController(IDownloadClientFactory downloadClientFactory,
+                                           IRemotePathMappingService remotePathMappingService,
+                                           IDiskProvider disk,
+                                           IAppFolderInfo appFolderInfo)
+        {
+            _downloadClientFactory = downloadClientFactory;
+            _remotePathMappingService = remotePathMappingService;
+            _disk = disk;
+            _appFolderInfo = appFolderInfo;
+        }
+
+        [HttpGet("downloadclient/{id:int}/check")]
+        public IActionResult Check(int id)
+        {
+            var definition = _downloadClientFactory.Find(id);
+            if (definition == null)
+            {
+                return NotFound(new { Message = "That download client no longer exists." });
+            }
+
+            var host = (string)definition.Settings.GetType().GetProperty("Host")?.GetValue(definition.Settings);
+            var category = (string)definition.Settings.GetType().GetProperty("TvCategory")?.GetValue(definition.Settings);
+            var inContainer = global::System.IO.File.Exists("/.dockerenv") || global::System.IO.File.Exists("/run/.containerenv");
+            var mounts = inContainer ? NflContainerMounts.Read(_appFolderInfo.AppDataFolder).Select(m => new { m.Path, m.ReadOnly }).ToList() : null;
+
+            DownloadClientInfo status;
+            try
+            {
+                status = _downloadClientFactory.GetInstance(definition).GetStatus();
+            }
+            catch (Exception ex)
+            {
+                return Ok(new { definition.Name, Host = host, Category = category, Reachable = false, Message = ex.Message, InContainer = inContainer, Mounts = mounts });
+            }
+
+            if (status.OutputRootFolders == null || status.OutputRootFolders.Count == 0)
+            {
+                return Ok(new { definition.Name, Host = host, Category = category, Reachable = true, CategoryFound = false, InContainer = inContainer, Mounts = mounts });
+            }
+
+            var local = status.OutputRootFolders[0];
+            var remote = _remotePathMappingService.RemapLocalToRemote(host, local);
+            var visible = local.IsValid && _disk.FolderExists(local.FullPath);
+
+            return Ok(new
+            {
+                definition.Name,
+                Host = host,
+                Category = category,
+                Reachable = true,
+                CategoryFound = true,
+                RemotePath = remote.FullPath,
+                LocalPath = local.FullPath,
+                Mapped = remote.FullPath != local.FullPath,
+                Visible = visible,
+                Writable = visible && _disk.FolderWritable(local.FullPath),
+                InContainer = inContainer,
+                Mounts = mounts
+            });
+        }
+    }
+}

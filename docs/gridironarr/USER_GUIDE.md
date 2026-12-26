@@ -14,7 +14,12 @@ On the first visit from your own network, create the owner account (see
    writes a volume marker and adds every published season, with no games
    selected.
 3. **Download client.** SABnzbd or NZBGet. Use a dedicated category such as
-   `gridironarr`.
+   `gridironarr`. After saving, setup asks the client where that category's
+   finished downloads go and checks that Gridironarr can see the folder. If
+   the client reports its own container path (for example `/Complete/gridironarr`),
+   choose the Gridironarr folder that holds the same server folder (on Unraid,
+   the Completed downloads folder, normally `/downloads`) and setup adds the
+   mapping. The step is not complete until the folder is usable.
 4. **Indexers.** One or more Newznab (Usenet) indexers. **Search for picked
    games** is on by default (see [Searching for picked games](#searching-for-picked-games)).
 5. **Plex (optional).** Gridironarr asks Plex to refresh after each import.
@@ -26,9 +31,8 @@ seasons, teams and weeks. Gridironarr finds and downloads picked games on its
 own, and you can also search for a game's releases yourself (see
 [Choosing a release yourself](#choosing-a-release-yourself)).
 
-Check that the download client's completed folder is visible to both
-applications. If the paths differ, set up a
-[remote path mapping](REMOTE_PATH_MAPPINGS.md).
+To change the mapping later, see
+[remote path mappings](REMOTE_PATH_MAPPINGS.md).
 
 ## Picking games
 
