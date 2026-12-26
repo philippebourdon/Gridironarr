@@ -16,6 +16,28 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
             MaxResponseContentBufferSize = 8 * 1024 * 1024
         };
 
+        // Fixed product tokens only. Never include hostnames or environment values.
+        internal static string UserAgent { get; } = GetUserAgent();
+
+        private static string GetUserAgent()
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                return "Gridironarr/0.1.1 (Windows)";
+            }
+
+            var platform = Environment.GetEnvironmentVariable("GRIDIRONARR_PLATFORM");
+            if (string.Equals(platform, "unraid", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(Environment.GetEnvironmentVariable("HOST_OS"), "Unraid", StringComparison.OrdinalIgnoreCase))
+            {
+                return "Gridironarr/0.1.1 (Unraid)";
+            }
+
+            return string.Equals(platform, "docker", StringComparison.OrdinalIgnoreCase)
+                ? "Gridironarr/0.1.1 (Docker)"
+                : "Gridironarr/0.1.1";
+        }
+
         public static string ReadKey()
         {
             var file = Environment.GetEnvironmentVariable("GRIDIRONARR_API_KEY_FILE");
@@ -38,6 +60,7 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, path);
             request.Headers.Add("X-NFLMeta-Key", key);
+            request.Headers.UserAgent.ParseAdd(UserAgent);
             using var response = Client.Send(request);
             response.EnsureSuccessStatusCode();
             using var body = new StreamReader(response.Content.ReadAsStream());

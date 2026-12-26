@@ -85,7 +85,7 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
                 using var request = new HttpRequestMessage(HttpMethod.Get, uri);
                 request.Headers.Add("X-NFLMeta-Key", apiKey.Trim());
                 request.Headers.Accept.ParseAdd("application/json");
-                request.Headers.UserAgent.ParseAdd("Gridironarr/0.1");
+                request.Headers.UserAgent.ParseAdd(NflScheduleClient.UserAgent);
                 using var response = Client.SendAsync(request).GetAwaiter().GetResult();
                 if (!response.IsSuccessStatusCode)
                 {
