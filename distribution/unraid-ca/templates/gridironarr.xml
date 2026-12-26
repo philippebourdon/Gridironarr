@@ -24,6 +24,7 @@ A free NFLMeta API key is required (https://nflmeta.org/sign-up). Usenet only: S
   <Requires>A free NFLMeta API key (https://nflmeta.org/sign-up), SABnzbd or NZBGet, and at least one Usenet (Newznab) indexer. The container runs as nobody:users (99:100), so the NFL library and downloads shares must be writable by that user. Optional: Plex Media Server, ideally with the NFLMeta for Plex agent (server 1.43.0 or newer).</Requires>
   <Changes>
 ### 2026-12-26
+- 0.1.1 identifies Unraid on existing NFLMeta catalog and schedule requests. No extra request or device identifier is needed.
 - First Community Applications release.
 - Setup wizard for the NFLMeta key, NFL library, SABnzbd or NZBGet category, indexers and Plex.
 - Pick seasons, teams, weeks or single games; nothing downloads until you pick.
