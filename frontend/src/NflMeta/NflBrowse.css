@@ -487,3 +487,14 @@
   color: var(--linkColor);
   cursor: pointer;
 }
+
+.renameSeason {
+  margin-top: 10px;
+}
+
+.renameExample {
+  margin-left: 12px;
+  color: var(--helpTextColor);
+  font-size: 12px;
+  word-break: break-all;
+}

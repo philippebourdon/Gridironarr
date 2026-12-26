@@ -436,6 +436,21 @@ def main():
         media = lab.api('episodefile/' + str(imported['episodeFileId']))
         assert media['mediaInfo']['resolution'] == '1280x720'
         subprocess.run(['ffmpeg', '-hide_banner', '-v', 'error', '-i', str(destination), '-f', 'null', '-'], check=True)
+        # Rename all: a misnamed recording is listed, then fixed on request.
+        assert lab.api('nflmeta/rename')['files'] == 0
+        misnamed = destination.with_name('steelers ravens 2025-12-07' + destination.suffix)
+        destination.rename(misnamed)
+        lab.command('RescanSeries', seriesId=series['id'])
+        preview = lab.api('nflmeta/rename')
+        assert preview['files'] == 1 and preview['seasons'][0]['year'] == 2025, preview
+        assert misnamed.exists() and not destination.exists(), 'Preview must not rename anything'
+        lab.command('RenameSeries', seriesIds=[s['seriesId'] for s in preview['seasons']])
+        assert destination.exists() and not misnamed.exists(), 'Rename all did not restore the canonical name'
+        assert digest(destination) == source_hash
+        assert lab.api('nflmeta/rename')['files'] == 0
+        imported = lab.api('episode/' + str(game['id']))  # The rescan recorded the misnamed file afresh.
+        assert imported['hasFile']
+        print('Rename all listed the misnamed recording and renamed it only when asked', flush=True)
         before = digest(destination)
         if options.automatic_import and not options.reliability:
             fixture.state['offer_upgrade'] = True

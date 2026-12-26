@@ -61,8 +61,32 @@ def main():
                 page.wait_for_timeout(1500)
                 expect(week_box).not_to_be_checked(timeout=10000)
                 assert not any(g['monitored'] for g in lab.api(f'nflmeta/browse/{year}')['weeks'][0]['games'])
+
+                # Manual release search must be reachable from the Sonarr-style
+                # views too (series page game rows and per-week action).
+                slug = next(s['titleSlug'] for s in lab.api('series') if s['year'] == year)
+                page.goto(f'{base}/series/{slug}')
+                week_search = page.locator('[title="Search your indexers for every game this week and choose releases"]').first
+                expect(week_search).to_be_visible(timeout=15000)
+                week_search.click()
+                expect(page.get_by_text('Interactive Search -').first).to_be_visible(timeout=10000)
+                page.get_by_role('button', name='Close').last.click()
+                if page.locator('[title="Interactive Search"]').count() == 0:
+                    page.locator('[class*="expandButton"]').first.click()
+                row_search = page.locator('td [title="Interactive Search"]').first
+                expect(row_search).to_be_visible(timeout=10000)
+                row_search.click()
+                expect(page.locator('[class*="selectedTab"]', has_text='Search')).to_be_visible(timeout=10000)
+                expect(page.get_by_text('No interactive indexer').first).to_be_visible(timeout=15000)
+                assert lab.api('queue')['totalRecords'] == 0
+
+                # Library-wide rename preview opens and renames nothing by itself.
+                page.goto(f'{base}/')
+                page.get_by_role('button', name='Rename all…').click()
+                expect(page.get_by_text('Every recording already follows your naming format.')).to_be_visible(timeout=15000)
+                page.screenshot(path=str(ROOT / '_temp/ga-audit/rename-all-panel.png'))
                 browser.close()
-            print('Season page single-game and week ticks persist.')
+            print('Season page single-game and week ticks persist; manual search opens from the series page.')
         finally:
             lab.stop()
             lab.log.close()

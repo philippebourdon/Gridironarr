@@ -1,6 +1,6 @@
 .episodeSearchCell {
   composes: cell from '~Components/Table/Cells/TableRowCell.css';
 
-  width: 70px;
+  width: 80px;
   white-space: nowrap;
 }

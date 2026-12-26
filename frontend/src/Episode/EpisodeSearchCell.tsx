@@ -4,6 +4,7 @@ import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import { EpisodeEntities } from 'Episode/useEpisode';
 import useModalOpenState from 'Helpers/Hooks/useModalOpenState';
 import { icons } from 'Helpers/Props';
+import translate from 'Utilities/String/translate';
 import EpisodeDetailsModal from './EpisodeDetailsModal';
 import styles from './EpisodeSearchCell.css';
 
@@ -15,7 +16,8 @@ interface EpisodeSearchCellProps {
   showOpenSeriesButton?: boolean;
 }
 
-// Gridironarr searches automatically, so this cell only opens game details.
+// Game details plus the owner-driven release search. There is no one-click
+// automatic search here; picked games are searched by the NFL backlog.
 function EpisodeSearchCell(props: EpisodeSearchCellProps) {
   const {
     episodeId,
@@ -27,6 +29,8 @@ function EpisodeSearchCell(props: EpisodeSearchCellProps) {
 
   const [isDetailsModalOpen, setDetailsModalOpen, setDetailsModalClosed] =
     useModalOpenState(false);
+  const [isSearchModalOpen, setSearchModalOpen, setSearchModalClosed] =
+    useModalOpenState(false);
 
   return (
     <TableRowCell className={styles.episodeSearchCell}>
@@ -34,6 +38,12 @@ function EpisodeSearchCell(props: EpisodeSearchCellProps) {
         name={icons.INFO}
         title="Game details"
         onPress={setDetailsModalOpen}
+      />
+
+      <IconButton
+        name={icons.INTERACTIVE}
+        title={translate('InteractiveSearch')}
+        onPress={setSearchModalOpen}
       />
 
       <EpisodeDetailsModal
@@ -45,6 +55,18 @@ function EpisodeSearchCell(props: EpisodeSearchCellProps) {
         selectedTab="details"
         showOpenSeriesButton={showOpenSeriesButton}
         onModalClose={setDetailsModalClosed}
+      />
+
+      <EpisodeDetailsModal
+        isOpen={isSearchModalOpen}
+        episodeId={episodeId}
+        episodeEntity={episodeEntity}
+        seriesId={seriesId}
+        episodeTitle={episodeTitle}
+        selectedTab="search"
+        startInteractiveSearch={true}
+        showOpenSeriesButton={showOpenSeriesButton}
+        onModalClose={setSearchModalClosed}
       />
     </TableRowCell>
   );

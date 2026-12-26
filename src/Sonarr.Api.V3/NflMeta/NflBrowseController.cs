@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
+using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MetadataSource.NflMeta;
 using NzbDrone.Core.MetadataSource.NflMeta.Monitoring;
 using NzbDrone.Core.Tv;
@@ -17,14 +18,38 @@ namespace Sonarr.Api.V3.NflMeta
         private readonly ISeriesService _seriesService;
         private readonly IEpisodeService _episodeService;
         private readonly INflMonitoringService _monitoring;
+        private readonly IRenameEpisodeFileService _renameService;
 
         public NflBrowseController(ISeriesService seriesService,
                                    IEpisodeService episodeService,
-                                   INflMonitoringService monitoring)
+                                   INflMonitoringService monitoring,
+                                   IRenameEpisodeFileService renameService)
         {
             _seriesService = seriesService;
             _episodeService = episodeService;
             _monitoring = monitoring;
+            _renameService = renameService;
+        }
+
+        // Library-wide rename preview. Only lists what would change; renaming
+        // happens when the owner confirms (RenameSeries command).
+        [HttpGet("rename")]
+        public IActionResult RenamePreview()
+        {
+            var seasons = NflSeasons()
+                .Select(season => new { Season = season, Files = _renameService.GetRenamePreviews(season.Id) })
+                .Where(s => s.Files.Count > 0)
+                .OrderByDescending(s => NflMonitoringService.Year(s.Season))
+                .Select(s => new
+                {
+                    SeriesId = s.Season.Id,
+                    Year = NflMonitoringService.Year(s.Season),
+                    Files = s.Files.Count,
+                    Examples = s.Files.Take(3).Select(f => new { f.ExistingPath, f.NewPath }).ToList()
+                })
+                .ToList();
+
+            return Ok(new { Files = seasons.Sum(s => s.Files), Seasons = seasons });
         }
 
         [HttpGet("browse")]

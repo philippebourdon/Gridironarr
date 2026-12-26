@@ -18,6 +18,7 @@ import InteractiveImportModal from 'InteractiveImport/InteractiveImportModal';
 import OrganizePreviewModalConnector from 'Organize/OrganizePreviewModalConnector';
 import formatNflWeek from 'Season/formatNflWeek';
 import SeriesHistoryModal from 'Series/History/SeriesHistoryModal';
+import SeasonInteractiveSearchModal from 'Series/Search/SeasonInteractiveSearchModal';
 import isAfter from 'Utilities/Date/isAfter';
 import isBefore from 'Utilities/Date/isBefore';
 import formatBytes from 'Utilities/Number/formatBytes';
@@ -237,7 +238,8 @@ class SeriesDetailsSeason extends Component {
     const {
       isOrganizeModalOpen,
       isManageEpisodesOpen,
-      isHistoryModalOpen
+      isHistoryModalOpen,
+      isInteractiveSearchModalOpen
     } = this.state;
 
     const defaultTitle = seasonNumber === 0 ? translate('Specials') : translate('SeasonNumberToken', { seasonNumber });
@@ -346,6 +348,17 @@ class SeriesDetailsSeason extends Component {
                 </MenuButton>
 
                 <MenuContent className={styles.actionsMenuContent}>
+                  <MenuItem
+                    onPress={this.onInteractiveSearchPress}
+                    isDisabled={!totalEpisodeCount}
+                  >
+                    <Icon
+                      className={styles.actionMenuIcon}
+                      name={icons.INTERACTIVE}
+                    />
+
+                    {translate('InteractiveSearch')}
+                  </MenuItem>
 
                   <MenuItem
                     onPress={this.onOrganizePress}
@@ -386,6 +399,14 @@ class SeriesDetailsSeason extends Component {
               </Menu> :
 
               <div className={styles.actions}>
+                <IconButton
+                  className={styles.actionButton}
+                  name={icons.INTERACTIVE}
+                  title={translate('InteractiveSearchWeek')}
+                  size={24}
+                  isDisabled={!totalEpisodeCount}
+                  onPress={this.onInteractiveSearchPress}
+                />
 
                 <IconButton
                   className={styles.actionButton}
@@ -492,6 +513,13 @@ class SeriesDetailsSeason extends Component {
           seriesId={seriesId}
           seasonNumber={seasonNumber}
           onModalClose={this.onHistoryModalClose}
+        />
+
+        <SeasonInteractiveSearchModal
+          isOpen={isInteractiveSearchModalOpen}
+          seriesId={seriesId}
+          seasonNumber={seasonNumber}
+          onModalClose={this.onInteractiveSearchModalClose}
         />
 
       </div>

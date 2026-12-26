@@ -51,6 +51,8 @@ function NflSeasonsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [setup, setSetup] = useState(null);
+  const [renamePreview, setRenamePreview] = useState(null);
+  const [isRenaming, setIsRenaming] = useState(false);
 
   const load = useCallback(() => {
     return Promise.all([
@@ -122,6 +124,44 @@ function NflSeasonsPage() {
   const removeRule = useCallback((id) => {
     save(request(`/nflmeta/rules/${id}`, 'DELETE'));
   }, [save]);
+
+  const previewRenameAll = useCallback(() => {
+    setError(null);
+    setRenamePreview({ isLoading: true });
+    request('/nflmeta/rename')
+      .done(setRenamePreview)
+      .fail((xhr) => {
+        setRenamePreview(null);
+        setError(errorMessage(xhr, 'The rename preview could not be loaded.'));
+      });
+  }, []);
+
+  const renameAll = useCallback(() => {
+    const seriesIds = renamePreview.seasons.map((s) => s.seriesId);
+    setIsRenaming(true);
+    setError(null);
+
+    const waitFor = (id) => new Promise((resolve, reject) => {
+      const poll = () => request(`/command/${id}`)
+        .done((command) => {
+          if (command.status === 'completed') {
+            resolve();
+          } else if (command.status === 'failed' || command.status === 'aborted' || command.status === 'cancelled') {
+            reject({ responseJSON: { message: command.exception || command.message || 'Renaming did not finish. Check System → Logs.' } });
+          } else {
+            setTimeout(poll, 1000);
+          }
+        })
+        .fail(reject);
+      poll();
+    });
+
+    request('/command', 'POST', { name: 'RenameSeries', seriesIds })
+      .then((command) => waitFor(command.id))
+      .then(() => request('/nflmeta/rename').done(setRenamePreview))
+      .catch((xhr) => setError(errorMessage(xhr, 'Renaming could not be started.')))
+      .finally(() => setIsRenaming(false));
+  }, [renamePreview]);
 
   const gameRules = rules.filter((r) => r.kind === 'game');
   const scopeRules = rules.filter((r) => r.kind !== 'game');
@@ -266,7 +306,69 @@ function NflSeasonsPage() {
           >
             Select shown years
           </button>
+          <button
+            type="button"
+            className={styles.button}
+            title="Show every recording whose name doesn't match your naming format"
+            disabled={isRenaming || (renamePreview && renamePreview.isLoading)}
+            onClick={previewRenameAll}
+          >
+            Rename all…
+          </button>
         </div>
+
+        {renamePreview ? (
+          <div className={styles.panel}>
+            <div className={styles.panelTitle}>Rename all recordings</div>
+            {renamePreview.isLoading ? (
+              <div className={styles.meta}>Checking every season…</div>
+            ) : null}
+            {!renamePreview.isLoading && renamePreview.files === 0 ? (
+              <div className={styles.meta}>Every recording already follows your naming format.</div>
+            ) : null}
+            {!renamePreview.isLoading && renamePreview.files > 0 ? (
+              <>
+                <div className={styles.meta}>
+                  {renamePreview.files} {renamePreview.files === 1 ? 'recording' : 'recordings'} in{' '}
+                  {renamePreview.seasons.length} {renamePreview.seasons.length === 1 ? 'season' : 'seasons'} will be
+                  renamed to match Settings → Media Management. Files stay in your library; only names and season
+                  folders change.
+                </div>
+                {renamePreview.seasons.map((season) => (
+                  <div key={season.seriesId} className={styles.renameSeason}>
+                    <strong>{season.year}</strong>: {season.files} {season.files === 1 ? 'file' : 'files'}
+                    {season.examples.map((example) => (
+                      <div key={example.existingPath} className={styles.renameExample}>
+                        {example.existingPath} → {example.newPath}
+                      </div>
+                    ))}
+                    {season.files > season.examples.length ? (
+                      <div className={styles.renameExample}>
+                        <Link to={`/series/${seasons.find((s) => s.seriesId === season.seriesId)?.titleSlug || ''}`}>
+                          See all {season.files} in NFL {season.year} (Preview Rename)
+                        </Link>
+                      </div>
+                    ) : null}
+                  </div>
+                ))}
+              </>
+            ) : null}
+            <div className={styles.chips}>
+              {!renamePreview.isLoading && renamePreview.files > 0 ? (
+                <button type="button" className={styles.primary}
+                  disabled={isRenaming} onClick={renameAll}
+                >
+                  {isRenaming ? 'Renaming…' : `Rename ${renamePreview.files} ${renamePreview.files === 1 ? 'file' : 'files'}`}
+                </button>
+              ) : null}
+              <button type="button" className={styles.button}
+                disabled={isRenaming} onClick={() => setRenamePreview(null)}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        ) : null}
 
         {isLoading ? <div className={styles.meta}>Loading seasons…</div> : null}
 

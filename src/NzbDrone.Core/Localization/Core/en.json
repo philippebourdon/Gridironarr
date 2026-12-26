@@ -1062,6 +1062,7 @@
   "InteractiveSearchModalHeader": "Interactive Search",
   "InteractiveSearchModalHeaderSeason": "Interactive Search - {season}",
   "InteractiveSearchResultsSeriesFailedErrorMessage": "Search failed because its {message}. Try refreshing the series info and verify the necessary information is present before searching again.",
+  "InteractiveSearchWeek": "Search your indexers for every game this week and choose releases",
   "InteractiveSearchSeason": "Interactive search for all episodes in this season",
   "Interval": "Interval",
   "InvalidFormat": "Invalid Format",

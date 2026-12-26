@@ -42,6 +42,8 @@ interface CssExports {
   'panelTitle': string;
   'primary': string;
   'primaryLink': string;
+  'renameExample': string;
+  'renameSeason': string;
   'select': string;
   'setupBanner': string;
   'sources': string;

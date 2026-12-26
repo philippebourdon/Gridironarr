@@ -71,7 +71,11 @@ December 25 is searched as `NFL 2026.12.24`.
 ## Choosing a release yourself
 
 On a season's **Pick weeks and games** page, open a week and choose **Search**
-on a game that has aired. Gridironarr asks each indexer with **Enable
+on a game that has aired. In the season view (open a season card's year or
+**NFL Seasons → NFL YYYY**), each game row has a person icon next to the
+details icon, the game details window has a **Search** tab, and each week
+header has a person icon that searches every game in that week. Wanted Games
+rows have the same icon. Gridironarr asks each indexer with **Enable
 Interactive Search** turned on for that game and lists only releases that name
 both teams and the game date, with any rejection reasons. Choose one to send
 it to SABnzbd or NZBGet. Searching does not grab anything by itself, and it
@@ -164,6 +168,10 @@ files on its own. Open the season and choose **Preview Rename** to review the
 new names, for example `Season 14/NFL 2025 - S14E07 - 2025-12-07 - PIT at BAL.mkv`,
 then apply them. Preview Rename is unavailable on a season with no recognized
 recordings.
+
+To fix the whole library at once, choose **Rename all…** on the NFL Seasons
+page. It lists how many recordings in each season would be renamed, with a few
+examples, and changes nothing until you choose **Rename N files**.
 
 A name without the game date, such as `Week 14 - Steelers at Ravens.mkv`, or a
 file outside the `NFL YYYY` folders is not recognized. Rename or move it by
