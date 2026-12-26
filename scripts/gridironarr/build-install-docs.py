@@ -3,9 +3,15 @@
 
 Output: docs/install/html/*.html, sharing docs/install/images and assets.
 Suitable for GitHub Pages (serve the repository's /docs folder) or opening the
-files locally. Requires python-markdown 3.x (pip install markdown)."""
+files locally. Requires python-markdown 3.x (pip install markdown).
+
+--site DIR writes a self-contained copy (pages, images/ and assets/ side by
+side) for hosting elsewhere, for example NFLMeta's /gridironarr/install/.
+--noindex adds a robots noindex tag."""
+import argparse
 import html
 import re
+import shutil
 from pathlib import Path
 
 import markdown
@@ -42,6 +48,7 @@ nav.side li a{display:block;padding:8px 10px;border-radius:6px;color:#e4ebe7;tex
 nav.side li a:hover{background:rgba(255,255,255,.08)}
 nav.side li a.on{background:var(--accent);color:#fff}
 nav.side .toc{margin:4px 0 8px 14px;border-left:1px solid rgba(255,255,255,.15)}
+nav.side .home{margin:22px 0 0 8px;font-size:14px}nav.side .home a{color:#9fe0bf;text-decoration:none}
 nav.side .toc a{font-size:13.5px;padding:4px 10px;color:#b9cbc2}
 main{flex:1;min-width:0;padding:40px 48px 80px}
 article{max-width:920px;margin:0 auto;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:36px 44px}
@@ -80,6 +87,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')z.classList.remove('
 """
 
 
+PREFIX = '../'
+SOURCE_LINKS = True
+ROBOTS = ''
+HOME = ''
+
+
 def rewrite_links(text):
     def repl(match):
         target = match.group(2)
@@ -87,7 +100,7 @@ def rewrite_links(text):
         if page in LINKS:
             return f'{match.group(1)}({LINKS[page]}{"#" + anchor if anchor else ""})'
         if page.startswith('images/'):
-            return f'{match.group(1)}(../{target})'
+            return f'{match.group(1)}({PREFIX}{target})'
         if page.startswith('../'):
             # Other repository docs: link to GitHub.
             return f'{match.group(1)}(https://github.com/philippebourdon/Gridironarr/blob/gridironarr/docs/install/{target})'
@@ -126,6 +139,23 @@ def figures(body):
 
 
 def main():
+    global OUT, PREFIX, SOURCE_LINKS, ROBOTS, HOME
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--site', type=Path, help='write a self-contained copy to this folder')
+    parser.add_argument('--noindex', action='store_true')
+    parser.add_argument('--home-url', help='link back to the hosting site, for example /gridironarr')
+    parser.add_argument('--home-label', default='Back to the site')
+    args = parser.parse_args()
+    if args.site:
+        OUT, PREFIX, SOURCE_LINKS = args.site.resolve(), '', False
+        OUT.mkdir(parents=True, exist_ok=True)
+        for sub in ('images', 'assets'):
+            shutil.rmtree(OUT / sub, ignore_errors=True)
+            shutil.copytree(SRC / sub, OUT / sub)
+    if args.noindex:
+        ROBOTS = '<meta name="robots" content="noindex">\n'
+    if args.home_url:
+        HOME = f'<p class="home"><a href="{html.escape(args.home_url)}">← {html.escape(args.home_label)}</a></p>'
     OUT.mkdir(exist_ok=True)
     for index, (src, out, title) in enumerate(PAGES):
         md = markdown.Markdown(extensions=['tables', 'fenced_code', 'toc', 'attr_list', 'sane_lists'],
@@ -147,26 +177,29 @@ def main():
         pager += f'<a href="{prev[1]}">← {html.escape(prev[2])}</a>' if prev else '<span></span>'
         pager += f'<a href="{nxt[1]}">{html.escape(nxt[2])} →</a>' if nxt else '<span></span>'
         pager += '</div>'
+        source = (f'<p class="edit">Source: <a href="https://github.com/philippebourdon/Gridironarr/blob/gridironarr/docs/install/{src}">'
+                  f'docs/install/{src}</a></p>') if SOURCE_LINKS else ''
         page = f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)} · Gridironarr install guide</title>
-<link rel="icon" href="../assets/favicon.png">
+{ROBOTS}<link rel="icon" href="{PREFIX}assets/favicon.png">
 <style>{CSS}</style>
 </head>
 <body>
 <div class="layout">
 <nav class="side">
-<a href="index.html"><img src="../assets/logo-white.png" alt="Gridironarr"></a>
+<a href="index.html"><img src="{PREFIX}assets/logo-white.png" alt="Gridironarr"></a>
 <p class="tag">Install guide</p>
 <ol>{''.join(nav)}</ol>
+{HOME}
 </nav>
 <main><article>
 {body}
 {pager}
-<p class="edit">Source: <a href="https://github.com/philippebourdon/Gridironarr/blob/gridironarr/docs/install/{src}">docs/install/{src}</a></p>
+{source}
 </article></main>
 </div>
 {ZOOM_JS}
