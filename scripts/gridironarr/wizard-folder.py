@@ -22,12 +22,12 @@ with tempfile.TemporaryDirectory(dir=ROOT / '_temp/gridironarr-lab') as work:
             b = p.chromium.launch(); page = b.new_page(viewport={'width': 1280, 'height': 1100})
             page.goto(f'http://127.0.0.1:{lab.port}/setup')
             page.get_by_role('button', name='Download client').first.click()
-            expect(page.get_by_text('could not be imported')).to_be_visible(timeout=15000)
+            expect(page.get_by_label('Local finished downloads folder')).to_be_visible(timeout=15000)
             assert page.get_by_role('button', name='Next').count() == 0, 'Step must not be complete with an unseen folder'
             page.screenshot(path=str(ROOT / '_temp/ga-audit/wizard-folder-missing.png'), full_page=True)
             page.get_by_placeholder('/downloads/complete/gridironarr').fill(str(downloads))
             page.get_by_role('button', name='Use this folder').click()
-            expect(page.get_by_text('Gridironarr can read it')).to_be_visible(timeout=15000)
+            expect(page.get_by_text('Add your Usenet indexers')).to_be_visible(timeout=15000)
             page.screenshot(path=str(ROOT / '_temp/ga-audit/wizard-folder-ok.png'), full_page=True)
             mappings = lab.api('remotepathmapping')
             assert [(m['remotePath'], m['localPath']) for m in mappings] == [('/Complete/', str(downloads) + '/')], mappings
@@ -43,7 +43,7 @@ with tempfile.TemporaryDirectory(dir=ROOT / '_temp/gridironarr-lab') as work:
             page.reload(); page.get_by_role('button', name='Download client').first.click()
             expect(page.get_by_placeholder('192.168.1.10').first).to_have_value('127.0.0.1', timeout=15000)
             page.get_by_role('button', name='Test and save').click()
-            expect(page.get_by_text('Gridironarr can read it')).to_be_visible(timeout=15000)
+            expect(page.get_by_text('Add your Usenet indexers')).to_be_visible(timeout=15000)
             saved = lab.api('downloadclient')
             assert len(saved) == 1, saved
             fields = {f['name']: f.get('value') for f in saved[0]['fields']}

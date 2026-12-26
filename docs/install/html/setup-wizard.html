@@ -161,7 +161,9 @@ The result appears under <strong>Finished downloads folder</strong>.</p>
 <h3 id="the-folder-is-reachable">The folder is reachable</h3>
 <figure><img loading="lazy" alt="Finished downloads folder check: SABnzbd saves category gridironarr to /downloads/complete/gridironarr; the folder does not exist yet, SABnzbd creates it with the first download, and Gridironarr can reach it" src="../images/07-setup-download-folder-ok.png" /><figcaption>Finished downloads folder check: SABnzbd saves category gridironarr to /downloads/complete/gridironarr; the folder does not exist yet, SABnzbd creates it with the first download, and Gridironarr can reach it</figcaption></figure>
 <p>A green message means the paths line up. "The folder does not exist yet" is
-normal before the first download. Choose <strong>Next</strong>.</p>
+normal before the first download. In Windows Preview 6, setup opens <strong>Indexers</strong>
+automatically once all enabled download clients have usable folders. You can
+return to <strong>Download client</strong> to review or change settings.</p>
 <h3 id="the-folder-is-not-visible">The folder is not visible</h3>
 <p>If the client and Gridironarr see the folder under different paths, the step
 shows an orange message and stays unfinished:</p>
@@ -174,7 +176,7 @@ Gridironarr's <code>/downloads/gridironarr</code>.</p>
 <li>Check that the suggestion is the same folder on your server, or type the
     right path.</li>
 <li>Choose <strong>Use this folder</strong>. Gridironarr saves a remote path mapping and
-    checks again.</li>
+    checks again. When the check succeeds, setup opens <strong>Indexers</strong>.</li>
 </ol>
 <figure><img loading="lazy" alt="Finished downloads folder check after mapping: /downloads/complete/gridironarr/ is /downloads/gridironarr/ in Gridironarr, and Gridironarr can read it" src="../images/08b-setup-download-folder-mapped.png" /><figcaption>Finished downloads folder check after mapping: /downloads/complete/gridironarr/ is /downloads/gridironarr/ in Gridironarr, and Gridironarr can read it</figcaption></figure>
 <p>If there is no suggestion, the folder is not mounted into Gridironarr at all.
@@ -206,11 +208,29 @@ Choose <strong>Skip</strong> if you do not use Plex or want to do this later.</p
 <ol>
 <li><strong>Plex host:</strong> the Plex server's IP address.</li>
 <li><strong>Port:</strong> usually <code>32400</code>.</li>
-<li><strong>Plex token:</strong> see Plex's article
-    <a href="https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/">Finding an authentication token</a>.
-    You can also sign in with Plex under <strong>Settings → Plex</strong> instead.</li>
+<li><strong>Plex token</strong> — use the steps below, or skip this step and authorize
+    Gridironarr through <strong>Settings → Plex</strong> for ongoing access.</li>
 <li>Choose <strong>Test and save</strong>.</li>
 </ol>
+<h3 id="find-your-plex-token-on-any-server">Find your Plex token on any server</h3>
+<p>Use a desktop browser even if Plex Media Server runs on Windows, macOS,
+Linux, Docker, Unraid or another NAS. You do not need access to its files.</p>
+<ol>
+<li>Open <a href="https://app.plex.tv/desktop/">Plex Web</a> and sign in as the server owner.</li>
+<li>Select the server you want Gridironarr to refresh. Open a movie or a
+    single episode in one of its libraries. Any local library works, even if
+    the NFL library is empty.</li>
+<li>Open <strong>More (…) → Get Info</strong>, then choose <strong>View XML</strong> in the media
+    information window.</li>
+<li>In the new tab's address bar, find <code>X-Plex-Token=</code>. Copy the characters
+    after the equals sign up to the next <code>&amp;</code> or the end of the address.</li>
+<li>Paste just that value into <strong>Plex token</strong> in Gridironarr.</li>
+</ol>
+<p>Treat the token like a password. Keep the full URL, XML and screenshots
+out of support posts. <a href="https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/">Plex explains that this token is temporary</a>.
+If the server has no media, the token is missing, or it expires, use
+<strong>Settings → Plex</strong> in Gridironarr to sign in with Plex instead.</p>
+<h3 id="confirm-your-plex-library">Confirm your Plex library</h3>
 <p>Gridironarr then checks which Plex library uses your NFL folder. Plex usually
 sees it under its own path, such as <code>/tv/NFL</code>, so the first check often asks:</p>
 <figure><img loading="lazy" alt="Plex check: No Plex TV library uses /library. Which Plex library holds your NFL games? with NFL Games (/tv/NFL) chosen and a Use this library button" src="../images/10b-setup-plex-library.png" /><figcaption>Plex check: No Plex TV library uses /library. Which Plex library holds your NFL games? with NFL Games (/tv/NFL) chosen and a Use this library button</figcaption></figure>

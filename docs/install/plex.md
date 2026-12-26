@@ -1,5 +1,7 @@
 # Use NFLMeta for Plex
 
+For automatic library refreshes after imports, see [Find your Plex token on any server](setup-wizard.md#find-your-plex-token-on-any-server). The metadata agent below uses your NFLMeta API key.
+
 Gridironarr records and files your games. **NFLMeta for Plex** makes them look
 like football inside Plex: season posters, week and playoff artwork, matchup
 titles, final scores, game recaps, and player and coach details. Use the two

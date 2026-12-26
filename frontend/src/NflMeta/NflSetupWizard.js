@@ -395,7 +395,7 @@ LibraryCheck.propTypes = {
 // After a download client is connected, confirm Gridironarr can see the folder
 // where that client puts finished games for its category. If not, offer to map
 // it to one of the folders mounted into this container.
-function DownloadFolderCheck({ client, onResult }) {
+function DownloadFolderCheck({ client, onResult, onRetry }) {
   const windows = useSelector((state) => state.system.status.item?.isWindows);
   const [check, setCheck] = useState(null);
   const [choice, setChoice] = useState('');
@@ -403,12 +403,17 @@ function DownloadFolderCheck({ client, onResult }) {
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState(null);
 
+  const mounted = useRef(false);
+
   const load = useCallback(async() => {
     setError(null);
     setCheck(null);
     onResult(client.id, null);
     try {
       const result = await request(`/nflmeta/downloadclient/${client.id}/check`);
+      if (!mounted.current) {
+        return;
+      }
       setCheck(result);
       setChoice((result.mapped && result.localPath) || result.candidates?.[0] || '');
       setEditing(false);
@@ -419,7 +424,11 @@ function DownloadFolderCheck({ client, onResult }) {
   }, [client.id, onResult]);
 
   useEffect(() => {
+    mounted.current = true;
     load();
+    return () => {
+      mounted.current = false;
+    };
   }, [load]);
 
   const map = async() => {
@@ -438,6 +447,7 @@ function DownloadFolderCheck({ client, onResult }) {
         }
         await request('/remotepathmapping', 'POST', { host: check.host, remotePath: trailing(check.remotePath), localPath });
       }
+      onRetry();
       await load();
     } catch (xhr) {
       setError(xhr instanceof Error ? xhr.message : setupErrorMessage(xhr, 'The folder mapping could not be saved.'));
@@ -446,9 +456,14 @@ function DownloadFolderCheck({ client, onResult }) {
     }
   };
 
+  const recheck = () => {
+    onRetry();
+    load();
+  };
+
   const retry = (
     <button type="button" className={styles.button}
-      disabled={isSaving} onClick={load}
+      disabled={isSaving} onClick={recheck}
     >
       Check again
     </button>
@@ -565,6 +580,7 @@ function DownloadFolderCheck({ client, onResult }) {
 }
 
 DownloadFolderCheck.propTypes = {
+  onRetry: PropTypes.func.isRequired,
   client: PropTypes.object.isRequired,
   onResult: PropTypes.func.isRequired
 };
@@ -698,6 +714,7 @@ function NflSetupWizard() {
   const [folderChecks, setFolderChecks] = useState({});
   const onFolderResult = useCallback((id, result) => setFolderChecks((current) => ({ ...current, [id]: result })), []);
   const [clientAttempt, setClientAttempt] = useState(null);
+  const advanceClient = useRef(null);
   const [testedClient, setTestedClient] = useState(null);
   const [clientRevision, setClientRevision] = useState(0);
   const [profileId, setProfileId] = useState('');
@@ -781,6 +798,27 @@ function NflSetupWizard() {
       .finally(() => setBusy(false));
   }, [load]);
 
+  const clientConfirmation = client.kind === 'Sabnzbd' ? 'SABnzbd API key verified. Connection saved. ' : 'NZBGet credentials verified. Connection saved. ';
+
+  // Every enabled client must deliver to a folder Gridironarr can see, including
+  // clients added under Settings → Download Clients.
+  const activeClients = state ? state.clients.filter(clientOn) : [];
+  const foldersUsable = activeClients.length > 0 && activeClients.every((c) => folderUsable(folderChecks[c.id]));
+
+  useEffect(() => {
+    if (step === 2 && advanceClient.current === client && !busy && !error && foldersUsable) {
+      advanceClient.current = null;
+      setStep(3);
+      setNotice(
+        <>
+          <span className={styles.stepDone}>✓</span>{' '}
+          {testedClient === client ? clientConfirmation : null}
+          Finished downloads folder verified.
+        </>
+      );
+    }
+  }, [step, client, busy, error, foldersUsable, testedClient, clientConfirmation]);
+
   if (!state) {
     return (
       <PageContent title="Set up Gridironarr">
@@ -790,11 +828,6 @@ function NflSetupWizard() {
       </PageContent>
     );
   }
-
-  // Every enabled client must deliver to a folder Gridironarr can see, including
-  // clients added under Settings → Download Clients.
-  const activeClients = state.clients.filter(clientOn);
-  const foldersUsable = activeClients.length > 0 && activeClients.every((c) => folderUsable(folderChecks[c.id]));
 
   const complete = [
     state.status.connected,
@@ -818,6 +851,7 @@ function NflSetupWizard() {
   }, 'Library confirmed and seasons synced. Nothing is monitored yet.');
 
   const saveClient = () => run(() => {
+    advanceClient.current = client;
     setClientAttempt(client);
     setTestedClient(null);
     return request('/downloadclient/schema').then(async(schemas) => {
@@ -840,6 +874,7 @@ function NflSetupWizard() {
         await request('/downloadclient', 'POST', body);
       }
 
+      setFolderChecks({});
       setTestedClient(client);
       setClientRevision((r) => r + 1);
     });
@@ -857,7 +892,17 @@ function NflSetupWizard() {
     return request('/notification?forceSave=true', 'POST', fromSchema(schemas, 'PlexServer', values, { name: 'Plex', onDownload: true, onUpgrade: true, onRename: true, onEpisodeFileDelete: true, onEpisodeFileDeleteForUpgrade: true, tags: [] }));
   }), 'Plex connected. New games will trigger a library refresh.');
 
-  const next = (i) => () => setStep(i);
+  const next = (i) => () => {
+    advanceClient.current = null;
+    setNotice(null);
+    setStep(i);
+  };
+
+  const retryFolder = () => {
+    if (step === 2 && (!clientAttempt || testedClient === client)) {
+      advanceClient.current = client;
+    }
+  };
 
   return (
     <PageContent title="Set up Gridironarr">
@@ -1109,6 +1154,24 @@ function NflSetupWizard() {
                     value={plex.port}
                     onChange={(v) => setPlex({ ...plex, port: v })}
                   />
+                  <details className={styles.meta}>
+                    <summary>Where do I find my Plex token?</summary>
+                    <p>
+                      Use Plex Web in a desktop browser for any server, including Windows, macOS, Linux, Docker and NAS.
+                      Sign in as the server owner at{' '}
+                      <a href="https://app.plex.tv/desktop/" target="_blank"
+                        rel="noreferrer"
+                      >
+                        Plex Web
+                      </a>.
+                    </p>
+                    <ol>
+                      <li>Open a movie or episode from your server. Choose More (…) → Get Info → View XML.</li>
+                      <li>In the new tab’s address bar, copy only the value after <code>X-Plex-Token=</code> up to the next &amp; or the end.</li>
+                      <li>Paste it below. Keep the token and full URL private.</li>
+                    </ol>
+                    <p>This token can expire. For ongoing use, sign in through <Link to="/settings/connect">Settings → Plex</Link>.</p>
+                  </details>
                   <TextInput
                     label="Plex token"
                     secret={true}
@@ -1209,6 +1272,7 @@ function NflSetupWizard() {
             {activeClients.map((c) => (
               <DownloadFolderCheck key={`${c.id}-${clientRevision}`} client={c}
                 onResult={onFolderResult}
+                onRetry={retryFolder}
               />
             ))}
           </div>

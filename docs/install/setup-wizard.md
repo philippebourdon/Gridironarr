@@ -91,7 +91,9 @@ The result appears under **Finished downloads folder**.
 ![Finished downloads folder check: SABnzbd saves category gridironarr to /downloads/complete/gridironarr; the folder does not exist yet, SABnzbd creates it with the first download, and Gridironarr can reach it](images/07-setup-download-folder-ok.png)
 
 A green message means the paths line up. "The folder does not exist yet" is
-normal before the first download. Choose **Next**.
+normal before the first download. In Windows Preview 6, setup opens **Indexers**
+automatically once all enabled download clients have usable folders. You can
+return to **Download client** to review or change settings.
 
 ### The folder is not visible
 
@@ -108,7 +110,7 @@ Gridironarr's `/downloads/gridironarr`.
 1. Check that the suggestion is the same folder on your server, or type the
    right path.
 2. Choose **Use this folder**. Gridironarr saves a remote path mapping and
-   checks again.
+   checks again. When the check succeeds, setup opens **Indexers**.
 
 ![Finished downloads folder check after mapping: /downloads/complete/gridironarr/ is /downloads/gridironarr/ in Gridironarr, and Gridironarr can read it](images/08b-setup-download-folder-mapped.png)
 
@@ -149,10 +151,31 @@ Choose **Skip** if you do not use Plex or want to do this later.
 
 1. **Plex host:** the Plex server's IP address.
 2. **Port:** usually `32400`.
-3. **Plex token:** see Plex's article
-   [Finding an authentication token](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/).
-   You can also sign in with Plex under **Settings → Plex** instead.
+3. **Plex token** — use the steps below, or skip this step and authorize
+   Gridironarr through **Settings → Plex** for ongoing access.
 4. Choose **Test and save**.
+
+### Find your Plex token on any server
+
+Use a desktop browser even if Plex Media Server runs on Windows, macOS,
+Linux, Docker, Unraid or another NAS. You do not need access to its files.
+
+1. Open [Plex Web](https://app.plex.tv/desktop/) and sign in as the server owner.
+2. Select the server you want Gridironarr to refresh. Open a movie or a
+   single episode in one of its libraries. Any local library works, even if
+   the NFL library is empty.
+3. Open **More (…) → Get Info**, then choose **View XML** in the media
+   information window.
+4. In the new tab's address bar, find `X-Plex-Token=`. Copy the characters
+   after the equals sign up to the next `&` or the end of the address.
+5. Paste just that value into **Plex token** in Gridironarr.
+
+Treat the token like a password. Keep the full URL, XML and screenshots
+out of support posts. [Plex explains that this token is temporary](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/).
+If the server has no media, the token is missing, or it expires, use
+**Settings → Plex** in Gridironarr to sign in with Plex instead.
+
+### Confirm your Plex library
 
 Gridironarr then checks which Plex library uses your NFL folder. Plex usually
 sees it under its own path, such as `/tv/NFL`, so the first check often asks:
