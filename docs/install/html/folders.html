@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the folders fit together · Gridironarr install guide</title>
+<link rel="icon" href="../assets/favicon.png">
+<style>
+:root{--bg:#f5f7fa;--panel:#fff;--text:#1f2933;--muted:#52606d;--border:#dde3ea;--accent:#0a7d4f;--accent-soft:#e6f4ee;--side:#14231c;--code:#f0f3f6}
+*{box-sizing:border-box}
+html{scroll-padding-top:16px}
+body{margin:0;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--text);background:var(--bg)}
+a{color:var(--accent)}
+.layout{display:flex;min-height:100vh}
+nav.side{width:280px;flex:none;background:var(--side);color:#e4ebe7;padding:24px 18px;position:sticky;top:0;height:100vh;overflow:auto}
+nav.side img{width:190px;display:block;margin:0 0 6px 6px}
+nav.side .tag{font-size:13px;color:#9fb5aa;margin:0 0 22px 8px}
+nav.side ol{list-style:none;margin:0;padding:0;counter-reset:p}
+nav.side li a{display:block;padding:8px 10px;border-radius:6px;color:#e4ebe7;text-decoration:none;font-size:15px}
+nav.side li a:hover{background:rgba(255,255,255,.08)}
+nav.side li a.on{background:var(--accent);color:#fff}
+nav.side .toc{margin:4px 0 8px 14px;border-left:1px solid rgba(255,255,255,.15)}
+nav.side .toc a{font-size:13.5px;padding:4px 10px;color:#b9cbc2}
+main{flex:1;min-width:0;padding:40px 48px 80px}
+article{max-width:920px;margin:0 auto;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:36px 44px}
+h1{font-size:32px;line-height:1.25;margin:0 0 18px}
+h2{font-size:24px;margin:40px 0 12px;padding-top:12px;border-top:1px solid var(--border)}
+h3{font-size:19px;margin:28px 0 8px}
+p,ul,ol{margin:0 0 14px}
+li{margin:4px 0}
+code{font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:#14231c;color:#e4ebe7;padding:14px 16px;border-radius:8px;overflow:auto}
+pre code{background:none;padding:0;color:inherit}
+table{border-collapse:collapse;width:100%;margin:0 0 18px;font-size:15px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+figure{margin:18px 0 24px}
+figure img{max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px;box-shadow:0 2px 10px rgba(16,42,30,.08);cursor:zoom-in;display:block}
+figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+.pager{display:flex;justify-content:space-between;gap:16px;margin-top:40px;padding-top:20px;border-top:1px solid var(--border)}
+.pager a{text-decoration:none;font-weight:600}
+.edit{font-size:13px;color:var(--muted);margin-top:24px}
+.zoom{position:fixed;inset:0;background:rgba(10,20,15,.85);display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out;padding:24px}
+.zoom img{max-width:100%;max-height:100%;border-radius:6px}
+.zoom.on{display:flex}
+input[type=checkbox]{margin-right:6px}
+@media (max-width:900px){.layout{display:block}nav.side{position:static;width:auto;height:auto}main{padding:16px}article{padding:22px 18px}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="side">
+<a href="index.html"><img src="../assets/logo-white.png" alt="Gridironarr"></a>
+<p class="tag">Install guide</p>
+<ol><li><a href="index.html">Overview</a></li><li><a href="folders.html" class="on">How the folders fit together</a><div class="toc"><a href="#the-three-folders-gridironarr-uses">The three folders Gridironarr uses</a><a href="#the-recommended-layout">The recommended layout</a><a href="#when-the-paths-differ">When the paths differ</a><a href="#use-a-dedicated-category">Use a dedicated category</a><a href="#plex-sees-the-library-at-its-own-path">Plex sees the library at its own path</a><a href="#folder-checklist">Folder checklist</a></div></li><li><a href="unraid.html">Install on Unraid</a></li><li><a href="docker.html">Install with Docker Compose</a></li><li><a href="download-clients.html">Set up the download client</a></li><li><a href="setup-wizard.html">First run and setup wizard</a></li><li><a href="after-setup.html">After setup</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
+</nav>
+<main><article>
+<h1 id="how-the-folders-fit-together">How the folders fit together</h1>
+<p>Every container sees its own set of folders. A folder on your server, such as
+<code>/mnt/user/downloads</code>, can appear inside one container as <code>/downloads</code> and
+inside another as <code>/data</code>. When SABnzbd tells Gridironarr "the game is in
+<code>/downloads/complete/gridironarr</code>", that path only works if Gridironarr sees
+the same server folder at the same path.</p>
+<p>Most import problems with Sonarr-style apps come from this. Spend two minutes
+on this page and setup will go smoothly.</p>
+<h2 id="the-three-folders-gridironarr-uses">The three folders Gridironarr uses</h2>
+<table>
+<thead>
+<tr>
+<th>Container path</th>
+<th>What it holds</th>
+<th>Typical Unraid folder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/config</code></td>
+<td>Settings, database, backups and your NFLMeta key</td>
+<td><code>/mnt/user/appdata/gridironarr</code></td>
+</tr>
+<tr>
+<td><code>/library</code></td>
+<td>Your NFL recordings, the folder your Plex NFL library uses</td>
+<td><code>/mnt/user/media/NFL</code> or <code>/mnt/user/TV Shows/NFL</code></td>
+</tr>
+<tr>
+<td><code>/downloads</code></td>
+<td>The downloads share that SABnzbd or NZBGet also uses</td>
+<td><code>/mnt/user/downloads</code></td>
+</tr>
+</tbody>
+</table>
+<p>The container runs as user <code>nobody</code> and group <code>users</code> (UID 99, GID 100), the
+Unraid default. The library and downloads folders must be readable and
+writable by that user.</p>
+<h2 id="the-recommended-layout">The recommended layout</h2>
+<p>Give SABnzbd (or NZBGet) and Gridironarr the same server folder at the same
+container path:</p>
+<pre><code>Server folder                     SABnzbd sees      Gridironarr sees
+/mnt/user/downloads           -&gt;  /downloads    -&gt;  /downloads
+/mnt/user/downloads/complete      /downloads/complete
+/mnt/user/downloads/complete/gridironarr
+                                  /downloads/complete/gridironarr   (same path)
+</code></pre>
+<p>SABnzbd's completed folder is <code>/downloads/complete</code>, and the <code>gridironarr</code>
+category saves into <code>/downloads/complete/gridironarr</code>. Gridironarr finds the
+file at exactly that path. No remote path mapping is needed.</p>
+<figure><img loading="lazy" alt="SABnzbd and Gridironarr share /mnt/user/downloads at /downloads; Gridironarr moves games into /library, which Plex sees at its own path" src="../images/folders-diagram.svg" /><figcaption>SABnzbd and Gridironarr share /mnt/user/downloads at /downloads; Gridironarr moves games into /library, which Plex sees at its own path</figcaption></figure>
+<p>Gridironarr moves each finished game from <code>/downloads/...</code> into <code>/library</code>,
+renames it, and asks Plex to scan that season folder.</p>
+<h2 id="when-the-paths-differ">When the paths differ</h2>
+<p>Many SABnzbd templates mount the downloads share somewhere else, for example
+<code>/data</code> or <code>/config/Downloads</code>. Then SABnzbd reports
+<code>/data/complete/gridironarr</code>, a path that does not exist in Gridironarr.</p>
+<p>You have two choices:</p>
+<ol>
+<li><strong>Change the mount</strong> so both containers use the same container path. This
+    is the cleanest fix. In SABnzbd, the completed folder setting must then match
+    the new path.</li>
+<li><strong>Let setup add a mapping.</strong> The Download client step in the setup wizard
+    notices the difference, suggests the matching folder inside Gridironarr and
+    saves a remote path mapping with one click. See
+    <a href="setup-wizard.html#3-download-client">the setup wizard</a>.</li>
+</ol>
+<p>A common mistake is mounting only the completed folder
+(<code>/mnt/user/downloads/complete</code>) at <code>/downloads</code>. Gridironarr then sees the
+category folder at <code>/downloads/gridironarr</code> while SABnzbd reports
+<code>/downloads/complete/gridironarr</code>. Setup detects this and offers the right
+folder, but mounting the whole downloads share is simpler.</p>
+<h2 id="use-a-dedicated-category">Use a dedicated category</h2>
+<p>Use a category that only Gridironarr uses, such as <code>gridironarr</code>. Do not
+reuse the <code>tv</code> (or any other) category from Sonarr: both apps would try to
+import the same downloads.</p>
+<h2 id="plex-sees-the-library-at-its-own-path">Plex sees the library at its own path</h2>
+<p>Plex often mounts the same NFL folder under a different path, for example
+<code>/tv/NFL</code>. That is fine. The Plex step in setup asks which Plex library holds
+your NFL games and saves the translation, so Plex refreshes the right folder.</p>
+<h2 id="folder-checklist">Folder checklist</h2>
+<ul>
+<li><input type="checkbox" disabled> The NFL folder exists (it can be empty) and is writable by 99:100.</li>
+<li><input type="checkbox" disabled> The downloads share is the same one SABnzbd or NZBGet uses.</li>
+<li><input type="checkbox" disabled> SABnzbd or NZBGet has a <code>gridironarr</code> category.</li>
+<li><input type="checkbox" disabled> App data is a new, private folder used only by Gridironarr.</li>
+</ul>
+<p>Next: install on <a href="unraid.html">Unraid</a> or with <a href="docker.html">Docker Compose</a>.</p>
+<div class="pager"><a href="index.html">← Overview</a><a href="unraid.html">Install on Unraid →</a></div>
+<p class="edit">Source: <a href="https://github.com/philippebourdon/Gridironarr/blob/gridironarr/docs/install/folders.md">docs/install/folders.md</a></p>
+</article></main>
+</div>
+
+<div class="zoom" id="zoom"><img alt=""></div>
+<script>
+const z=document.getElementById('zoom');
+document.querySelectorAll('figure img').forEach(i=>i.addEventListener('click',()=>{z.querySelector('img').src=i.src;z.querySelector('img').alt=i.alt;z.classList.add('on');}));
+z.addEventListener('click',()=>z.classList.remove('on'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')z.classList.remove('on');});
+</script>
+
+</body>
+</html>

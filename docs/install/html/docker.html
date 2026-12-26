@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install with Docker Compose · Gridironarr install guide</title>
+<link rel="icon" href="../assets/favicon.png">
+<style>
+:root{--bg:#f5f7fa;--panel:#fff;--text:#1f2933;--muted:#52606d;--border:#dde3ea;--accent:#0a7d4f;--accent-soft:#e6f4ee;--side:#14231c;--code:#f0f3f6}
+*{box-sizing:border-box}
+html{scroll-padding-top:16px}
+body{margin:0;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--text);background:var(--bg)}
+a{color:var(--accent)}
+.layout{display:flex;min-height:100vh}
+nav.side{width:280px;flex:none;background:var(--side);color:#e4ebe7;padding:24px 18px;position:sticky;top:0;height:100vh;overflow:auto}
+nav.side img{width:190px;display:block;margin:0 0 6px 6px}
+nav.side .tag{font-size:13px;color:#9fb5aa;margin:0 0 22px 8px}
+nav.side ol{list-style:none;margin:0;padding:0;counter-reset:p}
+nav.side li a{display:block;padding:8px 10px;border-radius:6px;color:#e4ebe7;text-decoration:none;font-size:15px}
+nav.side li a:hover{background:rgba(255,255,255,.08)}
+nav.side li a.on{background:var(--accent);color:#fff}
+nav.side .toc{margin:4px 0 8px 14px;border-left:1px solid rgba(255,255,255,.15)}
+nav.side .toc a{font-size:13.5px;padding:4px 10px;color:#b9cbc2}
+main{flex:1;min-width:0;padding:40px 48px 80px}
+article{max-width:920px;margin:0 auto;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:36px 44px}
+h1{font-size:32px;line-height:1.25;margin:0 0 18px}
+h2{font-size:24px;margin:40px 0 12px;padding-top:12px;border-top:1px solid var(--border)}
+h3{font-size:19px;margin:28px 0 8px}
+p,ul,ol{margin:0 0 14px}
+li{margin:4px 0}
+code{font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:#14231c;color:#e4ebe7;padding:14px 16px;border-radius:8px;overflow:auto}
+pre code{background:none;padding:0;color:inherit}
+table{border-collapse:collapse;width:100%;margin:0 0 18px;font-size:15px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+figure{margin:18px 0 24px}
+figure img{max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px;box-shadow:0 2px 10px rgba(16,42,30,.08);cursor:zoom-in;display:block}
+figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+.pager{display:flex;justify-content:space-between;gap:16px;margin-top:40px;padding-top:20px;border-top:1px solid var(--border)}
+.pager a{text-decoration:none;font-weight:600}
+.edit{font-size:13px;color:var(--muted);margin-top:24px}
+.zoom{position:fixed;inset:0;background:rgba(10,20,15,.85);display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out;padding:24px}
+.zoom img{max-width:100%;max-height:100%;border-radius:6px}
+.zoom.on{display:flex}
+input[type=checkbox]{margin-right:6px}
+@media (max-width:900px){.layout{display:block}nav.side{position:static;width:auto;height:auto}main{padding:16px}article{padding:22px 18px}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="side">
+<a href="index.html"><img src="../assets/logo-white.png" alt="Gridironarr"></a>
+<p class="tag">Install guide</p>
+<ol><li><a href="index.html">Overview</a></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html">Install on Unraid</a></li><li><a href="docker.html" class="on">Install with Docker Compose</a><div class="toc"><a href="#1-choose-the-folders">1. Choose the folders</a><a href="#2-create-the-compose-file">2. Create the Compose file</a><a href="#3-start-it">3. Start it</a><a href="#plain-docker-run">Plain docker run</a></div></li><li><a href="download-clients.html">Set up the download client</a></li><li><a href="setup-wizard.html">First run and setup wizard</a></li><li><a href="after-setup.html">After setup</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
+</nav>
+<main><article>
+<h1 id="install-with-docker-compose">Install with Docker Compose</h1>
+<p>This page is for a Linux server with Docker Engine and the Compose plugin.
+Read <a href="folders.html">How the folders fit together</a> first.</p>
+<h2 id="1-choose-the-folders">1. Choose the folders</h2>
+<p>The example below uses these server folders. Change them to match your server.</p>
+<table>
+<thead>
+<tr>
+<th>Server folder</th>
+<th>Purpose</th>
+<th>Container path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/srv/gridironarr/config</code></td>
+<td>Gridironarr settings, private</td>
+<td><code>/config</code></td>
+</tr>
+<tr>
+<td><code>/srv/media/NFL</code></td>
+<td>NFL recordings, also used by Plex</td>
+<td><code>/library</code></td>
+</tr>
+<tr>
+<td><code>/srv/downloads</code></td>
+<td>Downloads share, also used by SABnzbd</td>
+<td><code>/downloads</code></td>
+</tr>
+</tbody>
+</table>
+<p>Create them and give them to UID 99, GID 100, the container's user. If your
+other media containers run as another user, use that <code>user:</code> value instead and
+own the folders accordingly.</p>
+<pre><code class="language-sh">sudo install -d -o 99 -g 100 -m 0700 /srv/gridironarr/config
+sudo install -d -o 99 -g 100 -m 0775 /srv/media/NFL /srv/downloads
+</code></pre>
+<p>If <code>/srv/media/NFL</code> already holds recordings, keep it and only make sure that
+UID 99 (or your chosen user) can read and write it.</p>
+<h2 id="2-create-the-compose-file">2. Create the Compose file</h2>
+<p>Create a folder such as <code>/srv/gridironarr</code> and save this as
+<code>compose.yaml</code>. It shows SABnzbd next to Gridironarr so you can see the shared
+<code>/downloads</code> path. If SABnzbd already runs elsewhere, keep only the
+<code>gridironarr</code> service and make sure SABnzbd's downloads share is mounted at
+<code>/downloads</code> there too.</p>
+<pre><code class="language-yaml">services:
+  gridironarr:
+    image: ghcr.io/philippebourdon/gridironarr:latest
+    container_name: gridironarr
+    user: &quot;99:100&quot;
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 1m
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - &quot;9191:9191&quot;
+    volumes:
+      - /srv/gridironarr/config:/config
+      - /srv/media/NFL:/library
+      - /srv/downloads:/downloads
+
+  # Optional: SABnzbd with the same /downloads path.
+  sabnzbd:
+    image: lscr.io/linuxserver/sabnzbd:latest
+    container_name: sabnzbd
+    environment:
+      - PUID=99
+      - PGID=100
+      - TZ=America/New_York
+    restart: unless-stopped
+    ports:
+      - &quot;8080:8080&quot;
+    volumes:
+      - /srv/sabnzbd/config:/config
+      - /srv/downloads:/downloads
+</code></pre>
+<p>In SABnzbd, set <strong>Config → Folders → Completed Download Folder</strong> to
+<code>/downloads/complete</code> and <strong>Temporary Download Folder</strong> to
+<code>/downloads/incomplete</code>.</p>
+<p>The port line <code>"9191:9191"</code> makes the web UI reachable from your network. To
+allow only the server itself, use <code>"127.0.0.1:9191:9191"</code> and reach it with an
+SSH tunnel or a reverse proxy.</p>
+<h2 id="3-start-it">3. Start it</h2>
+<pre><code class="language-sh">cd /srv/gridironarr
+docker compose pull
+docker compose up -d
+docker compose ps
+</code></pre>
+<p>Wait until the <code>gridironarr</code> service shows <code>healthy</code>. The first start creates
+the database and can take a few minutes. Then open
+<code>http://&lt;server-ip&gt;:9191</code>.</p>
+<p>If the container keeps restarting, check the log:</p>
+<pre><code class="language-sh">docker compose logs --tail=100 gridironarr
+</code></pre>
+<p>A permission error on <code>/config</code>, <code>/library</code> or <code>/downloads</code> means the folder
+owner does not match the <code>user:</code> value.</p>
+<h2 id="plain-docker-run">Plain docker run</h2>
+<p>The same container without Compose:</p>
+<pre><code class="language-sh">docker run -d --name gridironarr \
+  --user 99:100 --init --restart unless-stopped \
+  -p 9191:9191 \
+  -v /srv/gridironarr/config:/config \
+  -v /srv/media/NFL:/library \
+  -v /srv/downloads:/downloads \
+  ghcr.io/philippebourdon/gridironarr:latest
+</code></pre>
+<p>Next: <a href="download-clients.html">Set up the download client</a>, then the
+<a href="setup-wizard.html">setup wizard</a>.</p>
+<div class="pager"><a href="unraid.html">← Install on Unraid</a><a href="download-clients.html">Set up the download client →</a></div>
+<p class="edit">Source: <a href="https://github.com/philippebourdon/Gridironarr/blob/gridironarr/docs/install/docker.md">docs/install/docker.md</a></p>
+</article></main>
+</div>
+
+<div class="zoom" id="zoom"><img alt=""></div>
+<script>
+const z=document.getElementById('zoom');
+document.querySelectorAll('figure img').forEach(i=>i.addEventListener('click',()=>{z.querySelector('img').src=i.src;z.querySelector('img').alt=i.alt;z.classList.add('on');}));
+z.addEventListener('click',()=>z.classList.remove('on'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')z.classList.remove('on');});
+</script>
+
+</body>
+</html>

@@ -1,6 +1,7 @@
 # Set up your NFL library
 
-Install Gridironarr with [Docker Compose](DOCKER.md) or [Unraid](UNRAID.md).
+Install Gridironarr with the [install guide](../install/README.md) (Unraid or
+Docker Compose).
 On the first visit from your own network, create the owner account (see
 [first login](RECOVERY.md)). The setup wizard then walks you through six steps:
 
@@ -18,7 +19,7 @@ On the first visit from your own network, create the owner account (see
    finished downloads go and checks that Gridironarr can see the folder. If
    the client reports its own container path (for example `/Complete/gridironarr`),
    choose the Gridironarr folder that holds the same server folder (on Unraid,
-   the Completed downloads folder, normally `/downloads`) and setup adds the
+   the Downloads folder, normally `/downloads`) and setup adds the
    mapping. The step is not complete until the folder is usable.
 4. **Indexers.** One or more Newznab (Usenet) indexers. **Search for picked
    games** is on by default (see [Searching for picked games](#searching-for-picked-games)).

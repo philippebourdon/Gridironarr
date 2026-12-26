@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview · Gridironarr install guide</title>
+<link rel="icon" href="../assets/favicon.png">
+<style>
+:root{--bg:#f5f7fa;--panel:#fff;--text:#1f2933;--muted:#52606d;--border:#dde3ea;--accent:#0a7d4f;--accent-soft:#e6f4ee;--side:#14231c;--code:#f0f3f6}
+*{box-sizing:border-box}
+html{scroll-padding-top:16px}
+body{margin:0;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--text);background:var(--bg)}
+a{color:var(--accent)}
+.layout{display:flex;min-height:100vh}
+nav.side{width:280px;flex:none;background:var(--side);color:#e4ebe7;padding:24px 18px;position:sticky;top:0;height:100vh;overflow:auto}
+nav.side img{width:190px;display:block;margin:0 0 6px 6px}
+nav.side .tag{font-size:13px;color:#9fb5aa;margin:0 0 22px 8px}
+nav.side ol{list-style:none;margin:0;padding:0;counter-reset:p}
+nav.side li a{display:block;padding:8px 10px;border-radius:6px;color:#e4ebe7;text-decoration:none;font-size:15px}
+nav.side li a:hover{background:rgba(255,255,255,.08)}
+nav.side li a.on{background:var(--accent);color:#fff}
+nav.side .toc{margin:4px 0 8px 14px;border-left:1px solid rgba(255,255,255,.15)}
+nav.side .toc a{font-size:13.5px;padding:4px 10px;color:#b9cbc2}
+main{flex:1;min-width:0;padding:40px 48px 80px}
+article{max-width:920px;margin:0 auto;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:36px 44px}
+h1{font-size:32px;line-height:1.25;margin:0 0 18px}
+h2{font-size:24px;margin:40px 0 12px;padding-top:12px;border-top:1px solid var(--border)}
+h3{font-size:19px;margin:28px 0 8px}
+p,ul,ol{margin:0 0 14px}
+li{margin:4px 0}
+code{font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:#14231c;color:#e4ebe7;padding:14px 16px;border-radius:8px;overflow:auto}
+pre code{background:none;padding:0;color:inherit}
+table{border-collapse:collapse;width:100%;margin:0 0 18px;font-size:15px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+figure{margin:18px 0 24px}
+figure img{max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px;box-shadow:0 2px 10px rgba(16,42,30,.08);cursor:zoom-in;display:block}
+figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+.pager{display:flex;justify-content:space-between;gap:16px;margin-top:40px;padding-top:20px;border-top:1px solid var(--border)}
+.pager a{text-decoration:none;font-weight:600}
+.edit{font-size:13px;color:var(--muted);margin-top:24px}
+.zoom{position:fixed;inset:0;background:rgba(10,20,15,.85);display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out;padding:24px}
+.zoom img{max-width:100%;max-height:100%;border-radius:6px}
+.zoom.on{display:flex}
+input[type=checkbox]{margin-right:6px}
+@media (max-width:900px){.layout{display:block}nav.side{position:static;width:auto;height:auto}main{padding:16px}article{padding:22px 18px}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="side">
+<a href="index.html"><img src="../assets/logo-white.png" alt="Gridironarr"></a>
+<p class="tag">Install guide</p>
+<ol><li><a href="index.html" class="on">Overview</a><div class="toc"><a href="#pages-in-this-guide">Pages in this guide</a><a href="#before-you-start">Before you start</a><a href="#the-short-version">The short version</a><a href="#about-gridironarr">About Gridironarr</a></div></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html">Install on Unraid</a></li><li><a href="docker.html">Install with Docker Compose</a></li><li><a href="download-clients.html">Set up the download client</a></li><li><a href="setup-wizard.html">First run and setup wizard</a></li><li><a href="after-setup.html">After setup</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
+</nav>
+<main><article>
+<h1 id="install-gridironarr">Install Gridironarr</h1>
+<p>Gridironarr records NFL games for your Plex server. You pick seasons, teams,
+weeks or single games. Gridironarr finds each game on your Usenet indexers,
+sends it to SABnzbd or NZBGet, then renames and moves the finished recording
+into your NFL library with NFLMeta's Plex-ready names.</p>
+<p>Gridironarr runs as a Docker container. This guide covers Unraid and plain
+Docker (Docker Compose) step by step, including the folders, the download
+client category and every setup screen.</p>
+<h2 id="pages-in-this-guide">Pages in this guide</h2>
+<ol>
+<li><a href="#before-you-start">Before you start</a>: what you need</li>
+<li><a href="folders.html">How the folders fit together</a>: read this first, it prevents
+    almost every import problem</li>
+<li>Install the container:<ul>
+<li><a href="unraid.html">Unraid</a></li>
+<li><a href="docker.html">Docker Compose</a></li>
+</ul>
+</li>
+<li><a href="download-clients.html">Set up the download client</a>: SABnzbd or NZBGet
+    category</li>
+<li><a href="setup-wizard.html">First run and setup wizard</a>: account, NFLMeta key,
+    library, download client, indexers, Plex, picking games</li>
+<li><a href="after-setup.html">After setup</a>: picking games, searching yourself, existing
+    recordings and Rename all, checking that everything works</li>
+<li><a href="troubleshooting.html">Troubleshooting</a></li>
+<li><a href="maintenance.html">Update, back up and uninstall</a></li>
+</ol>
+<h2 id="before-you-start">Before you start</h2>
+<table>
+<thead>
+<tr>
+<th>You need</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unraid 6.12 or later, or a Linux host with Docker and Docker Compose</td>
+<td>The image is Linux x64.</td>
+</tr>
+<tr>
+<td>SABnzbd or NZBGet</td>
+<td>Running in Docker on the same server is the usual setup. Torrent clients are not supported.</td>
+</tr>
+<tr>
+<td>At least one Newznab (Usenet) indexer</td>
+<td>With its URL and API key.</td>
+</tr>
+<tr>
+<td>A Usenet provider</td>
+<td>Configured in SABnzbd or NZBGet.</td>
+</tr>
+<tr>
+<td>A free NFLMeta API key</td>
+<td>Create an account at <a href="https://nflmeta.org/sign-up">nflmeta.org/sign-up</a>, then copy the key from <a href="https://nflmeta.org/account">your account page</a>.</td>
+</tr>
+<tr>
+<td>Plex Media Server (optional)</td>
+<td>With a TV library for NFL games. Gridironarr asks Plex to refresh after each import.</td>
+</tr>
+<tr>
+<td>A folder for NFL recordings</td>
+<td>An existing NFL folder, or an empty one if you are starting from scratch.</td>
+</tr>
+</tbody>
+</table>
+<p>Gridironarr never downloads anything until you pick games. Setup can finish
+with nothing picked.</p>
+<h2 id="the-short-version">The short version</h2>
+<p>If you already run SABnzbd on Unraid with the downloads share mounted at
+<code>/downloads</code>:</p>
+<ol>
+<li>In SABnzbd, add a category named <code>gridironarr</code> with the folder
+    <code>gridironarr</code> (Config → Categories).</li>
+<li>Install Gridironarr from Community Applications. Set <strong>NFL library</strong> to
+    your NFL folder and <strong>Downloads</strong> to the same share SABnzbd uses
+    (<code>/mnt/user/downloads</code>).</li>
+<li>Open the web UI, create your account and follow the six setup steps.</li>
+</ol>
+<p>The rest of this guide explains each of these steps and what to do when your
+layout differs.</p>
+<h2 id="about-gridironarr">About Gridironarr</h2>
+<p>Gridironarr is a GPLv3 fork of <a href="https://sonarr.tv">Sonarr</a>. It uses
+<a href="https://nflmeta.org/gridironarr">NFLMeta</a> for schedules, results and game
+names. It is not affiliated with the NFL or the Sonarr project.</p>
+<div class="pager"><span></span><a href="folders.html">How the folders fit together →</a></div>
+<p class="edit">Source: <a href="https://github.com/philippebourdon/Gridironarr/blob/gridironarr/docs/install/README.md">docs/install/README.md</a></p>
+</article></main>
+</div>
+
+<div class="zoom" id="zoom"><img alt=""></div>
+<script>
+const z=document.getElementById('zoom');
+document.querySelectorAll('figure img').forEach(i=>i.addEventListener('click',()=>{z.querySelector('img').src=i.src;z.querySelector('img').alt=i.alt;z.classList.add('on');}));
+z.addEventListener('click',()=>z.classList.remove('on'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')z.classList.remove('on');});
+</script>
+
+</body>
+</html>

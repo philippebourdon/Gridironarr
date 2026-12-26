@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up the download client · Gridironarr install guide</title>
+<link rel="icon" href="../assets/favicon.png">
+<style>
+:root{--bg:#f5f7fa;--panel:#fff;--text:#1f2933;--muted:#52606d;--border:#dde3ea;--accent:#0a7d4f;--accent-soft:#e6f4ee;--side:#14231c;--code:#f0f3f6}
+*{box-sizing:border-box}
+html{scroll-padding-top:16px}
+body{margin:0;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--text);background:var(--bg)}
+a{color:var(--accent)}
+.layout{display:flex;min-height:100vh}
+nav.side{width:280px;flex:none;background:var(--side);color:#e4ebe7;padding:24px 18px;position:sticky;top:0;height:100vh;overflow:auto}
+nav.side img{width:190px;display:block;margin:0 0 6px 6px}
+nav.side .tag{font-size:13px;color:#9fb5aa;margin:0 0 22px 8px}
+nav.side ol{list-style:none;margin:0;padding:0;counter-reset:p}
+nav.side li a{display:block;padding:8px 10px;border-radius:6px;color:#e4ebe7;text-decoration:none;font-size:15px}
+nav.side li a:hover{background:rgba(255,255,255,.08)}
+nav.side li a.on{background:var(--accent);color:#fff}
+nav.side .toc{margin:4px 0 8px 14px;border-left:1px solid rgba(255,255,255,.15)}
+nav.side .toc a{font-size:13.5px;padding:4px 10px;color:#b9cbc2}
+main{flex:1;min-width:0;padding:40px 48px 80px}
+article{max-width:920px;margin:0 auto;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:36px 44px}
+h1{font-size:32px;line-height:1.25;margin:0 0 18px}
+h2{font-size:24px;margin:40px 0 12px;padding-top:12px;border-top:1px solid var(--border)}
+h3{font-size:19px;margin:28px 0 8px}
+p,ul,ol{margin:0 0 14px}
+li{margin:4px 0}
+code{font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:#14231c;color:#e4ebe7;padding:14px 16px;border-radius:8px;overflow:auto}
+pre code{background:none;padding:0;color:inherit}
+table{border-collapse:collapse;width:100%;margin:0 0 18px;font-size:15px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+figure{margin:18px 0 24px}
+figure img{max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px;box-shadow:0 2px 10px rgba(16,42,30,.08);cursor:zoom-in;display:block}
+figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+.pager{display:flex;justify-content:space-between;gap:16px;margin-top:40px;padding-top:20px;border-top:1px solid var(--border)}
+.pager a{text-decoration:none;font-weight:600}
+.edit{font-size:13px;color:var(--muted);margin-top:24px}
+.zoom{position:fixed;inset:0;background:rgba(10,20,15,.85);display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out;padding:24px}
+.zoom img{max-width:100%;max-height:100%;border-radius:6px}
+.zoom.on{display:flex}
+input[type=checkbox]{margin-right:6px}
+@media (max-width:900px){.layout{display:block}nav.side{position:static;width:auto;height:auto}main{padding:16px}article{padding:22px 18px}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="side">
+<a href="index.html"><img src="../assets/logo-white.png" alt="Gridironarr"></a>
+<p class="tag">Install guide</p>
+<ol><li><a href="index.html">Overview</a></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html">Install on Unraid</a></li><li><a href="docker.html">Install with Docker Compose</a></li><li><a href="download-clients.html" class="on">Set up the download client</a><div class="toc"><a href="#sabnzbd">SABnzbd</a><a href="#nzbget">NZBGet</a><a href="#switching-clients">Switching clients</a></div></li><li><a href="setup-wizard.html">First run and setup wizard</a></li><li><a href="after-setup.html">After setup</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
+</nav>
+<main><article>
+<h1 id="set-up-the-download-client">Set up the download client</h1>
+<p>Gridironarr sends each game to SABnzbd or NZBGet with its own category. The
+category decides where the finished game is saved. Set it up before running
+the setup wizard.</p>
+<p>Use a category that only Gridironarr uses. Do not reuse Sonarr's <code>tv</code>
+category (or any other app's category): both apps would try to import the
+same downloads.</p>
+<h2 id="sabnzbd">SABnzbd</h2>
+<h3 id="folders">Folders</h3>
+<p>Open <strong>Config → Folders</strong> (gear icon, then <strong>Folders</strong>).</p>
+<figure><img loading="lazy" alt="SABnzbd Config → Folders with the temporary folder /downloads/incomplete and the completed folder /downloads/complete" src="../images/20-sab-folders.png" /><figcaption>SABnzbd Config → Folders with the temporary folder /downloads/incomplete and the completed folder /downloads/complete</figcaption></figure>
+<ul>
+<li><strong>Temporary Download Folder:</strong> for example <code>/downloads/incomplete</code>.</li>
+<li><strong>Completed Download Folder:</strong> for example <code>/downloads/complete</code>.</li>
+</ul>
+<p>These are paths inside the SABnzbd container. With the
+<a href="folders.html#the-recommended-layout">recommended layout</a>, Gridironarr sees the
+same paths. Choose <strong>Save Changes</strong> if you changed anything.</p>
+<h3 id="category">Category</h3>
+<p>Open <strong>Config → Categories</strong>. In the empty row:</p>
+<figure><img loading="lazy" alt="SABnzbd Config → Categories with a gridironarr row whose Folder/Path is gridironarr" src="../images/21-sab-categories.png" /><figcaption>SABnzbd Config → Categories with a gridironarr row whose Folder/Path is gridironarr</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Category</td>
+<td><code>gridironarr</code></td>
+</tr>
+<tr>
+<td>Priority</td>
+<td>Default</td>
+</tr>
+<tr>
+<td>Processing</td>
+<td><code>+Delete</code> (repair, unpack and delete)</td>
+</tr>
+<tr>
+<td>Script</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Folder/Path</td>
+<td><code>gridironarr</code></td>
+</tr>
+<tr>
+<td>Indexer Categories / Groups</td>
+<td>Leave empty</td>
+</tr>
+</tbody>
+</table>
+<p>Choose <strong>Add</strong>. Finished games now go to
+<code>/downloads/complete/gridironarr</code>. The text above the table shows the base:
+"Relative folders are based on: /downloads/complete". SABnzbd creates the
+folder with the first download, so it is fine if it does not exist yet.</p>
+<p>If you use <strong>Config → Sorting</strong>, make sure no sorter applies to the
+<code>gridironarr</code> category. Gridironarr renames games itself.</p>
+<h3 id="api-key">API key</h3>
+<p>Open <strong>Config → General</strong> and copy the <strong>API Key</strong> (not the NZB Key) from the
+Security section. You paste it into the Gridironarr setup wizard.</p>
+<figure><img loading="lazy" alt="SABnzbd Config → General Security section with the API Key and NZB Key fields (masked here)" src="../images/22-sab-api-key.png" /><figcaption>SABnzbd Config → General Security section with the API Key and NZB Key fields (masked here)</figcaption></figure>
+<p>You also need SABnzbd's address and port, for example <code>192.168.1.10</code> and
+<code>8080</code>. On Unraid, use the server's IP address and the SABnzbd web UI port shown
+on the Docker page.</p>
+<h2 id="nzbget">NZBGet</h2>
+<h3 id="paths">Paths</h3>
+<p>Open <strong>Settings → PATHS</strong>.</p>
+<figure><img loading="lazy" alt="NZBGet Settings → Paths with DestDir /downloads/complete and InterDir /downloads/incomplete" src="../images/23-nzbget-paths.png" /><figcaption>NZBGet Settings → Paths with DestDir /downloads/complete and InterDir /downloads/incomplete</figcaption></figure>
+<ul>
+<li><strong>DestDir:</strong> for example <code>/downloads/complete</code>.</li>
+<li><strong>InterDir:</strong> for example <code>/downloads/incomplete</code>.</li>
+</ul>
+<h3 id="category_1">Category</h3>
+<p>Open <strong>Settings → CATEGORIES</strong>. Use an empty category slot or choose
+<strong>Add another category</strong> at the bottom.</p>
+<figure><img loading="lazy" alt="NZBGet Settings → Categories with Category5 named gridironarr and an empty DestDir" src="../images/24-nzbget-categories.png" /><figcaption>NZBGet Settings → Categories with Category5 named gridironarr and an empty DestDir</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name</td>
+<td><code>gridironarr</code></td>
+</tr>
+<tr>
+<td>DestDir</td>
+<td>Leave empty</td>
+</tr>
+<tr>
+<td>Unpack</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Extensions</td>
+<td>Leave empty</td>
+</tr>
+<tr>
+<td>Aliases</td>
+<td>Leave empty</td>
+</tr>
+</tbody>
+</table>
+<p>With DestDir empty and <strong>Settings → PATHS → AppendCategoryDir</strong> set to Yes (the
+default), finished games go to <code>/downloads/complete/gridironarr</code>.</p>
+<p>Choose <strong>Save all changes</strong>, then reload NZBGet when it asks.</p>
+<h3 id="username-and-password">Username and password</h3>
+<p>Gridironarr connects with NZBGet's control account: <strong>Settings → SECURITY →
+ControlUsername</strong> and <strong>ControlPassword</strong>. NZBGet's built-in defaults are
+<code>nzbget</code> and <code>tegbzn6789</code>; some images set them from environment variables
+instead, so check the container's settings. Change a default password.</p>
+<h3 id="paused-downloads">Paused downloads</h3>
+<p>If NZBGet's scheduler pauses downloads (for example a task that pauses at
+startup), games Gridironarr sends wait in NZBGet's queue until you resume it.
+Check <strong>Settings → SCHEDULER</strong> if downloads never start.</p>
+<h2 id="switching-clients">Switching clients</h2>
+<p>Connect one client. If you switch from SABnzbd to NZBGet, turn the old one off
+under <strong>Settings → Download Clients</strong> or delete it, then run the Download
+client step in <strong>Setup</strong> again so it checks the new client's folder.</p>
+<p>Next: <a href="setup-wizard.html">First run and setup wizard</a>.</p>
+<div class="pager"><a href="docker.html">← Install with Docker Compose</a><a href="setup-wizard.html">First run and setup wizard →</a></div>
+<p class="edit">Source: <a href="https://github.com/philippebourdon/Gridironarr/blob/gridironarr/docs/install/download-clients.md">docs/install/download-clients.md</a></p>
+</article></main>
+</div>
+
+<div class="zoom" id="zoom"><img alt=""></div>
+<script>
+const z=document.getElementById('zoom');
+document.querySelectorAll('figure img').forEach(i=>i.addEventListener('click',()=>{z.querySelector('img').src=i.src;z.querySelector('img').alt=i.alt;z.classList.add('on');}));
+z.addEventListener('click',()=>z.classList.remove('on'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')z.classList.remove('on');});
+</script>
+
+</body>
+</html>

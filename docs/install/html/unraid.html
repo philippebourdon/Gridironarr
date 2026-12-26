@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install on Unraid · Gridironarr install guide</title>
+<link rel="icon" href="../assets/favicon.png">
+<style>
+:root{--bg:#f5f7fa;--panel:#fff;--text:#1f2933;--muted:#52606d;--border:#dde3ea;--accent:#0a7d4f;--accent-soft:#e6f4ee;--side:#14231c;--code:#f0f3f6}
+*{box-sizing:border-box}
+html{scroll-padding-top:16px}
+body{margin:0;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--text);background:var(--bg)}
+a{color:var(--accent)}
+.layout{display:flex;min-height:100vh}
+nav.side{width:280px;flex:none;background:var(--side);color:#e4ebe7;padding:24px 18px;position:sticky;top:0;height:100vh;overflow:auto}
+nav.side img{width:190px;display:block;margin:0 0 6px 6px}
+nav.side .tag{font-size:13px;color:#9fb5aa;margin:0 0 22px 8px}
+nav.side ol{list-style:none;margin:0;padding:0;counter-reset:p}
+nav.side li a{display:block;padding:8px 10px;border-radius:6px;color:#e4ebe7;text-decoration:none;font-size:15px}
+nav.side li a:hover{background:rgba(255,255,255,.08)}
+nav.side li a.on{background:var(--accent);color:#fff}
+nav.side .toc{margin:4px 0 8px 14px;border-left:1px solid rgba(255,255,255,.15)}
+nav.side .toc a{font-size:13.5px;padding:4px 10px;color:#b9cbc2}
+main{flex:1;min-width:0;padding:40px 48px 80px}
+article{max-width:920px;margin:0 auto;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:36px 44px}
+h1{font-size:32px;line-height:1.25;margin:0 0 18px}
+h2{font-size:24px;margin:40px 0 12px;padding-top:12px;border-top:1px solid var(--border)}
+h3{font-size:19px;margin:28px 0 8px}
+p,ul,ol{margin:0 0 14px}
+li{margin:4px 0}
+code{font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:#14231c;color:#e4ebe7;padding:14px 16px;border-radius:8px;overflow:auto}
+pre code{background:none;padding:0;color:inherit}
+table{border-collapse:collapse;width:100%;margin:0 0 18px;font-size:15px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+figure{margin:18px 0 24px}
+figure img{max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px;box-shadow:0 2px 10px rgba(16,42,30,.08);cursor:zoom-in;display:block}
+figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+.pager{display:flex;justify-content:space-between;gap:16px;margin-top:40px;padding-top:20px;border-top:1px solid var(--border)}
+.pager a{text-decoration:none;font-weight:600}
+.edit{font-size:13px;color:var(--muted);margin-top:24px}
+.zoom{position:fixed;inset:0;background:rgba(10,20,15,.85);display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out;padding:24px}
+.zoom img{max-width:100%;max-height:100%;border-radius:6px}
+.zoom.on{display:flex}
+input[type=checkbox]{margin-right:6px}
+@media (max-width:900px){.layout{display:block}nav.side{position:static;width:auto;height:auto}main{padding:16px}article{padding:22px 18px}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="side">
+<a href="index.html"><img src="../assets/logo-white.png" alt="Gridironarr"></a>
+<p class="tag">Install guide</p>
+<ol><li><a href="index.html">Overview</a></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html" class="on">Install on Unraid</a><div class="toc"><a href="#1-check-your-download-clients-mounts">1. Check your download client&#x27;s mounts</a><a href="#2-add-the-gridironarr-category">2. Add the Gridironarr category</a><a href="#3-prepare-the-shares">3. Prepare the shares</a><a href="#4-install-the-container">4. Install the container</a><a href="#5-wait-for-the-first-start">5. Wait for the first start</a><a href="#changing-a-mount-later">Changing a mount later</a></div></li><li><a href="docker.html">Install with Docker Compose</a></li><li><a href="download-clients.html">Set up the download client</a></li><li><a href="setup-wizard.html">First run and setup wizard</a></li><li><a href="after-setup.html">After setup</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
+</nav>
+<main><article>
+<h1 id="install-on-unraid">Install on Unraid</h1>
+<p>These steps assume SABnzbd or NZBGet already runs on Unraid as a Docker
+container. If you have not read <a href="folders.html">How the folders fit together</a>,
+read it first.</p>
+<h2 id="1-check-your-download-clients-mounts">1. Check your download client's mounts</h2>
+<p>Open <strong>Docker</strong>, click your SABnzbd (or NZBGet) icon and choose <strong>Edit</strong>. Find
+the path that points to your downloads share and note two things:</p>
+<table>
+<thead>
+<tr>
+<th>Example</th>
+<th>Your value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Host path: <code>/mnt/user/downloads</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Container path: <code>/downloads</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Then open the client's own settings and note its completed folder:</p>
+<ul>
+<li>SABnzbd: <strong>Config → Folders → Completed Download Folder</strong>, for example
+    <code>/downloads/complete</code>.</li>
+<li>NZBGet: <strong>Settings → Paths → DestDir</strong>, for example <code>/downloads/complete</code>.</li>
+</ul>
+<p>If the container path is <code>/downloads</code> and the completed folder is under it,
+you have the recommended layout. Otherwise, either change the client to use
+<code>/downloads</code> or keep it as is and let the setup wizard add a mapping later.</p>
+<h2 id="2-add-the-gridironarr-category">2. Add the Gridironarr category</h2>
+<p>Create a category named <code>gridironarr</code> in SABnzbd or NZBGet, as described in
+<a href="download-clients.html">Set up the download client</a>, so finished games land in
+<code>&lt;completed folder&gt;/gridironarr</code>. You do not need to create that folder; the
+client creates it with the first download.</p>
+<h2 id="3-prepare-the-shares">3. Prepare the shares</h2>
+<p>You need:</p>
+<ul>
+<li><strong>An NFL library folder.</strong> If you already have NFL recordings, use their
+    folder, the one your Plex NFL library points to. If you are starting from
+    scratch, create an empty folder, for example <code>/mnt/user/media/NFL</code>.</li>
+<li><strong>The downloads share</strong> from step 1.</li>
+<li><strong>App data.</strong> Community Applications creates <code>/mnt/user/appdata/gridironarr</code>
+    for you.</li>
+</ul>
+<p>Gridironarr runs as <code>nobody:users</code> (99:100), like most Unraid containers.
+Shares created by Unraid already use this owner. To check a folder, open the
+Unraid <strong>Terminal</strong> and run:</p>
+<pre><code class="language-sh">ls -ld &quot;/mnt/user/media/NFL&quot; /mnt/user/downloads
+</code></pre>
+<p>The owner should read <code>nobody users</code>. If a folder was created by another tool
+and shows <code>root root</code>, fix only that folder:</p>
+<pre><code class="language-sh">chown -R nobody:users &quot;/mnt/user/media/NFL&quot;
+chmod -R u+rwX,g+rwX &quot;/mnt/user/media/NFL&quot;
+</code></pre>
+<h2 id="4-install-the-container">4. Install the container</h2>
+<h3 id="from-community-applications">From Community Applications</h3>
+<ol>
+<li>Open <strong>Apps</strong>, search for <strong>Gridironarr</strong> and choose <strong>Install</strong>.</li>
+<li>Fill in the template as described in the table below and choose <strong>Apply</strong>.</li>
+</ol>
+<h3 id="before-the-app-is-listed">Before the app is listed</h3>
+<p>Until Gridironarr appears in Community Applications, add it by hand:</p>
+<ol>
+<li>Open <strong>Docker → Add Container</strong>.</li>
+<li>Set <strong>Template</strong> to the template URL:
+    <code>https://raw.githubusercontent.com/philippebourdon/unraid-templates/main/templates/gridironarr.xml</code>,
+    or fill in the fields below by hand. Set <strong>Repository</strong> to
+    <code>ghcr.io/philippebourdon/gridironarr:latest</code>.</li>
+<li>Choose <strong>Apply</strong>.</li>
+</ol>
+<h3 id="template-fields">Template fields</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Container side</th>
+<th>Set to</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name</td>
+<td></td>
+<td><code>gridironarr</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Repository</td>
+<td></td>
+<td><code>ghcr.io/philippebourdon/gridironarr:latest</code></td>
+<td>Filled in by the template.</td>
+</tr>
+<tr>
+<td>Network Type</td>
+<td></td>
+<td><code>Bridge</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Web UI port</td>
+<td><code>9191</code></td>
+<td><code>9191</code>, or any free host port</td>
+<td>The address you open in the browser.</td>
+</tr>
+<tr>
+<td>NFL library</td>
+<td><code>/library</code></td>
+<td>Your NFL folder, for example <code>/mnt/user/media/NFL</code></td>
+<td>Same folder Plex uses. Empty is fine for a fresh start.</td>
+</tr>
+<tr>
+<td>Downloads</td>
+<td><code>/downloads</code></td>
+<td>The share your download client uses, normally <code>/mnt/user/downloads</code></td>
+<td>Mount the whole share, not only <code>complete</code>.</td>
+</tr>
+<tr>
+<td>App data</td>
+<td><code>/config</code></td>
+<td><code>/mnt/user/appdata/gridironarr</code></td>
+<td>Shown under <strong>Show more settings</strong>. Do not share it with another app.</td>
+</tr>
+</tbody>
+</table>
+<p>Leave the remaining settings at their defaults. Do not set <strong>Privileged</strong>.</p>
+<p>If your download client uses a container path other than <code>/downloads</code> (for
+example <code>/data</code>), you can set the Gridironarr Downloads container path to
+the same value. Click the pencil icon next to <strong>Downloads</strong> and change
+<strong>Container Path</strong>. Then no mapping is needed.</p>
+<h2 id="5-wait-for-the-first-start">5. Wait for the first start</h2>
+<p>The first start creates the database. Open <strong>Docker</strong> and wait until the
+Gridironarr icon shows <strong>started</strong>. With <strong>Advanced View</strong> on, the uptime
+reads <strong>(healthy)</strong> after a minute or two. Then click the icon and choose <strong>WebUI</strong>, or open
+<code>http://&lt;server-ip&gt;:9191</code>.</p>
+<p>Next: <a href="setup-wizard.html">First run and setup wizard</a>.</p>
+<h2 id="changing-a-mount-later">Changing a mount later</h2>
+<p>Open <strong>Docker → Gridironarr → Edit</strong>, change the path and choose <strong>Apply</strong>.
+Unraid recreates the container. Your settings in app data are kept. Then
+open <strong>Setup</strong> again to recheck the library and download folder.</p>
+<div class="pager"><a href="folders.html">← How the folders fit together</a><a href="docker.html">Install with Docker Compose →</a></div>
+<p class="edit">Source: <a href="https://github.com/philippebourdon/Gridironarr/blob/gridironarr/docs/install/unraid.md">docs/install/unraid.md</a></p>
+</article></main>
+</div>
+
+<div class="zoom" id="zoom"><img alt=""></div>
+<script>
+const z=document.getElementById('zoom');
+document.querySelectorAll('figure img').forEach(i=>i.addEventListener('click',()=>{z.querySelector('img').src=i.src;z.querySelector('img').alt=i.alt;z.classList.add('on');}));
+z.addEventListener('click',()=>z.classList.remove('on'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')z.classList.remove('on');});
+</script>
+
+</body>
+</html>

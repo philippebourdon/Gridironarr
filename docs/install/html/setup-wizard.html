@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First run and setup wizard · Gridironarr install guide</title>
+<link rel="icon" href="../assets/favicon.png">
+<style>
+:root{--bg:#f5f7fa;--panel:#fff;--text:#1f2933;--muted:#52606d;--border:#dde3ea;--accent:#0a7d4f;--accent-soft:#e6f4ee;--side:#14231c;--code:#f0f3f6}
+*{box-sizing:border-box}
+html{scroll-padding-top:16px}
+body{margin:0;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--text);background:var(--bg)}
+a{color:var(--accent)}
+.layout{display:flex;min-height:100vh}
+nav.side{width:280px;flex:none;background:var(--side);color:#e4ebe7;padding:24px 18px;position:sticky;top:0;height:100vh;overflow:auto}
+nav.side img{width:190px;display:block;margin:0 0 6px 6px}
+nav.side .tag{font-size:13px;color:#9fb5aa;margin:0 0 22px 8px}
+nav.side ol{list-style:none;margin:0;padding:0;counter-reset:p}
+nav.side li a{display:block;padding:8px 10px;border-radius:6px;color:#e4ebe7;text-decoration:none;font-size:15px}
+nav.side li a:hover{background:rgba(255,255,255,.08)}
+nav.side li a.on{background:var(--accent);color:#fff}
+nav.side .toc{margin:4px 0 8px 14px;border-left:1px solid rgba(255,255,255,.15)}
+nav.side .toc a{font-size:13.5px;padding:4px 10px;color:#b9cbc2}
+main{flex:1;min-width:0;padding:40px 48px 80px}
+article{max-width:920px;margin:0 auto;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:36px 44px}
+h1{font-size:32px;line-height:1.25;margin:0 0 18px}
+h2{font-size:24px;margin:40px 0 12px;padding-top:12px;border-top:1px solid var(--border)}
+h3{font-size:19px;margin:28px 0 8px}
+p,ul,ol{margin:0 0 14px}
+li{margin:4px 0}
+code{font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:#14231c;color:#e4ebe7;padding:14px 16px;border-radius:8px;overflow:auto}
+pre code{background:none;padding:0;color:inherit}
+table{border-collapse:collapse;width:100%;margin:0 0 18px;font-size:15px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+figure{margin:18px 0 24px}
+figure img{max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px;box-shadow:0 2px 10px rgba(16,42,30,.08);cursor:zoom-in;display:block}
+figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+.pager{display:flex;justify-content:space-between;gap:16px;margin-top:40px;padding-top:20px;border-top:1px solid var(--border)}
+.pager a{text-decoration:none;font-weight:600}
+.edit{font-size:13px;color:var(--muted);margin-top:24px}
+.zoom{position:fixed;inset:0;background:rgba(10,20,15,.85);display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out;padding:24px}
+.zoom img{max-width:100%;max-height:100%;border-radius:6px}
+.zoom.on{display:flex}
+input[type=checkbox]{margin-right:6px}
+@media (max-width:900px){.layout{display:block}nav.side{position:static;width:auto;height:auto}main{padding:16px}article{padding:22px 18px}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="side">
+<a href="index.html"><img src="../assets/logo-white.png" alt="Gridironarr"></a>
+<p class="tag">Install guide</p>
+<ol><li><a href="index.html">Overview</a></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html">Install on Unraid</a></li><li><a href="docker.html">Install with Docker Compose</a></li><li><a href="download-clients.html">Set up the download client</a></li><li><a href="setup-wizard.html" class="on">First run and setup wizard</a><div class="toc"><a href="#create-your-account">Create your account</a><a href="#1-nflmeta">1. NFLMeta</a><a href="#2-library">2. Library</a><a href="#3-download-client">3. Download client</a><a href="#4-indexers">4. Indexers</a><a href="#5-plex-optional">5. Plex (optional)</a><a href="#6-pick-games">6. Pick games</a></div></li><li><a href="after-setup.html">After setup</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
+</nav>
+<main><article>
+<h1 id="first-run-and-setup-wizard">First run and setup wizard</h1>
+<p>Open Gridironarr in your browser at <code>http://&lt;server-ip&gt;:9191</code> (or the host
+port you chose).</p>
+<h2 id="create-your-account">Create your account</h2>
+<p>On the first visit, Gridironarr asks you to create the account you will sign
+in with. There is no default password.</p>
+<figure><img loading="lazy" alt="Create your account page with Username, Password and Confirm password fields" src="../images/01-create-account.png" /><figcaption>Create your account page with Username, Password and Confirm password fields</figcaption></figure>
+<ol>
+<li>Choose a username.</li>
+<li>Choose a password of at least 8 characters and type it again.</li>
+<li>Choose <strong>Create account</strong>.</li>
+</ol>
+<p>For safety, the account can only be created from a device on your local
+network, and only once. You can change the password later under
+<strong>Settings → General → Security</strong>.</p>
+<p>After signing in, the setup wizard opens. It has six steps shown at the top of
+the page. A green check marks a finished step. You can come back to <strong>Setup</strong>
+in the menu at any time.</p>
+<h2 id="1-nflmeta">1. NFLMeta</h2>
+<p>Gridironarr gets the NFL schedule, results and game names from NFLMeta.</p>
+<figure><img loading="lazy" alt="Setup step 1, Connect NFLMeta, with the NFLMeta API key field" src="../images/02-setup-nflmeta.png" /><figcaption>Setup step 1, Connect NFLMeta, with the NFLMeta API key field</figcaption></figure>
+<ol>
+<li>If you do not have a key yet, click the <strong>i</strong> next to the title. It links
+    to <a href="https://nflmeta.org/sign-up">the NFLMeta sign-up page</a> and your
+    <a href="https://nflmeta.org/account">account page</a>, where the key appears after your
+    first verified sign-in.</li>
+<li>Paste the key into <strong>NFLMeta API key</strong>.</li>
+<li>Choose <strong>Test and save</strong>.</li>
+</ol>
+<figure><img loading="lazy" alt="The NFLMeta help panel with the sign-up and account page links" src="../images/03-setup-nflmeta-help.png" /><figcaption>The NFLMeta help panel with the sign-up and account page links</figcaption></figure>
+<p>The key is stored in app data (<code>/config/nflmeta-api-key</code>) and never shown
+again. To replace it, paste a new key here.</p>
+<h2 id="2-library">2. Library</h2>
+<p>Choose the folder for your NFL recordings. This is <code>/library</code>, the folder you
+mapped when installing the container.</p>
+<figure><img loading="lazy" alt="Library folder picker listing the folders mounted into the container, /downloads/ and /library/" src="../images/04-setup-library-mounts.png" /><figcaption>Library folder picker listing the folders mounted into the container, /downloads/ and /library/</figcaption></figure>
+<ol>
+<li>Click <strong>Library folder</strong>. The list shows only folders mounted into the
+    container. Choose <code>/library</code>.</li>
+<li>Check the message under the field:<ul>
+<li><strong>Found N recordings in N NFL season folders</strong>: your existing games
+ will show as downloaded after the sync. Files with other names are
+ counted separately; see <a href="after-setup.html#existing-recordings">Existing recordings</a>.</li>
+<li><strong>This folder is empty</strong>: fine if you are starting from scratch. If you
+ expected recordings, the wrong server folder is mapped. Fix the
+ <strong>NFL library</strong> path in the container settings and reopen this step.</li>
+<li>A folder inside the container itself, a missing folder or a read-only
+ folder is refused, so recordings cannot be lost on the next update.</li>
+</ul>
+</li>
+<li>Leave <strong>Quality</strong> at <strong>Any</strong> unless you want to restrict resolutions.</li>
+<li>Choose <strong>Confirm and sync seasons</strong>.</li>
+</ol>
+<figure><img loading="lazy" alt="Library step with /library chosen and the note that the folder is empty, which is fine for a fresh start" src="../images/05-setup-library-empty.png" /><figcaption>Library step with /library chosen and the note that the folder is empty, which is fine for a fresh start</figcaption></figure>
+<p>Gridironarr writes a small hidden file, <code>.gridironarr-root</code>, to mark the
+library, then adds every NFL season NFLMeta publishes. No game is picked yet,
+so nothing downloads.</p>
+<h2 id="3-download-client">3. Download client</h2>
+<p>Connect SABnzbd or NZBGet. Set up the category first, as described in
+<a href="download-clients.html">Set up the download client</a>.</p>
+<figure><img loading="lazy" alt="Download client step with SABnzbd chosen and the Host, Port, API key and Category fields" src="../images/06-setup-download-client.png" /><figcaption>Download client step with SABnzbd chosen and the Host, Port, API key and Category fields</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>SABnzbd</th>
+<th>NZBGet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Download client</td>
+<td>SABnzbd</td>
+<td>NZBGet</td>
+</tr>
+<tr>
+<td>Host</td>
+<td>The server's IP address, for example <code>192.168.1.10</code></td>
+<td>Same</td>
+</tr>
+<tr>
+<td>Port</td>
+<td>SABnzbd's web UI port, often <code>8080</code></td>
+<td>NZBGet's port, often <code>6789</code></td>
+</tr>
+<tr>
+<td>API key / Username and Password</td>
+<td><strong>Config → General → API Key</strong></td>
+<td><strong>Settings → Security → ControlUsername / ControlPassword</strong></td>
+</tr>
+<tr>
+<td>Category</td>
+<td><code>gridironarr</code></td>
+<td><code>gridironarr</code></td>
+</tr>
+</tbody>
+</table>
+<p>Choose <strong>Test and save</strong>. Gridironarr connects, then asks the client where the
+category's finished downloads go and checks that it can reach that folder.
+The result appears under <strong>Finished downloads folder</strong>.</p>
+<h3 id="the-folder-is-reachable">The folder is reachable</h3>
+<figure><img loading="lazy" alt="Finished downloads folder check: SABnzbd saves category gridironarr to /downloads/complete/gridironarr; the folder does not exist yet, SABnzbd creates it with the first download, and Gridironarr can reach it" src="../images/07-setup-download-folder-ok.png" /><figcaption>Finished downloads folder check: SABnzbd saves category gridironarr to /downloads/complete/gridironarr; the folder does not exist yet, SABnzbd creates it with the first download, and Gridironarr can reach it</figcaption></figure>
+<p>A green message means the paths line up. "The folder does not exist yet" is
+normal before the first download. Choose <strong>Next</strong>.</p>
+<h3 id="the-folder-is-not-visible">The folder is not visible</h3>
+<p>If the client and Gridironarr see the folder under different paths, the step
+shows an orange message and stays unfinished:</p>
+<figure><img loading="lazy" alt="Finished downloads folder check reporting that /downloads/complete/gridironarr is inside SABnzbd's own container and Gridironarr cannot see it, with the suggested folder /downloads/gridironarr and a Use this folder button" src="../images/08a-setup-download-folder-unseen.png" /><figcaption>Finished downloads folder check reporting that /downloads/complete/gridironarr is inside SABnzbd's own container and Gridironarr cannot see it, with the suggested folder /downloads/gridironarr and a Use this folder button</figcaption></figure>
+<p>Gridironarr looks inside its own mounted folders for a folder with the same
+name and suggests it. In this example only the server's <code>complete</code> folder was
+mounted at <code>/downloads</code>, so SABnzbd's <code>/downloads/complete/gridironarr</code> is
+Gridironarr's <code>/downloads/gridironarr</code>.</p>
+<ol>
+<li>Check that the suggestion is the same folder on your server, or type the
+    right path.</li>
+<li>Choose <strong>Use this folder</strong>. Gridironarr saves a remote path mapping and
+    checks again.</li>
+</ol>
+<figure><img loading="lazy" alt="Finished downloads folder check after mapping: /downloads/complete/gridironarr/ is /downloads/gridironarr/ in Gridironarr, and Gridironarr can read it" src="../images/08b-setup-download-folder-mapped.png" /><figcaption>Finished downloads folder check after mapping: /downloads/complete/gridironarr/ is /downloads/gridironarr/ in Gridironarr, and Gridironarr can read it</figcaption></figure>
+<p>If there is no suggestion, the folder is not mounted into Gridironarr at all.
+Add the downloads share in the container settings
+(<a href="unraid.html#4-install-the-container">Unraid</a>, <a href="docker.html#2-create-the-compose-file">Docker</a>)
+and reopen this step.</p>
+<p>When you return to this step later, the form shows the saved client. The saved
+API key or password stays hidden; leave it as is to keep it.</p>
+<h2 id="4-indexers">4. Indexers</h2>
+<p>Add one or more Newznab indexers.</p>
+<figure><img loading="lazy" alt="Indexers step with Name, Newznab URL, API key and the option Also look for older games" src="../images/09-setup-indexers.png" /><figcaption>Indexers step with Name, Newznab URL, API key and the option Also look for older games</figcaption></figure>
+<ol>
+<li><strong>Name:</strong> any label, for example the indexer's name.</li>
+<li><strong>Newznab URL:</strong> the API address from your indexer's documentation, for
+    example <code>https://api.nzbgeek.info</code>.</li>
+<li><strong>API key:</strong> from your indexer account.</li>
+<li><strong>Also look for older games:</strong> leave it on to let Gridironarr search for
+    picked games that already aired (one request at most every 15 minutes).
+    Turn it off for an indexer with a tight daily limit.</li>
+<li>Choose <strong>Test and add</strong>.</li>
+</ol>
+<figure><img loading="lazy" alt="Indexers step after adding: Indexer added. Add another or continue, with Added: My indexer" src="../images/09b-setup-indexers-added.png" /><figcaption>Indexers step after adding: Indexer added. Add another or continue, with Added: My indexer</figcaption></figure>
+<p>Add more indexers the same way, then choose <strong>Next</strong>. Indexers added here also
+have interactive search turned on, so you can search for a game yourself.</p>
+<h2 id="5-plex-optional">5. Plex (optional)</h2>
+<p>Gridironarr can ask Plex to refresh your NFL library after each import.
+Choose <strong>Skip</strong> if you do not use Plex or want to do this later.</p>
+<figure><img loading="lazy" alt="Plex step with Plex host, Port 32400 and Plex token" src="../images/10-setup-plex.png" /><figcaption>Plex step with Plex host, Port 32400 and Plex token</figcaption></figure>
+<ol>
+<li><strong>Plex host:</strong> the Plex server's IP address.</li>
+<li><strong>Port:</strong> usually <code>32400</code>.</li>
+<li><strong>Plex token:</strong> see Plex's article
+    <a href="https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/">Finding an authentication token</a>.
+    You can also sign in with Plex under <strong>Settings → Plex</strong> instead.</li>
+<li>Choose <strong>Test and save</strong>.</li>
+</ol>
+<p>Gridironarr then checks which Plex library uses your NFL folder. Plex usually
+sees it under its own path, such as <code>/tv/NFL</code>, so the first check often asks:</p>
+<figure><img loading="lazy" alt="Plex check: No Plex TV library uses /library. Which Plex library holds your NFL games? with NFL Games (/tv/NFL) chosen and a Use this library button" src="../images/10b-setup-plex-library.png" /><figcaption>Plex check: No Plex TV library uses /library. Which Plex library holds your NFL games? with NFL Games (/tv/NFL) chosen and a Use this library button</figcaption></figure>
+<p>Choose your NFL library from the list and choose <strong>Use this library</strong>.
+Gridironarr saves the path translation.</p>
+<figure><img loading="lazy" alt="Plex check after mapping: Plex library NFL Games (/tv/NFL) is refreshed after each import" src="../images/10c-setup-plex-mapped.png" /><figcaption>Plex check after mapping: Plex library NFL Games (/tv/NFL) is refreshed after each import</figcaption></figure>
+<p>If you have no NFL library in Plex yet, create a TV library for the NFL folder
+in Plex first, then reopen this step.</p>
+<h2 id="6-pick-games">6. Pick games</h2>
+<p>The last step lists the finished steps and explains how picking works.</p>
+<figure><img loading="lazy" alt="Pick your games and finish, with every step checked, Finish and pick games now and Pick later buttons" src="../images/11-setup-pick-games.png" /><figcaption>Pick your games and finish, with every step checked, Finish and pick games now and Pick later buttons</figcaption></figure>
+<ul>
+<li><strong>Finish and pick games now</strong> opens <strong>NFL Seasons</strong> so you can choose.</li>
+<li><strong>Pick later</strong> finishes setup with no games picked. Nothing downloads.</li>
+</ul>
+<p>Picking games never starts a mass download. Games that already aired are
+searched gradually, one game day at a time.</p>
+<p>Next: <a href="after-setup.html">After setup</a>.</p>
+<div class="pager"><a href="download-clients.html">← Set up the download client</a><a href="after-setup.html">After setup →</a></div>
+<p class="edit">Source: <a href="https://github.com/philippebourdon/Gridironarr/blob/gridironarr/docs/install/setup-wizard.md">docs/install/setup-wizard.md</a></p>
+</article></main>
+</div>
+
+<div class="zoom" id="zoom"><img alt=""></div>
+<script>
+const z=document.getElementById('zoom');
+document.querySelectorAll('figure img').forEach(i=>i.addEventListener('click',()=>{z.querySelector('img').src=i.src;z.querySelector('img').alt=i.alt;z.classList.add('on');}));
+z.addEventListener('click',()=>z.classList.remove('on'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')z.classList.remove('on');});
+</script>
+
+</body>
+</html>

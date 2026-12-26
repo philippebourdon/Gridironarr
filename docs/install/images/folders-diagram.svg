@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="14">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4a5568"/>
+    </marker>
+  </defs>
+  <rect width="900" height="400" fill="#ffffff"/>
+  <text x="30" y="34" font-size="16" font-weight="600" fill="#1a202c">Server (Unraid shares)</text>
+  <text x="400" y="34" font-size="16" font-weight="600" fill="#1a202c">Containers</text>
+  <text x="600" y="34" font-size="16" font-weight="600" fill="#1a202c">What each container sees</text>
+
+  <rect x="30" y="60" width="300" height="70" rx="8" fill="#ebf8ff" stroke="#3182ce"/>
+  <text x="45" y="88" font-weight="600" fill="#1a202c">/mnt/user/downloads</text>
+  <text x="45" y="110" fill="#4a5568">complete/gridironarr/…</text>
+
+  <rect x="30" y="250" width="300" height="70" rx="8" fill="#f0fff4" stroke="#38a169"/>
+  <text x="45" y="278" font-weight="600" fill="#1a202c">/mnt/user/media/NFL</text>
+  <text x="45" y="300" fill="#4a5568">NFL 2025/Season 14/…</text>
+
+  <rect x="400" y="50" width="160" height="50" rx="8" fill="#fffaf0" stroke="#dd6b20"/>
+  <text x="480" y="80" text-anchor="middle" font-weight="600" fill="#1a202c">SABnzbd / NZBGet</text>
+
+  <rect x="400" y="160" width="160" height="50" rx="8" fill="#e6fffa" stroke="#0a7d4f" stroke-width="2"/>
+  <text x="480" y="190" text-anchor="middle" font-weight="600" fill="#1a202c">Gridironarr</text>
+
+  <rect x="400" y="300" width="160" height="50" rx="8" fill="#faf5ff" stroke="#805ad5"/>
+  <text x="480" y="330" text-anchor="middle" font-weight="600" fill="#1a202c">Plex</text>
+
+  <path d="M330,90 L398,76" stroke="#4a5568" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <path d="M330,105 L398,178" stroke="#4a5568" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <path d="M330,280 L398,195" stroke="#4a5568" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <path d="M330,300 L398,322" stroke="#4a5568" stroke-width="2" fill="none" marker-end="url(#a)"/>
+
+  <text x="600" y="72" fill="#1a202c" font-family="Consolas, monospace">/downloads</text>
+  <text x="600" y="92" fill="#4a5568" font-family="Consolas, monospace" font-size="12">/downloads/complete/gridironarr</text>
+  <text x="600" y="176" fill="#1a202c" font-family="Consolas, monospace">/downloads  (same path)</text>
+  <text x="600" y="198" fill="#1a202c" font-family="Consolas, monospace">/library</text>
+  <text x="600" y="322" fill="#1a202c" font-family="Consolas, monospace">/tv/NFL  (any path)</text>
+  <text x="600" y="342" fill="#4a5568" font-size="12">Setup maps /library to the Plex path</text>
+
+  <path d="M480,212 L480,240 L200,240 L200,248" stroke="#0a7d4f" stroke-width="2" stroke-dasharray="6 4" fill="none" marker-end="url(#a)"/>
+  <text x="300" y="234" fill="#0a7d4f" font-size="12">moves and renames finished games</text>
+</svg>
