@@ -21,8 +21,10 @@ On the first visit from your own network, create the owner account (see
 6. **Pick games.** Choose **Finish and pick games now**, or **Pick later** if
    you are not ready to decide. With no games picked, nothing downloads.
 
-Gridironarr has no search box and no manual release picking. You choose
-games; it finds and downloads them.
+There is no search box for finding games by name: you pick games by browsing
+seasons, teams and weeks. Gridironarr finds and downloads picked games on its
+own, and you can also search for a game's releases yourself (see
+[Choosing a release yourself](#choosing-a-release-yourself)).
 
 Check that the download client's completed folder is visible to both
 applications. If the paths differ, set up a
@@ -65,6 +67,19 @@ releases labeled commercial-free or ad-free; it cannot verify these labels.
 The game date is the published date in NFLMeta, not the viewer's local date.
 For example, Houston Texans at Philadelphia Eagles with a 01:15 UTC kickoff on
 December 25 is searched as `NFL 2026.12.24`.
+
+## Choosing a release yourself
+
+On a season's **Pick weeks and games** page, open a week and choose **Search**
+on a game that has aired. Gridironarr asks each indexer with **Enable
+Interactive Search** turned on for that game and lists only releases that name
+both teams and the game date, with any rejection reasons. Choose one to send
+it to SABnzbd or NZBGet. Searching does not grab anything by itself, and it
+does not delay the automatic search for that game.
+
+Each search uses one request per indexer. For OMG and NZB.life these do not
+count toward the 500 background requests, but they still use your account's
+allowance. The setup wizard turns interactive search on for indexers it adds.
 
 ## Searching for picked games
 

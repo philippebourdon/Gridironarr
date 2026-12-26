@@ -15,8 +15,9 @@ You pick games by season, team, week or single game on the NFL Seasons page,
 or choose **Pick later** in setup. Nothing downloads until you pick. Once
 NFLMeta reports a picked game as final, Gridironarr finds a matching release
 through RSS and a bounded search (one game date at most every 15 minutes),
-then renames and moves it into your library. There is no search box or manual
-release picking, and no torrent support.
+then renames and moves it into your library. You can also search a game's
+releases and pick one yourself. There is no searching for games by name, and
+no torrent support.
 
 For help, see [support and privacy](docs/gridironarr/SUPPORT.md),
 [recovery](docs/gridironarr/RECOVERY.md) and [security reporting](SECURITY.md).

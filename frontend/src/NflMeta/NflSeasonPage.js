@@ -4,6 +4,7 @@ import Link from 'Components/Link/Link';
 import PageContent from 'Components/Page/PageContent';
 import PageContentBody from 'Components/Page/PageContentBody';
 import createAjaxRequest from 'Utilities/createAjaxRequest';
+import NflGameSearchModal from './NflGameSearchModal';
 import styles from './NflBrowse.css';
 
 function request(url, method = 'GET', data) {
@@ -47,6 +48,7 @@ function NflSeasonPage({ match }) {
   const [expanded, setExpanded] = useState({});
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState(null);
+  const [searchGame, setSearchGame] = useState(null);
 
   const load = useCallback(() => {
     return request(`/nflmeta/browse/${year}`)
@@ -207,6 +209,16 @@ function NflSeasonPage({ match }) {
                             {game.excluded ? <div className={styles.sources}>Turned off for this game</div> : null}
                           </span>
                           <span className={game.hasFile ? styles.downloaded : styles.status}>{statusText(game, today)}</span>
+                          {game.airDate <= today ? (
+                            <button
+                              type="button"
+                              className={styles.linkButton}
+                              title="Search your indexers for this game and choose a release"
+                              onClick={() => setSearchGame(game)}
+                            >
+                              Search
+                            </button>
+                          ) : null}
                         </div>
                       ))}
                     </div>
@@ -216,6 +228,7 @@ function NflSeasonPage({ match }) {
             })}
           </>
         ) : null}
+        <NflGameSearchModal game={searchGame} onModalClose={() => setSearchGame(null)} />
       </PageContentBody>
     </PageContent>
   );

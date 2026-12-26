@@ -594,7 +594,9 @@ namespace NzbDrone.Core.IndexerSearch
             _logger.ProgressDebug("Total of {0} reports were found for {1} from {2} indexers", reports.Count, criteriaBase, indexers.Count);
 
             // Update the last search time for all episodes if at least 1 indexer was searched.
-            if (batch.Any(x => x.Error == null))
+            // Gridironarr: only automatic searches count. The NFL backlog spaces its
+            // retries from this time, so a manual look must not delay automatic grabs.
+            if (!criteriaBase.InteractiveSearch && batch.Any(x => x.Error == null))
             {
                 var lastSearchTime = DateTime.UtcNow;
                 _logger.Debug("Setting last search time to: {0}", lastSearchTime);

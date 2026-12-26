@@ -157,6 +157,41 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
         }
 
         [Test]
+        public async Task interactive_nfl_search_does_not_delay_the_automatic_backlog()
+        {
+            _xemSeries.TvdbId = -2025;
+            WithEpisode(90, 1, null, null, "2026-01-12");
+            Mocker.GetMock<IIndexerFactory>().Setup(s => s.InteractiveSearchEnabled(true))
+                .Returns(new List<IIndexer> { _mockIndexer.Object });
+            WatchForSearchCriteria();
+
+            await Subject.SeasonSearch(_xemSeries.Id, 90, false, false, true, true);
+
+            Mocker.GetMock<IEpisodeService>().Verify(s => s.UpdateLastSearchTime(It.IsAny<List<Episode>>()), Times.Never());
+        }
+
+        [Test]
+        public async Task automatic_nfl_search_records_the_search_time()
+        {
+            _xemSeries.TvdbId = -2025;
+            WithEpisode(90, 1, null, null, "2026-01-12");
+            _xemSeries.Monitored = true;
+            _xemEpisodes.ForEach(e =>
+            {
+                e.NflMetaGameKey = "game-post-1";
+                e.NflGameStatus = "final";
+                e.EpisodeFileId = 0;
+            });
+            Mocker.GetMock<IIndexerFactory>().Setup(s => s.AutomaticSearchEnabled(true))
+                .Returns(new List<IIndexer> { _mockIndexer.Object });
+            WatchForSearchCriteria();
+
+            await Subject.SeasonSearch(_xemSeries.Id, 90, false, false, true, false);
+
+            Mocker.GetMock<IEpisodeService>().Verify(s => s.UpdateLastSearchTime(It.IsAny<List<Episode>>()), Times.Once());
+        }
+
+        [Test]
         public async Task nfl_week_search_dispatches_text_dates_instead_of_tv_season_requests()
         {
             _xemSeries.TvdbId = -2025;

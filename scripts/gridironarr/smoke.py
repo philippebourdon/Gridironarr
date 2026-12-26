@@ -189,7 +189,7 @@ def check_diagnostics(lab, library, expected_storage):
                'downloadClients', 'completedHandling', 'warnings', 'errors'}
     assert set(report) <= allowed
     assert report['schemaVersion'] == 1 and report['storage'] == expected_storage
-    assert report['downloadClients'] == 1 and report['interactiveIndexers'] == 0
+    assert report['downloadClients'] == 1 and report['interactiveIndexers'] == 1
     assert report['automaticIndexers'] == 1 and report['completedHandling'] is False
     for secret in (lab.key, str(library), 'fixture-key', TITLE, '127.0.0.1', 'Gridironarr fixture'):
         assert secret not in json.dumps(report), 'Private data leaked into support summary'
@@ -301,7 +301,7 @@ def main():
         config['removeCompletedDownloads'] = False
         config['autoRedownloadFailed'] = False
         lab.api('config/downloadclient', config, 'PUT')
-        indexer = configure_provider(lab, 'indexer', 'Newznab', {'baseUrl': f'http://127.0.0.1:{fixture.server_port}', 'apiPath': '/api', 'apiKey': 'fixture-key', 'categories': [5040], 'nflBacklog': True}, enableRss=False, enableAutomaticSearch=True, enableInteractiveSearch=False)
+        indexer = configure_provider(lab, 'indexer', 'Newznab', {'baseUrl': f'http://127.0.0.1:{fixture.server_port}', 'apiPath': '/api', 'apiKey': 'fixture-key', 'categories': [5040], 'nflBacklog': True}, enableRss=False, enableAutomaticSearch=True, enableInteractiveSearch=True)
         configure_provider(lab, 'downloadclient', 'Sabnzbd', {'host': '127.0.0.1', 'port': fixture.server_port, 'apiKey': 'fixture-key', 'tvCategory': 'gridironarr'}, enable=True, removeCompletedDownloads=False, removeFailedDownloads=False)
         if options.automatic_import:
             configure_provider(lab, 'notification', 'PlexServer',
@@ -326,7 +326,7 @@ def main():
         print('NFL calendar feed preserves the published date as an all-day event', flush=True)
         game = episodes[0]
         check_diagnostics(lab, library, 'verified')
-        for removed in ['release?episodeId=' + str(game['id']), 'series/lookup?term=nfl%3A2025']:
+        for removed in ['series/lookup?term=nfl%3A2025']:
             try:
                 lab.api(removed)
                 raise AssertionError('Manual search endpoint still available: ' + removed)
@@ -338,7 +338,17 @@ def main():
                 raise AssertionError('Manual search command accepted: ' + name)
             except RuntimeError as error:
                 assert 'HTTP 400' in str(error), error
-        print('Manual release search, series lookup and search commands are unavailable', flush=True)
+        print('Game-name lookup and bulk search commands are unavailable', flush=True)
+        # Interactive release search for one game lists the fixture release without grabbing it.
+        releases = lab.api('release?episodeId=' + str(game['id']))
+        assert any('Steelers' in r['title'] and 'Ravens' in r['title'] for r in releases), releases
+        assert fixture.state['submitted'] == 0, 'Interactive search must not grab by itself'
+        try:
+            lab.api('release')
+            raise AssertionError('Unscoped release request should be refused')
+        except RuntimeError as error:
+            assert 'HTTP 400' in str(error), error
+        print('Interactive search lists releases for one game; unscoped requests are refused', flush=True)
         fixture.state['queries'].clear()  # Exclude the indexer's connection-test RSS request.
         # The disposable catalogue has no live feed. Simulate a confirmed final.
         with sqlite3.connect(lab.appdata / 'sonarr.db') as db:

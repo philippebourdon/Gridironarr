@@ -46,7 +46,7 @@ function fromSchema(schemas, implementation, values, extra) {
 }
 
 export const clientOn = (c) => c.enable;
-export const indexerOn = (i) => i.enableRss || i.enableAutomaticSearch;
+export const indexerOn = (i) => i.enableRss || i.enableAutomaticSearch || i.enableInteractiveSearch;
 
 const STEPS = ['NFLMeta', 'Library', 'Download client', 'Indexers', 'Plex', 'Pick games'];
 
@@ -509,7 +509,7 @@ function NflSetupWizard() {
   const saveIndexer = () => run(() => request('/indexer/schema').then((schemas) => {
     const values = { baseUrl: indexer.baseUrl.trim(), apiKey: indexer.apiKey.trim(), nflBacklog: indexer.nflBacklog };
 
-    return request('/indexer', 'POST', fromSchema(schemas, 'Newznab', values, { name: indexer.name.trim() || 'Newznab', enableRss: true, enableAutomaticSearch: true, priority: 25, tags: [] }));
+    return request('/indexer', 'POST', fromSchema(schemas, 'Newznab', values, { name: indexer.name.trim() || 'Newznab', enableRss: true, enableAutomaticSearch: true, enableInteractiveSearch: true, priority: 25, tags: [] }));
   }).then(() => setIndexer({ name: '', baseUrl: '', apiKey: '', nflBacklog: true })), 'Indexer added. Add another or continue.', false);
 
   const savePlex = () => run(() => request('/notification/schema').then((schemas) => {

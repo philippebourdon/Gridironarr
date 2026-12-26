@@ -24,8 +24,6 @@ interface Release {
   indexerId: number;
   indexer: string;
   size: number;
-  seeders?: number;
-  leechers?: number;
   quality: QualityModel;
   languages: Language[];
   customFormats: CustomFormat[];
