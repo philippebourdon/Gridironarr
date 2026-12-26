@@ -2,12 +2,14 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0.12-noble@sha256:6a94333d37514e385650a3
 RUN apt-get update && apt-get install -y --no-install-recommends libsqlite3-0 curl \
     && rm -rf /var/lib/apt/lists/*
 ARG REVISION
+ARG VERSION=dev
 ENV GRIDIRONARR_REVISION=$REVISION
 LABEL org.opencontainers.image.title="Gridironarr" \
       net.unraid.docker.webui="http://[IP]:[PORT:9191]/" \
       net.unraid.docker.icon="https://raw.githubusercontent.com/philippebourdon/PBLabs/main/gridironarr.png" \
       org.opencontainers.image.licenses="GPL-3.0-only" \
       org.opencontainers.image.source="https://github.com/philippebourdon/Gridironarr" \
+      org.opencontainers.image.version="$VERSION" \
       org.opencontainers.image.revision="$REVISION"
 COPY app/ /opt/gridironarr/bin/
 # The tested Debug host resolves its UI one directory above the executable.
