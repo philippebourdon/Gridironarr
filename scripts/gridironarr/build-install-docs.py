@@ -10,6 +10,7 @@ side) for hosting elsewhere, for example NFLMeta's /gridironarr/install/.
 --noindex adds a robots noindex tag."""
 import argparse
 import html
+import json
 import re
 import shutil
 from pathlib import Path
@@ -19,6 +20,45 @@ import markdown
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / 'docs/install'
 OUT = SRC / 'html'
+
+DESCRIPTIONS = {
+    'index': 'Install Gridironarr for your NFL library. Choose Docker, manual Unraid setup or Windows and check your NFLMeta, indexer and download client requirements.',
+    'folders': 'Map downloads, configuration and NFL library folders for Gridironarr. Compare host paths and container paths before importing your first game.',
+    'unraid': 'Add Gridironarr manually on Unraid. Configure the Docker image, web port, user permissions and shared paths for your NFL games.',
+    'docker': 'Run Gridironarr with Docker Compose on Linux x64. Copy the Compose example and configure your volumes, permissions and web port.',
+    'windows': 'Download and verify the Gridironarr Windows x64 preview. Extract the portable ZIP, choose your port and start the setup wizard.',
+    'download-clients': 'Connect SABnzbd or NZBGet to Gridironarr. Set up a dedicated category and make completed games accessible for import.',
+    'setup-wizard': 'Walk through the Gridironarr setup wizard with screenshots. Connect your NFLMeta key, download client, indexer and library.',
+    'after-setup': 'Follow teams and pick NFL games in Gridironarr. Learn how to search for a matchup and check that it reaches your library.',
+    'plex': 'Set up NFLMeta for Plex with Gridironarr. Check your Plex version, game filenames and library settings for NFL artwork and metadata.',
+    'troubleshooting': 'Diagnose Gridironarr connection, search and game import problems. Check download folders and permissions before retrying.',
+    'maintenance': 'Maintain Gridironarr after setup. Learn how to back up your configuration, update the application and uninstall it safely.',
+}
+
+
+def hosted_metadata(out, title):
+    base = 'https://nflmeta.org'
+    guide = base + '/gridironarr/install/'
+    image = base + '/brand/gridironarr-social/guide.png'
+    description = DESCRIPTIONS[Path(out).stem]
+    heading = title + ' · Gridironarr install guide'
+    crumbs = [('Home', base), ('Gridironarr', base + '/gridironarr'), ('Install guide', guide + 'index.html')]
+    if out != 'index.html':
+        crumbs.append((title, guide + out))
+    schema = {'@context': 'https://schema.org', '@type': 'BreadcrumbList',
+              'itemListElement': [{'@type': 'ListItem', 'position': i, 'name': name, 'item': url}
+                                  for i, (name, url) in enumerate(crumbs, 1)]}
+    tags = {'description': description, 'og:type': 'article', 'og:site_name': 'NFLMeta',
+            'og:url': guide + out, 'og:title': heading, 'og:description': description, 'og:image': image,
+            'twitter:card': 'summary_large_image', 'twitter:title': heading,
+            'twitter:description': description, 'twitter:image': image}
+    lines = [f'<link rel="canonical" href="{guide}{out}">']
+    for key, value in tags.items():
+        attr = 'property' if key.startswith('og:') else 'name'
+        lines.append(f'<meta {attr}="{key}" content="{html.escape(value)}">')
+    lines.append(f'<script type="application/ld+json">{json.dumps(schema)}</script>')
+    return '\n'.join(lines) + '\n'
+
 
 PAGES = [
     ('README.md', 'index.html', 'Overview'),
@@ -195,7 +235,7 @@ def main():
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)} · Gridironarr install guide</title>
-{ROBOTS}{icons}
+{hosted_metadata(out, title) if args.site and args.home_url == '/gridironarr' else ''}{ROBOTS}{icons}
 <style>{CSS}</style>
 </head>
 <body>
