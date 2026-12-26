@@ -15,6 +15,7 @@ a{color:var(--accent)}
 nav.side{width:280px;flex:none;background:var(--side);color:#e4ebe7;padding:24px 18px;position:sticky;top:0;height:100vh;overflow:auto}
 nav.side img{width:190px;display:block;margin:0 0 6px 6px}
 nav.side .tag{font-size:13px;color:#9fb5aa;margin:0 0 22px 8px}
+blockquote{margin:20px 0;padding:14px 18px;background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:6px}blockquote p{margin:0}
 nav.side ol{list-style:none;margin:0;padding:0;counter-reset:p}
 nav.side li a{display:block;padding:8px 10px;border-radius:6px;color:#e4ebe7;text-decoration:none;font-size:15px}
 nav.side li a:hover{background:rgba(255,255,255,.08)}
@@ -53,7 +54,7 @@ input[type=checkbox]{margin-right:6px}
 <nav class="side">
 <a href="index.html"><img src="../assets/logo-white.png" alt="Gridironarr"></a>
 <p class="tag">Install guide</p>
-<ol><li><a href="index.html">Overview</a></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html">Install on Unraid</a></li><li><a href="docker.html">Install with Docker Compose</a></li><li><a href="download-clients.html">Set up the download client</a></li><li><a href="setup-wizard.html" class="on">First run and setup wizard</a><div class="toc"><a href="#create-your-account">Create your account</a><a href="#1-nflmeta">1. NFLMeta</a><a href="#2-library">2. Library</a><a href="#3-download-client">3. Download client</a><a href="#4-indexers">4. Indexers</a><a href="#5-plex-optional">5. Plex (optional)</a><a href="#6-pick-games">6. Pick games</a></div></li><li><a href="after-setup.html">After setup</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
+<ol><li><a href="index.html">Overview</a></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html">Install on Unraid</a></li><li><a href="docker.html">Install with Docker Compose</a></li><li><a href="download-clients.html">Set up the download client</a></li><li><a href="setup-wizard.html" class="on">First run and setup wizard</a><div class="toc"><a href="#create-your-account">Create your account</a><a href="#1-nflmeta">1. NFLMeta</a><a href="#2-library">2. Library</a><a href="#3-download-client">3. Download client</a><a href="#4-indexers">4. Indexers</a><a href="#5-plex-optional">5. Plex (optional)</a><a href="#6-pick-games">6. Pick games</a></div></li><li><a href="after-setup.html">After setup</a></li><li><a href="plex.html">Use NFLMeta for Plex</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
 
 </nav>
 <main><article>
@@ -218,6 +219,9 @@ Gridironarr saves the path translation.</p>
 <figure><img loading="lazy" alt="Plex check after mapping: Plex library NFL Games (/tv/NFL) is refreshed after each import" src="../images/10c-setup-plex-mapped.png" /><figcaption>Plex check after mapping: Plex library NFL Games (/tv/NFL) is refreshed after each import</figcaption></figure>
 <p>If you have no NFL library in Plex yet, create a TV library for the NFL folder
 in Plex first, then reopen this step.</p>
+<p>For posters, matchups, scores and recaps in Plex, set that library's agent to
+NFLMeta for Plex. It uses your NFLMeta key; see
+<a href="plex.html">Use NFLMeta for Plex</a>.</p>
 <h2 id="6-pick-games">6. Pick games</h2>
 <p>The last step lists the finished steps and explains how picking works.</p>
 <figure><img loading="lazy" alt="Pick your games and finish, with every step checked, Finish and pick games now and Pick later buttons" src="../images/11-setup-pick-games.png" /><figcaption>Pick your games and finish, with every step checked, Finish and pick games now and Pick later buttons</figcaption></figure>

@@ -15,6 +15,7 @@ a{color:var(--accent)}
 nav.side{width:280px;flex:none;background:var(--side);color:#e4ebe7;padding:24px 18px;position:sticky;top:0;height:100vh;overflow:auto}
 nav.side img{width:190px;display:block;margin:0 0 6px 6px}
 nav.side .tag{font-size:13px;color:#9fb5aa;margin:0 0 22px 8px}
+blockquote{margin:20px 0;padding:14px 18px;background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:6px}blockquote p{margin:0}
 nav.side ol{list-style:none;margin:0;padding:0;counter-reset:p}
 nav.side li a{display:block;padding:8px 10px;border-radius:6px;color:#e4ebe7;text-decoration:none;font-size:15px}
 nav.side li a:hover{background:rgba(255,255,255,.08)}
@@ -53,7 +54,7 @@ input[type=checkbox]{margin-right:6px}
 <nav class="side">
 <a href="index.html"><img src="../assets/logo-white.png" alt="Gridironarr"></a>
 <p class="tag">Install guide</p>
-<ol><li><a href="index.html" class="on">Overview</a><div class="toc"><a href="#pages-in-this-guide">Pages in this guide</a><a href="#before-you-start">Before you start</a><a href="#the-short-version">The short version</a><a href="#about-gridironarr">About Gridironarr</a></div></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html">Install on Unraid</a></li><li><a href="docker.html">Install with Docker Compose</a></li><li><a href="download-clients.html">Set up the download client</a></li><li><a href="setup-wizard.html">First run and setup wizard</a></li><li><a href="after-setup.html">After setup</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
+<ol><li><a href="index.html" class="on">Overview</a><div class="toc"><a href="#pages-in-this-guide">Pages in this guide</a><a href="#before-you-start">Before you start</a><a href="#the-short-version">The short version</a><a href="#about-gridironarr">About Gridironarr</a></div></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html">Install on Unraid</a></li><li><a href="docker.html">Install with Docker Compose</a></li><li><a href="download-clients.html">Set up the download client</a></li><li><a href="setup-wizard.html">First run and setup wizard</a></li><li><a href="after-setup.html">After setup</a></li><li><a href="plex.html">Use NFLMeta for Plex</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
 
 </nav>
 <main><article>
@@ -81,6 +82,8 @@ client category and every setup screen.</p>
     library, download client, indexers, Plex, picking games</li>
 <li><a href="after-setup.html">After setup</a>: picking games, searching yourself, existing
     recordings and Rename all, checking that everything works</li>
+<li><a href="plex.html">Use NFLMeta for Plex</a>: season posters, matchups, scores, recaps
+    and artwork for your games in Plex</li>
 <li><a href="troubleshooting.html">Troubleshooting</a></li>
 <li><a href="maintenance.html">Update, back up and uninstall</a></li>
 </ol>
@@ -115,7 +118,7 @@ client category and every setup screen.</p>
 </tr>
 <tr>
 <td>Plex Media Server (optional)</td>
-<td>With a TV library for NFL games. Gridironarr asks Plex to refresh after each import.</td>
+<td>With a TV library for NFL games. Gridironarr asks Plex to refresh after each import. Use <a href="plex.html">NFLMeta for Plex</a> (server 1.43.0 or newer) as that library's agent.</td>
 </tr>
 <tr>
 <td>A folder for NFL recordings</td>
@@ -123,6 +126,12 @@ client category and every setup screen.</p>
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Watching in Plex?</strong> Set your NFL library's agent to
+<a href="plex.html">NFLMeta for Plex</a>. It is free with the same NFLMeta key and turns
+Gridironarr's recordings into a proper football library with season posters,
+matchups, scores and recaps.</p>
+</blockquote>
 <p>Gridironarr never downloads anything until you pick games. Setup can finish
 with nothing picked.</p>
 <h2 id="the-short-version">The short version</h2>

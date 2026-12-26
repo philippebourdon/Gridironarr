@@ -9,6 +9,15 @@ Unraid or Docker Compose. A setup wizard connects NFLMeta, your
 library, SABnzbd or NZBGet, your Usenet indexers and Plex. See the
 [user guide](docs/gridironarr/USER_GUIDE.md).
 
+### Watch in Plex with NFLMeta for Plex
+
+Pair Gridironarr with [NFLMeta for Plex](docs/install/plex.md), NFLMeta's
+hosted Plex metadata agent. It is included with the free NFLMeta plan and uses
+the same API key. Your NFL library gets season posters, matchup titles, final
+scores, game recaps, players and coaches, and week, playoff and Super Bowl
+artwork. Gridironarr already names recordings the way the agent expects. It
+needs Plex Media Server 1.43.0 or newer. See [nflmeta.org/plex](https://nflmeta.org/plex).
+
 ### How it works
 
 You pick games by season, team, week or single game on the NFL Seasons page,
@@ -31,8 +40,7 @@ local fixture data is used only in explicit development tests.
 
 Use the [development guide](docs/gridironarr/DEVELOPMENT.md) and
 [release checklist](docs/gridironarr/RELEASING.md). Work in isolation with
-disposable media. Repository contributors should also read the workspace
-instructions before changing code. See [contributing](CONTRIBUTING.md).
+disposable media. See [contributing](CONTRIBUTING.md).
 
 ## Attribution and license
 

@@ -23,8 +23,10 @@ client category and every setup screen.
    library, download client, indexers, Plex, picking games
 6. [After setup](after-setup.md): picking games, searching yourself, existing
    recordings and Rename all, checking that everything works
-7. [Troubleshooting](troubleshooting.md)
-8. [Update, back up and uninstall](maintenance.md)
+7. [Use NFLMeta for Plex](plex.md): season posters, matchups, scores, recaps
+   and artwork for your games in Plex
+8. [Troubleshooting](troubleshooting.md)
+9. [Update, back up and uninstall](maintenance.md)
 
 ## Before you start
 
@@ -35,8 +37,13 @@ client category and every setup screen.
 | At least one Newznab (Usenet) indexer | With its URL and API key. |
 | A Usenet provider | Configured in SABnzbd or NZBGet. |
 | A free NFLMeta API key | Create an account at [nflmeta.org/sign-up](https://nflmeta.org/sign-up), then copy the key from [your account page](https://nflmeta.org/account). |
-| Plex Media Server (optional) | With a TV library for NFL games. Gridironarr asks Plex to refresh after each import. |
+| Plex Media Server (optional) | With a TV library for NFL games. Gridironarr asks Plex to refresh after each import. Use [NFLMeta for Plex](plex.md) (server 1.43.0 or newer) as that library's agent. |
 | A folder for NFL recordings | An existing NFL folder, or an empty one if you are starting from scratch. |
+
+> **Watching in Plex?** Set your NFL library's agent to
+> [NFLMeta for Plex](plex.md). It is free with the same NFLMeta key and turns
+> Gridironarr's recordings into a proper football library with season posters,
+> matchups, scores and recaps.
 
 Gridironarr never downloads anything until you pick games. Setup can finish
 with nothing picked.

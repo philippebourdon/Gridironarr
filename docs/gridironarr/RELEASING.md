@@ -32,8 +32,6 @@ contents and verify checksums before distribution. A checksum is not a signature
 - Review bundled dependencies, FFprobe, artwork, names, upstream notices,
   NFLMeta usage terms and the source distribution with the owner. Inspect
   previous repository history separately before making the repository public.
-- Agree on pricing, service limits, treatment of existing keys and support
-  commitments before advertising a paid plan. No billing is enabled here.
 - Arrange signing, publish the reviewed source and checksums with the exact
   image digest, and verify installation from a clean customer environment.
 
@@ -84,9 +82,9 @@ repository's files. Before submitting:
 
 1. Publish a stable image to `ghcr.io/philippebourdon/gridironarr` with the
    release workflow and make the GHCR package public.
-2. Create a support thread in the Unraid forums under Docker Containers and
-   put its URL in `<Support>` and `<Forum>`.
-3. Create the public repository `philippebourdon/unraid-templates` from
+2. Support points to GitHub issues. If you open an Unraid forum support thread
+   under Docker Containers, put its URL in `<Support>` and `<Forum>`.
+3. Create the public repository `philippebourdon/PBLabs` from
    `distribution/unraid-ca/`, then confirm that every raw URL in the template
    opens.
 4. Sign in at https://ca.unraid.net/submit with the owner's Unraid account,

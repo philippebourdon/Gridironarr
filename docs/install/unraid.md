@@ -71,7 +71,7 @@ Until Gridironarr appears in Community Applications, add it by hand:
 
 1. Open **Docker → Add Container**.
 2. Set **Template** to the template URL:
-   `https://raw.githubusercontent.com/philippebourdon/unraid-templates/main/templates/gridironarr.xml`,
+   `https://raw.githubusercontent.com/philippebourdon/PBLabs/main/templates/gridironarr.xml`,
    or fill in the fields below by hand. Set **Repository** to
    `ghcr.io/philippebourdon/gridironarr:latest`.
 3. Choose **Apply**.

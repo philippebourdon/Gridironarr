@@ -98,6 +98,8 @@ The naming format is fixed so Plex matches games automatically:
 NFL 2025/Season 14/NFL 2025 - S14E07 - 2025-12-07 - PIT at BAL.mkv
 ```
 
+These are the names the [NFLMeta for Plex](plex.md) agent expects.
+
 ## Settings worth knowing
 
 - **Settings → Download Clients:** your SABnzbd or NZBGet client and any

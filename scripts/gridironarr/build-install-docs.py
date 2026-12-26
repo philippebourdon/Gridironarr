@@ -28,6 +28,7 @@ PAGES = [
     ('download-clients.md', 'download-clients.html', 'Set up the download client'),
     ('setup-wizard.md', 'setup-wizard.html', 'First run and setup wizard'),
     ('after-setup.md', 'after-setup.html', 'After setup'),
+    ('plex.md', 'plex.html', 'Use NFLMeta for Plex'),
     ('troubleshooting.md', 'troubleshooting.html', 'Troubleshooting'),
     ('maintenance.md', 'maintenance.html', 'Update, back up and uninstall'),
 ]
@@ -43,6 +44,7 @@ a{color:var(--accent)}
 nav.side{width:280px;flex:none;background:var(--side);color:#e4ebe7;padding:24px 18px;position:sticky;top:0;height:100vh;overflow:auto}
 nav.side img{width:190px;display:block;margin:0 0 6px 6px}
 nav.side .tag{font-size:13px;color:#9fb5aa;margin:0 0 22px 8px}
+blockquote{margin:20px 0;padding:14px 18px;background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:6px}blockquote p{margin:0}
 nav.side ol{list-style:none;margin:0;padding:0;counter-reset:p}
 nav.side li a{display:block;padding:8px 10px;border-radius:6px;color:#e4ebe7;text-decoration:none;font-size:15px}
 nav.side li a:hover{background:rgba(255,255,255,.08)}

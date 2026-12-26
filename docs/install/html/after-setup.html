@@ -15,6 +15,7 @@ a{color:var(--accent)}
 nav.side{width:280px;flex:none;background:var(--side);color:#e4ebe7;padding:24px 18px;position:sticky;top:0;height:100vh;overflow:auto}
 nav.side img{width:190px;display:block;margin:0 0 6px 6px}
 nav.side .tag{font-size:13px;color:#9fb5aa;margin:0 0 22px 8px}
+blockquote{margin:20px 0;padding:14px 18px;background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:6px}blockquote p{margin:0}
 nav.side ol{list-style:none;margin:0;padding:0;counter-reset:p}
 nav.side li a{display:block;padding:8px 10px;border-radius:6px;color:#e4ebe7;text-decoration:none;font-size:15px}
 nav.side li a:hover{background:rgba(255,255,255,.08)}
@@ -53,7 +54,7 @@ input[type=checkbox]{margin-right:6px}
 <nav class="side">
 <a href="index.html"><img src="../assets/logo-white.png" alt="Gridironarr"></a>
 <p class="tag">Install guide</p>
-<ol><li><a href="index.html">Overview</a></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html">Install on Unraid</a></li><li><a href="docker.html">Install with Docker Compose</a></li><li><a href="download-clients.html">Set up the download client</a></li><li><a href="setup-wizard.html">First run and setup wizard</a></li><li><a href="after-setup.html" class="on">After setup</a><div class="toc"><a href="#check-that-everything-is-healthy">Check that everything is healthy</a><a href="#pick-games">Pick games</a><a href="#search-for-a-release-yourself">Search for a release yourself</a><a href="#existing-recordings">Existing recordings</a><a href="#settings-worth-knowing">Settings worth knowing</a></div></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
+<ol><li><a href="index.html">Overview</a></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html">Install on Unraid</a></li><li><a href="docker.html">Install with Docker Compose</a></li><li><a href="download-clients.html">Set up the download client</a></li><li><a href="setup-wizard.html">First run and setup wizard</a></li><li><a href="after-setup.html" class="on">After setup</a><div class="toc"><a href="#check-that-everything-is-healthy">Check that everything is healthy</a><a href="#pick-games">Pick games</a><a href="#search-for-a-release-yourself">Search for a release yourself</a><a href="#existing-recordings">Existing recordings</a><a href="#settings-worth-knowing">Settings worth knowing</a></div></li><li><a href="plex.html">Use NFLMeta for Plex</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
 
 </nav>
 <main><article>
@@ -127,6 +128,7 @@ season and choose <strong>Preview Rename</strong>.</p>
 <p>The naming format is fixed so Plex matches games automatically:</p>
 <pre><code>NFL 2025/Season 14/NFL 2025 - S14E07 - 2025-12-07 - PIT at BAL.mkv
 </code></pre>
+<p>These are the names the <a href="plex.html">NFLMeta for Plex</a> agent expects.</p>
 <h2 id="settings-worth-knowing">Settings worth knowing</h2>
 <ul>
 <li>
@@ -149,7 +151,7 @@ season and choose <strong>Preview Rename</strong>.</p>
 </ul>
 <p>Next: <a href="troubleshooting.html">Troubleshooting</a> and
 <a href="maintenance.html">Update, back up and uninstall</a>.</p>
-<div class="pager"><a href="setup-wizard.html">← First run and setup wizard</a><a href="troubleshooting.html">Troubleshooting →</a></div>
+<div class="pager"><a href="setup-wizard.html">← First run and setup wizard</a><a href="plex.html">Use NFLMeta for Plex →</a></div>
 <p class="edit">Source: <a href="https://github.com/philippebourdon/Gridironarr/blob/gridironarr/docs/install/after-setup.md">docs/install/after-setup.md</a></p>
 </article></main>
 </div>

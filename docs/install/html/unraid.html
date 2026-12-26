@@ -15,6 +15,7 @@ a{color:var(--accent)}
 nav.side{width:280px;flex:none;background:var(--side);color:#e4ebe7;padding:24px 18px;position:sticky;top:0;height:100vh;overflow:auto}
 nav.side img{width:190px;display:block;margin:0 0 6px 6px}
 nav.side .tag{font-size:13px;color:#9fb5aa;margin:0 0 22px 8px}
+blockquote{margin:20px 0;padding:14px 18px;background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:6px}blockquote p{margin:0}
 nav.side ol{list-style:none;margin:0;padding:0;counter-reset:p}
 nav.side li a{display:block;padding:8px 10px;border-radius:6px;color:#e4ebe7;text-decoration:none;font-size:15px}
 nav.side li a:hover{background:rgba(255,255,255,.08)}
@@ -53,7 +54,7 @@ input[type=checkbox]{margin-right:6px}
 <nav class="side">
 <a href="index.html"><img src="../assets/logo-white.png" alt="Gridironarr"></a>
 <p class="tag">Install guide</p>
-<ol><li><a href="index.html">Overview</a></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html" class="on">Install on Unraid</a><div class="toc"><a href="#1-check-your-download-clients-mounts">1. Check your download client&#x27;s mounts</a><a href="#2-add-the-gridironarr-category">2. Add the Gridironarr category</a><a href="#3-prepare-the-shares">3. Prepare the shares</a><a href="#4-install-the-container">4. Install the container</a><a href="#5-wait-for-the-first-start">5. Wait for the first start</a><a href="#changing-a-mount-later">Changing a mount later</a></div></li><li><a href="docker.html">Install with Docker Compose</a></li><li><a href="download-clients.html">Set up the download client</a></li><li><a href="setup-wizard.html">First run and setup wizard</a></li><li><a href="after-setup.html">After setup</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
+<ol><li><a href="index.html">Overview</a></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html" class="on">Install on Unraid</a><div class="toc"><a href="#1-check-your-download-clients-mounts">1. Check your download client&#x27;s mounts</a><a href="#2-add-the-gridironarr-category">2. Add the Gridironarr category</a><a href="#3-prepare-the-shares">3. Prepare the shares</a><a href="#4-install-the-container">4. Install the container</a><a href="#5-wait-for-the-first-start">5. Wait for the first start</a><a href="#changing-a-mount-later">Changing a mount later</a></div></li><li><a href="docker.html">Install with Docker Compose</a></li><li><a href="download-clients.html">Set up the download client</a></li><li><a href="setup-wizard.html">First run and setup wizard</a></li><li><a href="after-setup.html">After setup</a></li><li><a href="plex.html">Use NFLMeta for Plex</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
 
 </nav>
 <main><article>
@@ -127,7 +128,7 @@ chmod -R u+rwX,g+rwX &quot;/mnt/user/media/NFL&quot;
 <ol>
 <li>Open <strong>Docker → Add Container</strong>.</li>
 <li>Set <strong>Template</strong> to the template URL:
-    <code>https://raw.githubusercontent.com/philippebourdon/unraid-templates/main/templates/gridironarr.xml</code>,
+    <code>https://raw.githubusercontent.com/philippebourdon/PBLabs/main/templates/gridironarr.xml</code>,
     or fill in the fields below by hand. Set <strong>Repository</strong> to
     <code>ghcr.io/philippebourdon/gridironarr:latest</code>.</li>
 <li>Choose <strong>Apply</strong>.</li>

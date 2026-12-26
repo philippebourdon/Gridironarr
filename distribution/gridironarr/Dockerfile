@@ -5,6 +5,8 @@ ARG REVISION
 ENV GRIDIRONARR_REVISION=$REVISION
 LABEL org.opencontainers.image.title="Gridironarr" \
       net.unraid.docker.webui="http://[IP]:[PORT:9191]/" \
+      net.unraid.docker.icon="https://raw.githubusercontent.com/philippebourdon/PBLabs/main/gridironarr.png" \
+      org.opencontainers.image.licenses="GPL-3.0-only" \
       org.opencontainers.image.source="https://github.com/philippebourdon/Gridironarr" \
       org.opencontainers.image.revision="$REVISION"
 COPY app/ /opt/gridironarr/bin/

@@ -1,11 +1,36 @@
-# Unraid templates
+<p align="center"><img src="pblabs.png" alt="PBLabs" width="160"></p>
 
-Community Applications templates for [Gridironarr](https://github.com/philippebourdon/Gridironarr).
+# PBLabs Unraid templates
 
-| App | Template |
-| --- | --- |
-| Gridironarr | [templates/gridironarr.xml](templates/gridironarr.xml) |
+Unraid Community Applications templates maintained by Philippe Bourdon (PBLabs).
 
-This repository's templates and documentation are MIT licensed. The
+| App | Template | What it does |
+| --- | --- | --- |
+| <img src="gridironarr.png" width="32" alt=""> [Gridironarr](https://github.com/philippebourdon/Gridironarr) | [templates/gridironarr.xml](templates/gridironarr.xml) | Records NFL games with SABnzbd or NZBGet and files them into your Plex NFL library. |
+
+## Install
+
+Search for **Gridironarr** in the Apps tab of Unraid (Community Applications).
+The step-by-step guide covers the folders, the download client category and
+every setup screen:
+[Install Gridironarr on Unraid](https://github.com/philippebourdon/Gridironarr/blob/gridironarr/docs/install/unraid.md).
+
+## Watch in Plex with NFLMeta for Plex
+
+Set your Plex NFL library's agent to [NFLMeta for Plex](https://nflmeta.org/plex).
+It is included with the free NFLMeta plan, uses the same API key as
+Gridironarr, and adds season posters, matchups, final scores, game recaps,
+players and coaches. Gridironarr already names recordings the way the agent
+expects. See
+[Use NFLMeta for Plex](https://github.com/philippebourdon/Gridironarr/blob/gridironarr/docs/install/plex.md).
+
+## Support
+
+Open an issue in the
+[Gridironarr repository](https://github.com/philippebourdon/Gridironarr/issues).
+
+## License
+
+The templates and documentation in this repository are MIT licensed. The
 Gridironarr application and container image are licensed under GPLv3.
-Report problems in the support thread linked from the template.
+Gridironarr is not affiliated with the NFL, Plex or the Sonarr project.

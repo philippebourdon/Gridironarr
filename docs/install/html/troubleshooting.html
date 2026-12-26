@@ -15,6 +15,7 @@ a{color:var(--accent)}
 nav.side{width:280px;flex:none;background:var(--side);color:#e4ebe7;padding:24px 18px;position:sticky;top:0;height:100vh;overflow:auto}
 nav.side img{width:190px;display:block;margin:0 0 6px 6px}
 nav.side .tag{font-size:13px;color:#9fb5aa;margin:0 0 22px 8px}
+blockquote{margin:20px 0;padding:14px 18px;background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:6px}blockquote p{margin:0}
 nav.side ol{list-style:none;margin:0;padding:0;counter-reset:p}
 nav.side li a{display:block;padding:8px 10px;border-radius:6px;color:#e4ebe7;text-decoration:none;font-size:15px}
 nav.side li a:hover{background:rgba(255,255,255,.08)}
@@ -53,7 +54,7 @@ input[type=checkbox]{margin-right:6px}
 <nav class="side">
 <a href="index.html"><img src="../assets/logo-white.png" alt="Gridironarr"></a>
 <p class="tag">Install guide</p>
-<ol><li><a href="index.html">Overview</a></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html">Install on Unraid</a></li><li><a href="docker.html">Install with Docker Compose</a></li><li><a href="download-clients.html">Set up the download client</a></li><li><a href="setup-wizard.html">First run and setup wizard</a></li><li><a href="after-setup.html">After setup</a></li><li><a href="troubleshooting.html" class="on">Troubleshooting</a><div class="toc"><a href="#directory-does-not-appear-to-exist-inside-the-container">&quot;directory does not appear to exist inside the container&quot;</a><a href="#the-library-step-says-the-folder-is-empty-but-i-have-recordings">The Library step says the folder is empty, but I have recordings</a><a href="#this-folder-is-mounted-read-only-or-inside-the-container-itself">&quot;This folder is mounted read-only&quot; or &quot;inside the container itself&quot;</a><a href="#plex-no-plex-tv-library-uses-library">Plex: &quot;No Plex TV library uses /library&quot;</a><a href="#a-download-never-starts-in-nzbget">A download never starts in NZBGet</a><a href="#nfl-recording-exists-when-grabbing-a-release">&quot;NFL recording exists&quot; when grabbing a release</a><a href="#picked-games-do-not-download">Picked games do not download</a><a href="#i-cannot-create-an-account">I cannot create an account</a><a href="#the-container-is-unhealthy-or-keeps-restarting">The container is unhealthy or keeps restarting</a><a href="#getting-help">Getting help</a></div></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
+<ol><li><a href="index.html">Overview</a></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html">Install on Unraid</a></li><li><a href="docker.html">Install with Docker Compose</a></li><li><a href="download-clients.html">Set up the download client</a></li><li><a href="setup-wizard.html">First run and setup wizard</a></li><li><a href="after-setup.html">After setup</a></li><li><a href="plex.html">Use NFLMeta for Plex</a></li><li><a href="troubleshooting.html" class="on">Troubleshooting</a><div class="toc"><a href="#directory-does-not-appear-to-exist-inside-the-container">&quot;directory does not appear to exist inside the container&quot;</a><a href="#the-library-step-says-the-folder-is-empty-but-i-have-recordings">The Library step says the folder is empty, but I have recordings</a><a href="#this-folder-is-mounted-read-only-or-inside-the-container-itself">&quot;This folder is mounted read-only&quot; or &quot;inside the container itself&quot;</a><a href="#plex-no-plex-tv-library-uses-library">Plex: &quot;No Plex TV library uses /library&quot;</a><a href="#a-download-never-starts-in-nzbget">A download never starts in NZBGet</a><a href="#nfl-recording-exists-when-grabbing-a-release">&quot;NFL recording exists&quot; when grabbing a release</a><a href="#picked-games-do-not-download">Picked games do not download</a><a href="#i-cannot-create-an-account">I cannot create an account</a><a href="#the-container-is-unhealthy-or-keeps-restarting">The container is unhealthy or keeps restarting</a><a href="#getting-help">Getting help</a></div></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
 
 </nav>
 <main><article>
@@ -133,7 +134,7 @@ permission error on <code>/config</code> means the app data folder is not writab
 summary</strong>, then <strong>Download support summary</strong>. The file contains no URLs, paths,
 API keys or logs. Review it, then attach it to a
 <a href="https://github.com/philippebourdon/Gridironarr/issues">GitHub issue</a>.</p>
-<div class="pager"><a href="after-setup.html">← After setup</a><a href="maintenance.html">Update, back up and uninstall →</a></div>
+<div class="pager"><a href="plex.html">← Use NFLMeta for Plex</a><a href="maintenance.html">Update, back up and uninstall →</a></div>
 <p class="edit">Source: <a href="https://github.com/philippebourdon/Gridironarr/blob/gridironarr/docs/install/troubleshooting.md">docs/install/troubleshooting.md</a></p>
 </article></main>
 </div>
