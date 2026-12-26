@@ -13,7 +13,14 @@ The Windows x64 preview is portable and self-contained. It includes the required
 2. Extract the self-contained Windows x64 ZIP into a new, empty application
    folder. Do not merge it over an older extraction.
 3. Double-click **Start Gridironarr.cmd** in that folder.
-4. Open `http://localhost:9191` if the browser does not open automatically.
+4. Choose a free **Web port** and click **Start Gridironarr**. The default
+   is 9191. If it is busy, the window suggests a free alternative. Open the
+   address shown in that window if the browser does not open automatically.
+   For example, port 9292 uses `http://localhost:9292`.
+
+Gridironarr remembers your choice in `web-port.txt` in the preview data
+folder. To change it, exit Gridironarr from the system tray and start it
+again with the launcher. This preview listens on this computer only.
 
 The launcher creates and uses this persistent data folder:
 

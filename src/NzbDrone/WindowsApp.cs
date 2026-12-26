@@ -14,6 +14,7 @@ namespace NzbDrone
     {
         private static readonly Logger Logger = NzbDroneLogger.GetLogger(typeof(WindowsApp));
 
+        [STAThread]
         public static void Main(string[] args)
         {
             Application.EnableVisualStyles();
@@ -23,6 +24,25 @@ namespace NzbDrone
             try
             {
                 var startupArgs = new StartupContext(args);
+
+                var preview = Environment.GetEnvironmentVariable("GRIDIRONARR_DATA");
+                var portable = !string.IsNullOrEmpty(preview) && startupArgs.Args.TryGetValue(StartupContext.APPDATA, out var folder) &&
+                    string.Equals(preview, folder, StringComparison.OrdinalIgnoreCase);
+                var first = true;
+                using var guard = portable ? new System.Threading.Mutex(false, @"Local\GridironarrPortablePreview", out first) : null;
+                if (portable)
+                {
+                    if (!first)
+                    {
+                        MessageBox.Show("Gridironarr is already running. Use its system tray icon to open it or exit before changing ports.", "Gridironarr");
+                        return;
+                    }
+
+                    if (!PreviewPortDialog.Choose(preview))
+                    {
+                        return;
+                    }
+                }
 
                 NzbDroneLogger.Register(startupArgs, false, true);
 
