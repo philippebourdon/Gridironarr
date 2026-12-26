@@ -23,7 +23,7 @@ OUT = SRC / 'html'
 PAGES = [
     ('README.md', 'index.html', 'Overview'),
     ('folders.md', 'folders.html', 'How the folders fit together'),
-    ('unraid.md', 'unraid.html', 'Install on Unraid'),
+    ('unraid.md', 'unraid.html', 'Unraid (manual setup)'),
     ('docker.md', 'docker.html', 'Install with Docker Compose'),
     ('windows.md', 'windows.html', 'Install on Windows'),
     ('download-clients.md', 'download-clients.html', 'Set up the download client'),

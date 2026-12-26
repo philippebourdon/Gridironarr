@@ -86,4 +86,4 @@ your NFL games and saves the translation, so Plex refreshes the right folder.
 - [ ] SABnzbd or NZBGet has a `gridironarr` category.
 - [ ] App data is a new, private folder used only by Gridironarr.
 
-Next: install on [Unraid](unraid.md) or with [Docker Compose](docker.md).
+Continue with [Docker Compose](docker.md), [Windows](windows.md) or [manual setup on Unraid](unraid.md).

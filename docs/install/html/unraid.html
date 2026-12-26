@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Install on Unraid · Gridironarr install guide</title>
+<title>Unraid (manual setup) · Gridironarr install guide</title>
 <link rel="icon" href="../assets/favicon.png">
 <style>
 :root{--bg:#f5f7fa;--panel:#fff;--text:#1f2933;--muted:#52606d;--border:#dde3ea;--accent:#0a7d4f;--accent-soft:#e6f4ee;--side:#14231c;--code:#f0f3f6}
@@ -54,11 +54,12 @@ input[type=checkbox]{margin-right:6px}
 <nav class="side">
 <a href="index.html"><img src="../assets/logo-white.png" alt="Gridironarr"></a>
 <p class="tag">Install guide</p>
-<ol><li><a href="index.html">Overview</a></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html" class="on">Install on Unraid</a><div class="toc"><a href="#1-check-your-download-clients-mounts">1. Check your download client&#x27;s mounts</a><a href="#2-add-the-gridironarr-category">2. Add the Gridironarr category</a><a href="#3-prepare-the-shares">3. Prepare the shares</a><a href="#4-install-the-container">4. Install the container</a><a href="#5-wait-for-the-first-start">5. Wait for the first start</a><a href="#changing-a-mount-later">Changing a mount later</a></div></li><li><a href="docker.html">Install with Docker Compose</a></li><li><a href="windows.html">Install on Windows</a></li><li><a href="download-clients.html">Set up the download client</a></li><li><a href="setup-wizard.html">First run and setup wizard</a></li><li><a href="after-setup.html">After setup</a></li><li><a href="plex.html">Use NFLMeta for Plex</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
+<ol><li><a href="index.html">Overview</a></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html" class="on">Unraid (manual setup)</a><div class="toc"><a href="#1-check-your-download-clients-mounts">1. Check your download client&#x27;s mounts</a><a href="#2-add-the-gridironarr-category">2. Add the Gridironarr category</a><a href="#3-prepare-the-shares">3. Prepare the shares</a><a href="#4-install-the-container">4. Install the container</a><a href="#5-wait-for-the-first-start">5. Wait for the first start</a><a href="#changing-a-mount-later">Changing a mount later</a></div></li><li><a href="docker.html">Install with Docker Compose</a></li><li><a href="windows.html">Install on Windows</a></li><li><a href="download-clients.html">Set up the download client</a></li><li><a href="setup-wizard.html">First run and setup wizard</a></li><li><a href="after-setup.html">After setup</a></li><li><a href="plex.html">Use NFLMeta for Plex</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
 
 </nav>
 <main><article>
-<h1 id="install-on-unraid">Install on Unraid</h1>
+<h1 id="manual-setup-on-unraid">Manual setup on Unraid</h1>
+<p><strong>Unraid Community Apps is coming soon.</strong> Gridironarr is not listed in the Apps tab yet. You can add the Docker container manually using the steps below.</p>
 <p>These steps assume SABnzbd or NZBGet already runs on Unraid as a Docker
 container. If you have not read <a href="folders.html">How the folders fit together</a>,
 read it first.</p>
@@ -118,13 +119,7 @@ and shows <code>root root</code>, fix only that folder:</p>
 chmod -R u+rwX,g+rwX &quot;/mnt/user/media/NFL&quot;
 </code></pre>
 <h2 id="4-install-the-container">4. Install the container</h2>
-<h3 id="from-community-applications">From Community Applications</h3>
-<ol>
-<li>Open <strong>Apps</strong>, search for <strong>Gridironarr</strong> and choose <strong>Install</strong>.</li>
-<li>Fill in the template as described in the table below and choose <strong>Apply</strong>.</li>
-</ol>
-<h3 id="before-the-app-is-listed">Before the app is listed</h3>
-<p>Until Gridironarr appears in Community Applications, add it by hand:</p>
+<h3 id="add-the-container-manually">Add the container manually</h3>
 <ol>
 <li>Open <strong>Docker → Add Container</strong>.</li>
 <li>Set <strong>Template</strong> to the template URL:

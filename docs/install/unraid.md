@@ -1,4 +1,6 @@
-# Install on Unraid
+# Manual setup on Unraid
+
+**Unraid Community Apps is coming soon.** Gridironarr is not listed in the Apps tab yet. You can add the Docker container manually using the steps below.
 
 These steps assume SABnzbd or NZBGet already runs on Unraid as a Docker
 container. If you have not read [How the folders fit together](folders.md),
@@ -60,14 +62,7 @@ chmod -R u+rwX,g+rwX "/mnt/user/media/NFL"
 
 ## 4. Install the container
 
-### From Community Applications
-
-1. Open **Apps**, search for **Gridironarr** and choose **Install**.
-2. Fill in the template as described in the table below and choose **Apply**.
-
-### Before the app is listed
-
-Until Gridironarr appears in Community Applications, add it by hand:
+### Add the container manually
 
 1. Open **Docker → Add Container**.
 2. Set **Template** to the template URL:

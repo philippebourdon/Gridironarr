@@ -5,7 +5,8 @@ weeks or single games. Gridironarr finds each game on your Usenet indexers,
 sends it to SABnzbd or NZBGet, then renames and moves the finished recording
 into your NFL library with NFLMeta's Plex-ready names.
 
-Choose Unraid, Docker on Linux x64 or the portable Windows x64 preview.
+Choose Docker on Linux x64 or the portable Windows x64 preview.
+Unraid Community Apps is coming soon. You can still set up the container manually on Unraid.
 The guide covers folders, download clients and every setup screen.
 
 ## Pages in this guide
@@ -14,7 +15,7 @@ The guide covers folders, download clients and every setup screen.
 2. [How the folders fit together](folders.md): read this first, it prevents
    almost every import problem
 3. Choose your platform
-   - [Unraid](unraid.md)
+   - [Unraid (manual setup)](unraid.md)
    - [Docker Compose on Linux x64](docker.md)
    - [Windows x64 Preview 6](windows.md)
 4. [Set up the download client](download-clients.md): SABnzbd or NZBGet
@@ -32,7 +33,7 @@ The guide covers folders, download clients and every setup screen.
 
 | You need | Notes |
 | --- | --- |
-| Unraid 6.12+, Linux x64 with Docker Compose or Windows x64 | Windows Preview 6 runs without Docker. |
+| Unraid 6.12+ (manual setup), Linux x64 with Docker Compose or Windows x64 | Windows Preview 6 runs without Docker. |
 | SABnzbd or NZBGet | Running in Docker on the same server is the usual setup. Torrent clients are not supported. |
 | At least one Newznab (Usenet) indexer | With its URL and API key. |
 | A Usenet provider | Configured in SABnzbd or NZBGet. |
@@ -48,14 +49,14 @@ The guide covers folders, download clients and every setup screen.
 Gridironarr never downloads anything until you pick games. Setup can finish
 with nothing picked.
 
-## The short version
+## Manual setup on Unraid
 
 If you already run SABnzbd on Unraid with the downloads share mounted at
 `/downloads`:
 
 1. In SABnzbd, add a category named `gridironarr` with the folder
    `gridironarr` (Config → Categories).
-2. Install Gridironarr from Community Applications. Set **NFL library** to
+2. Follow the [manual container instructions](unraid.md#4-install-the-container). Set **NFL library** to
    your NFL folder and **Downloads** to the same share SABnzbd uses
    (`/mnt/user/downloads`).
 3. Open the web UI, create your account and follow the six setup steps.
