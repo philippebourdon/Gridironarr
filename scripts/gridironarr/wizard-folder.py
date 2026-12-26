@@ -31,7 +31,13 @@ with tempfile.TemporaryDirectory(dir=ROOT / '_temp/gridironarr-lab') as work:
             page.screenshot(path=str(ROOT / '_temp/ga-audit/wizard-folder-ok.png'), full_page=True)
             mappings = lab.api('remotepathmapping')
             assert [(m['remotePath'], m['localPath']) for m in mappings] == [('/Complete/', str(downloads) + '/')], mappings
-            assert not [h for h in lab.api('health') if h['source'] == 'RemotePathMappingCheck'], lab.api('health')
+            # Health checks rerun asynchronously after the mapping is saved.
+            for _ in range(40):
+                stale = [h for h in lab.api('health') if h['source'] == 'RemotePathMappingCheck']
+                if not stale:
+                    break
+                page.wait_for_timeout(500)
+            assert not stale, stale
             print('Setup reports an unseen download folder and the mapping fixes it.')
             b.close()
     finally:

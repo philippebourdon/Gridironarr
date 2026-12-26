@@ -407,16 +407,16 @@ function DownloadFolderCheck({ client, onResult }) {
     return createAjaxRequest({ url: `/nflmeta/downloadclient/${client.id}/check` }).request
       .done((result) => {
         setCheck(result);
-        onResult(result);
+        onResult(client.id, result);
       })
       .fail((xhr) => setError(setupErrorMessage(xhr, 'The download folder could not be checked.')));
   }, [client.id, onResult]);
 
   useEffect(() => {
     setCheck(null);
-    onResult(null);
+    onResult(client.id, null);
     load();
-  }, [load, onResult]);
+  }, [load, onResult, client.id]);
 
   const map = () => {
     setIsSaving(true);
@@ -550,7 +550,8 @@ function NflSetupWizard() {
   const [apiKey, setApiKey] = useState('');
   const [libraryPath, setLibraryPath] = useState('');
   const [libraryCheck, setLibraryCheck] = useState(null);
-  const [folderCheck, setFolderCheck] = useState(null);
+  const [folderChecks, setFolderChecks] = useState({});
+  const onFolderResult = useCallback((id, result) => setFolderChecks((current) => ({ ...current, [id]: result })), []);
   const [clientRevision, setClientRevision] = useState(0);
   const [profileId, setProfileId] = useState('');
   const [client, setClient] = useState({ kind: 'Sabnzbd', host: '', port: '8080', apiKey: '', username: '', password: '', category: 'gridironarr' });
@@ -623,12 +624,15 @@ function NflSetupWizard() {
     );
   }
 
-  const activeClient = state.clients.find(clientOn);
+  // Every enabled client must deliver to a folder Gridironarr can see, including
+  // clients added under Settings → Download Clients.
+  const activeClients = state.clients.filter(clientOn);
+  const foldersUsable = activeClients.length > 0 && activeClients.every((c) => folderUsable(folderChecks[c.id]));
 
   const complete = [
     state.status.connected,
     state.seasons.length > 0,
-    state.clients.some(clientOn) && folderUsable(folderCheck),
+    foldersUsable,
     state.indexers.some(indexerOn),
     state.notifications.some((n) => n.implementation === 'PlexServer'),
     state.seasons.some((s) => s.monitoredGames > 0)
@@ -1006,12 +1010,14 @@ function NflSetupWizard() {
           ) : null}
         </div>
 
-        {activeClient ? (
-          <div className={styles.panel} style={step === 2 || (step === 5 && !folderUsable(folderCheck)) ? undefined : { display: 'none' }}>
+        {activeClients.length ? (
+          <div className={styles.panel} style={step === 2 || (step === 5 && !foldersUsable) ? undefined : { display: 'none' }}>
             <div className={styles.panelTitle}>Finished downloads folder</div>
-            <DownloadFolderCheck key={`${activeClient.id}-${clientRevision}`} client={activeClient}
-              onResult={setFolderCheck}
-            />
+            {activeClients.map((c) => (
+              <DownloadFolderCheck key={`${c.id}-${clientRevision}`} client={c}
+                onResult={onFolderResult}
+              />
+            ))}
           </div>
         ) : null}
       </PageContentBody>
