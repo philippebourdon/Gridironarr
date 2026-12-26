@@ -79,7 +79,7 @@ Read <a href="folders.html">How the folders fit together</a> first.</p>
 </tr>
 <tr>
 <td><code>/srv/media/NFL</code></td>
-<td>NFL recordings, also used by Plex</td>
+<td>NFL games, also used by Plex</td>
 <td><code>/library</code></td>
 </tr>
 <tr>
@@ -95,7 +95,7 @@ own the folders accordingly.</p>
 <pre><code class="language-sh">sudo install -d -o 99 -g 100 -m 0700 /srv/gridironarr/config
 sudo install -d -o 99 -g 100 -m 0775 /srv/media/NFL /srv/downloads
 </code></pre>
-<p>If <code>/srv/media/NFL</code> already holds recordings, keep it and only make sure that
+<p>If <code>/srv/media/NFL</code> already holds games, keep it and only make sure that
 UID 99 (or your chosen user) can read and write it.</p>
 <h2 id="2-create-the-compose-file">2. Create the Compose file</h2>
 <p>Create a folder such as <code>/srv/gridironarr</code> and save this as

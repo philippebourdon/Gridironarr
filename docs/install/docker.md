@@ -10,7 +10,7 @@ The example below uses these server folders. Change them to match your server.
 | Server folder | Purpose | Container path |
 | --- | --- | --- |
 | `/srv/gridironarr/config` | Gridironarr settings, private | `/config` |
-| `/srv/media/NFL` | NFL recordings, also used by Plex | `/library` |
+| `/srv/media/NFL` | NFL games, also used by Plex | `/library` |
 | `/srv/downloads` | Downloads share, also used by SABnzbd | `/downloads` |
 
 Create them and give them to UID 99, GID 100, the container's user. If your
@@ -22,7 +22,7 @@ sudo install -d -o 99 -g 100 -m 0700 /srv/gridironarr/config
 sudo install -d -o 99 -g 100 -m 0775 /srv/media/NFL /srv/downloads
 ```
 
-If `/srv/media/NFL` already holds recordings, keep it and only make sure that
+If `/srv/media/NFL` already holds games, keep it and only make sure that
 UID 99 (or your chosen user) can read and write it.
 
 ## 2. Create the Compose file

@@ -7,9 +7,9 @@ On the first visit from your own network, create the owner account (see
 
 1. **NFLMeta.** Enter your free NFLMeta API key. Use the info button for the
    sign-up link.
-2. **Library.** Choose the folder that holds your NFL recordings, such as
+2. **Library.** Choose the folder that holds your NFL games, such as
    `/library`. Only folders mounted into the container are listed. The step
-   reports how many recordings it found. An empty folder is fine for a fresh
+   reports how many games it found. An empty folder is fine for a fresh
    start. The step blocks a folder that is missing, inside the container
    instead of on your server, or read-only. Gridironarr
    writes a volume marker and adds every published season, with no games
@@ -47,7 +47,7 @@ already aired are searched gradually, one game day at a time.
 - **Weeks:** choose **Pick weeks and games →** on a season, then tick a week.
 - **Single games:** open a week on that page and tick individual games.
 
-Unticking a game stops it from downloading. If you delete a recording, the game
+Unticking a game stops it from downloading. If you delete a game file, the game
 stays picked and Gridironarr looks for it again.
 
 ## When a game downloads
@@ -104,7 +104,7 @@ and an enabled SABnzbd or NZBGet client is required. Saving a selection starts a
 run straight away. You can also run **System → Tasks → Search monitored NFL
 backlog**, which shares the same 15-minute cooldown.
 
-Missing games come first, then higher-resolution copies of existing recordings.
+Missing games come first, then higher-resolution copies of existing games.
 
 | Game | Minimum interval between searches |
 | --- | --- |
@@ -127,7 +127,7 @@ capability checks, searches, tests and NZB downloads all count, even on
 failure. The count survives restarts, and slots reopen individually after 24
 hours. A search blocked by the limit leaves the game eligible for a later run.
 
-When a picked game without a recording is within 24 hours of kickoff or less
+When a picked game missing from your library is within 24 hours of kickoff or less
 than seven days past it, the last 24 slots are kept for recent games. RSS
 checks, older games and upgrades wait if only those slots remain. HTTP 429 from
 either provider pauses requests to both for at least 24 hours, or longer if the
@@ -136,7 +136,7 @@ provider asks. Requests made by other apps are outside this counter.
 ## Completed downloads: rename and move
 
 With **Settings → Download Clients → Completed Download Handling** on,
-Gridironarr matches the finished recording, renames it to NFLMeta's canonical
+Gridironarr matches the downloaded game file, renames it to NFLMeta's canonical
 filename and moves it into the season folder. It verifies the destination
 before deleting the downloaded source. Ambiguous matches stay in **Activity →
 Queue** for review.
@@ -149,9 +149,9 @@ A file can appear at its final name during a cross-volume copy; wait for it to
 finish in Activity. For an interrupted copy or a conflict, follow
 [recovery](RECOVERY.md).
 
-## Existing recordings
+## Existing games
 
-Gridironarr recognizes recordings already in the library folder when they use
+Gridironarr recognizes games already in the library folder when they use
 its own layout and names, for example:
 
 ```
@@ -161,21 +161,21 @@ its own layout and names, for example:
 These are picked up when seasons sync or refresh and count as downloaded.
 
 Gridironarr only sees folders mounted into the container. If the Library
-step reports no recordings, map your NFL folder to `/library` (Unraid:
+step reports no games, map your NFL folder to `/library` (Unraid:
 **Docker → Gridironarr → Edit**; Docker Compose: `GRIDIRONARR_LIBRARY`) and
 recreate the container.
 
-Recordings with other names are matched when they sit inside an `NFL YYYY`
+Games with other names are matched when they sit inside an `NFL YYYY`
 season folder and their names include both teams and the game date, for
 example `NFL 2025/Season 14/Steelers vs Ravens 2025-12-07.mkv` or
 `NFL 2025/PIT at BAL 2025-12-07.mkv`. Gridironarr does not rename existing
 files on its own. Open the season and choose **Preview Rename** to review the
 new names, for example `Season 14/NFL 2025 - S14E07 - 2025-12-07 - PIT at BAL.mkv`,
 then apply them. Preview Rename is unavailable on a season with no recognized
-recordings.
+games.
 
 To fix the whole library at once, choose **Rename all…** on the NFL Seasons
-page. It lists how many recordings in each season would be renamed, with a few
+page. It lists how many games in each season would be renamed, with a few
 examples, and changes nothing until you choose **Rename N files**.
 
 A name without the game date, such as `Week 14 - Steelers at Ravens.mkv`, or a
@@ -184,9 +184,9 @@ hand, or let Gridironarr download a fresh copy of the game.
 
 ## Upgrades
 
-To replace recordings with better copies, allow upgrades in the season's quality
+To replace games with better copies, allow upgrades in the season's quality
 profile. A release must explicitly advertise a higher resolution than the
-recording. A source change, repack or larger file alone does not qualify, and
+existing game file. A source change, repack or larger file alone does not qualify, and
 an unknown existing resolution blocks upgrades.
 
 The new video must match its advertised height, increase both dimensions, have
@@ -197,7 +197,7 @@ present. An upgrade can change the file extension, for example from MP4 to MKV.
 
 Gridironarr checks the SHA-256 digest of the copied upgrade before replacing
 the original. A temporary `.bak` file protects the original during the swap.
-Allow space for both recordings during transfer. While a game is downloading
+Allow space for both game files during transfer. While a game is downloading
 or awaiting import, Gridironarr refuses another grab for the same game.
 
 ## Plex
@@ -205,7 +205,7 @@ or awaiting import, Gridironarr refuses another grab for the same game.
 Add **Plex Media Server** under **Settings → Connect**, or connect it in the
 setup wizard. Enable **On File Import**, **On File Upgrade** and **Update
 Library**. Map the Gridironarr library to the exact Plex library location. Each
-import requests a scan of its season folder. If a recording does not appear,
+import requests a scan of its season folder. If a game does not appear,
 check the mapping and the logs.
 
 ## Schedules and seasons

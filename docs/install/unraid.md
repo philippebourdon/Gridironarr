@@ -37,7 +37,7 @@ client creates it with the first download.
 
 You need:
 
-- **An NFL library folder.** If you already have NFL recordings, use their
+- **An NFL library folder.** If you already have NFL games, use their
   folder, the one your Plex NFL library points to. If you are starting from
   scratch, create an empty folder, for example `/mnt/user/media/NFL`.
 - **The downloads share** from step 1.

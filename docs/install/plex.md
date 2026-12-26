@@ -5,7 +5,7 @@ For automatic library refreshes after imports, see [Find your Plex token on any 
 Gridironarr records and files your games. **NFLMeta for Plex** makes them look
 like football inside Plex: season posters, week and playoff artwork, matchup
 titles, final scores, game recaps, and player and coach details. Use the two
-together. Gridironarr already names every recording the way NFLMeta for Plex
+together. Gridironarr already names every game the way NFLMeta for Plex
 expects, so games match without any renaming on your part.
 
 NFLMeta for Plex is a hosted Plex metadata agent made by NFLMeta, the same
@@ -73,7 +73,7 @@ import, Gridironarr asks Plex to refresh that season folder (see the
 [Plex step of setup](setup-wizard.md#5-plex-optional)), and the agent fills in
 the details.
 
-Recordings that were in your library before Gridironarr can use the same
+Games that were in your library before Gridironarr can use the same
 names: use **Rename all**, described in [After setup](after-setup.md).
 
 ## Troubleshooting
@@ -87,6 +87,6 @@ names: use **Rename all**, described in [After setup](after-setup.md).
   and the provider URL was not revoked. If you revoked it, generate a new one
   and update the provider in Plex.
 
-NFLMeta supplies metadata and artwork only. It does not supply recordings,
+NFLMeta supplies metadata and artwork only. It does not supply game files,
 downloads, live broadcasts or streaming rights. Read more at
 [nflmeta.org/plex](https://nflmeta.org/plex).

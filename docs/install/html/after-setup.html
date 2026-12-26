@@ -54,7 +54,7 @@ input[type=checkbox]{margin-right:6px}
 <nav class="side">
 <a href="index.html"><img src="../assets/logo-white.png" alt="Gridironarr"></a>
 <p class="tag">Install guide</p>
-<ol><li><a href="index.html">Overview</a></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html">Unraid (manual setup)</a></li><li><a href="docker.html">Install with Docker Compose</a></li><li><a href="windows.html">Install on Windows</a></li><li><a href="download-clients.html">Set up the download client</a></li><li><a href="setup-wizard.html">First run and setup wizard</a></li><li><a href="after-setup.html" class="on">After setup</a><div class="toc"><a href="#check-that-everything-is-healthy">Check that everything is healthy</a><a href="#pick-games">Pick games</a><a href="#search-for-a-release-yourself">Search for a release yourself</a><a href="#existing-recordings">Existing recordings</a><a href="#settings-worth-knowing">Settings worth knowing</a></div></li><li><a href="plex.html">Use NFLMeta for Plex</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
+<ol><li><a href="index.html">Overview</a></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html">Unraid (manual setup)</a></li><li><a href="docker.html">Install with Docker Compose</a></li><li><a href="windows.html">Install on Windows</a></li><li><a href="download-clients.html">Set up the download client</a></li><li><a href="setup-wizard.html">First run and setup wizard</a></li><li><a href="after-setup.html" class="on">After setup</a><div class="toc"><a href="#check-that-everything-is-healthy">Check that everything is healthy</a><a href="#pick-games">Pick games</a><a href="#search-for-a-release-yourself">Search for a release yourself</a><a href="#existing-games">Existing games</a><a href="#settings-worth-knowing">Settings worth knowing</a></div></li><li><a href="plex.html">Use NFLMeta for Plex</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
 
 </nav>
 <main><article>
@@ -98,12 +98,12 @@ lists only releases that name both teams and the game date.</p>
 Searching does not grab anything by itself. The same search is available from
 the season view's game rows (person icon), the game details <strong>Search</strong> tab,
 each week header and <strong>Wanted Games</strong>.</p>
-<p>Gridironarr refuses a grab when the game already has a recording or is
-already downloading. The message says why, for example "NFL recording exists".
-Delete the old recording first if you want to replace it, or let upgrades
+<p>Gridironarr refuses a grab when the game is already in your library or is
+already downloading. The message explains why.
+Delete the old game file first if you want to replace it, or let upgrades
 replace it automatically when a higher resolution appears.</p>
-<h2 id="existing-recordings">Existing recordings</h2>
-<p>Gridironarr recognizes recordings in the library folder when they sit inside
+<h2 id="existing-games">Existing games</h2>
+<p>Gridironarr recognizes games in the library folder when they sit inside
 an <code>NFL YYYY</code> season folder and their names include both teams and the game
 date. Examples it recognizes:</p>
 <pre><code>NFL 2025/Season 14/NFL 2025 - S14E07 - 2025-12-07 - PIT at BAL.mkv   (Gridironarr's own name)
@@ -115,12 +115,12 @@ NFL 2024/PHI at WAS 2024-12-22.mkv
 <figure><img loading="lazy" alt="Library step: Found 3 video files, none named the Gridironarr way, such as Bears at Packers 2025-12-07.mkv; 3 files are inside NFL season folders and Rename all gives them Gridironarr names" src="../images/05b-setup-library-existing.png" /><figcaption>Library step: Found 3 video files, none named the Gridironarr way, such as Bears at Packers 2025-12-07.mkv; 3 files are inside NFL season folders and Rename all gives them Gridironarr names</figcaption></figure>
 <p>Not recognized: a name without the date (<code>Week 14 - Steelers at Ravens.mkv</code>)
 or a file outside the <code>NFL YYYY</code> folders. Rename or move those by hand, or let
-Gridironarr download a fresh copy. Gridironarr never imports recordings from
+Gridironarr download a fresh copy. Gridironarr never imports games from
 outside the library folder.</p>
 <h3 id="rename-all">Rename all</h3>
 <p>Gridironarr never renames existing files on its own. To give every recognized
-recording its Gridironarr name, open <strong>NFL Seasons</strong> and choose <strong>Rename all…</strong>.</p>
-<figure><img loading="lazy" alt="Rename all recordings panel: 3 recordings in 2 seasons will be renamed, with old and new names for each season and a Rename 3 files button" src="../images/19-rename-all.png" /><figcaption>Rename all recordings panel: 3 recordings in 2 seasons will be renamed, with old and new names for each season and a Rename 3 files button</figcaption></figure>
+game its Gridironarr name, open <strong>NFL Seasons</strong> and choose <strong>Rename all…</strong>.</p>
+<figure><img loading="lazy" alt="Rename all games panel: 3 games in 2 seasons will be renamed, with old and new names for each season and a Rename 3 files button" src="../images/19-rename-all.png" /><figcaption>Rename all games panel: 3 games in 2 seasons will be renamed, with old and new names for each season and a Rename 3 files button</figcaption></figure>
 <p>The panel lists each season with examples of the old and new names and changes
 nothing until you choose <strong>Rename N files</strong>. Files stay in your library; only
 names and season folders change. To review one season at a time, open the

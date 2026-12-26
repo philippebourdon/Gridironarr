@@ -24,7 +24,7 @@ A category folder that does not exist yet is fine as long as the client's
 completed folder above it exists. The client creates it with the first
 download.
 
-## The Library step says the folder is empty, but I have recordings
+## The Library step says the folder is empty, but I have games
 
 The NFL library mapping points to the wrong server folder, or to an empty
 folder. On Unraid, open **Docker → Gridironarr → Edit**, set **NFL library** to
@@ -36,7 +36,7 @@ volume and run `docker compose up -d`. Then reopen **Setup → Library**.
 - **Read-only:** remove `:ro` from the volume, or set the Unraid path's
   **Access Mode** to Read/Write.
 - **Inside the container:** you chose a folder that is not a mount, such as
-  `/`. Recordings there would be lost on the next update. Choose `/library`.
+  `/`. Games there would be lost on the next update. Choose `/library`.
 - **Permission denied** in the logs: the folder is not writable by UID 99,
   GID 100. See [Prepare the shares](unraid.md#3-prepare-the-shares).
 
@@ -55,11 +55,11 @@ has **Update Library** turned on.
 NZBGet may be paused, for example by a scheduler task that pauses downloads at
 startup. Resume it in NZBGet, and check **Settings → SCHEDULER**.
 
-## "NFL recording exists" when grabbing a release
+## Gridironarr says the game already exists
 
-Gridironarr refuses a manual grab for a game that already has a recording or
-is already downloading, so it never overwrites a recording by accident. Delete
-the recording first (from the game's details), or allow upgrades in the
+Gridironarr refuses a manual grab for a game that is in your library or
+is already downloading, so it never overwrites a game file by accident. Delete
+the game file first (from the game's details), or allow upgrades in the
 quality profile.
 
 ## Picked games do not download

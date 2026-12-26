@@ -62,7 +62,7 @@ input[type=checkbox]{margin-right:6px}
 <p><strong>Windows x64</strong> — See <a href="windows.html">the Windows guide</a> for local paths, launcher settings and backups. Container paths below apply to Docker and Unraid.</p>
 <h2 id="back-up">Back up</h2>
 <p>Everything Gridironarr needs is in the app data folder (<code>/config</code>): settings,
-database, your account and the NFLMeta key. Your recordings are in the library
+database, your account and the NFLMeta key. Your games are in the library
 folder and are not part of app data.</p>
 <ul>
 <li><strong>Automatic backups:</strong> Gridironarr keeps scheduled backups under
@@ -73,7 +73,7 @@ folder and are not part of app data.</p>
     (including hidden files), start it again. On Unraid, the Appdata Backup
     plugin does this on a schedule.</li>
 <li>Keep the hidden <code>.gridironarr-root</code> file in the library folder when you move
-    or restore recordings. It identifies the library.</li>
+    or restore games. It identifies the library.</li>
 </ul>
 <p>Treat backups as secrets: they contain API keys for your indexers and
 download client.</p>
@@ -117,7 +117,7 @@ docker compose up -d gridironarr
 <li>In SABnzbd or NZBGet, delete the <code>gridironarr</code> category if you no longer
     need it.</li>
 </ol>
-<p>Removing Gridironarr does not touch your recordings. They stay in the library
+<p>Removing Gridironarr does not touch your games. They stay in the library
 folder and keep playing in Plex.</p>
 <div class="pager"><a href="troubleshooting.html">← Troubleshooting</a><span></span></div>
 <p class="edit">Source: <a href="https://github.com/philippebourdon/Gridironarr/blob/gridironarr/docs/install/maintenance.md">docs/install/maintenance.md</a></p>

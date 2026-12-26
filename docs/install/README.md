@@ -1,8 +1,8 @@
 # Install Gridironarr
 
-Gridironarr records NFL games for your Plex server. You pick seasons, teams,
+Gridironarr organizes NFL games for your Plex server. You pick seasons, teams,
 weeks or single games. Gridironarr finds each game on your Usenet indexers,
-sends it to SABnzbd or NZBGet, then renames and moves the finished recording
+sends it to SABnzbd or NZBGet, then renames and moves the downloaded game file
 into your NFL library with NFLMeta's Plex-ready names.
 
 Choose Docker on Linux x64 or the portable Windows x64 preview.
@@ -23,7 +23,7 @@ The guide covers folders, download clients and every setup screen.
 5. [First run and setup wizard](setup-wizard.md): account, NFLMeta key,
    library, download client, indexers, Plex, picking games
 6. [After setup](after-setup.md): picking games, searching yourself, existing
-   recordings and Rename all, checking that everything works
+   games and Rename all, checking that everything works
 7. [Use NFLMeta for Plex](plex.md): season posters, matchups, scores, recaps
    and artwork for your games in Plex
 8. [Troubleshooting](troubleshooting.md)
@@ -39,11 +39,11 @@ The guide covers folders, download clients and every setup screen.
 | A Usenet provider | Configured in SABnzbd or NZBGet. |
 | A free NFLMeta API key | Create an account at [nflmeta.org/sign-up](https://nflmeta.org/sign-up), then copy the key from [your account page](https://nflmeta.org/account). |
 | Plex Media Server (optional) | With a TV library for NFL games. Gridironarr asks Plex to refresh after each import. Use [NFLMeta for Plex](plex.md) (server 1.43.0 or newer) as that library's agent. |
-| A folder for NFL recordings | An existing NFL folder, or an empty one if you are starting from scratch. |
+| A folder for NFL games | An existing NFL folder, or an empty one if you are starting from scratch. |
 
 > **Watching in Plex?** Set your NFL library's agent to
 > [NFLMeta for Plex](plex.md). It is free with the same NFLMeta key and turns
-> Gridironarr's recordings into a proper football library with season posters,
+> Gridironarr's games into a proper football library with season posters,
 > matchups, scores and recaps.
 
 Gridironarr never downloads anything until you pick games. Setup can finish

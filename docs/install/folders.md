@@ -16,7 +16,7 @@ on this page and setup will go smoothly.
 | Container path | What it holds | Typical Unraid folder |
 | --- | --- | --- |
 | `/config` | Settings, database, backups and your NFLMeta key | `/mnt/user/appdata/gridironarr` |
-| `/library` | Your NFL recordings, the folder your Plex NFL library uses | `/mnt/user/media/NFL` or `/mnt/user/TV Shows/NFL` |
+| `/library` | Your NFL games, the folder your Plex NFL library uses | `/mnt/user/media/NFL` or `/mnt/user/TV Shows/NFL` |
 | `/downloads` | The downloads share that SABnzbd or NZBGet also uses | `/mnt/user/downloads` |
 
 The container runs as user `nobody` and group `users` (UID 99, GID 100), the

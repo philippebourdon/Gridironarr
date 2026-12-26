@@ -1,7 +1,7 @@
 # Gridironarr — Powered by NFLMeta
 
-Gridironarr is a self-hosted NFL recording manager built on Sonarr. It uses
-NFLMeta schedules, game identities and artwork to organize recordings by season
+Gridironarr is a self-hosted NFL game library manager built on Sonarr. It uses
+NFLMeta schedules, game identities and artwork to organize games by season
 and week with Plex-compatible filenames.
 
 Install with the step-by-step [install guide](docs/install/README.md) for
@@ -17,7 +17,7 @@ Pair Gridironarr with [NFLMeta for Plex](docs/install/plex.md), NFLMeta's
 hosted Plex metadata agent. It is included with the free NFLMeta plan and uses
 the same API key. Your NFL library gets season posters, matchup titles, final
 scores, game recaps, players and coaches, and week, playoff and Super Bowl
-artwork. Gridironarr already names recordings the way the agent expects. It
+artwork. Gridironarr already names games the way the agent expects. It
 needs Plex Media Server 1.43.0 or newer. See [nflmeta.org/plex](https://nflmeta.org/plex).
 
 ### How it works

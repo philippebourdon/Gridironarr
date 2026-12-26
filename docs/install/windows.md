@@ -34,4 +34,4 @@ Follow [download client setup](download-clients.md) and the [setup wizard](setup
 
 To change the port, exit from the tray and open the launcher again. Restarting Preview 6 keeps your settings. Earlier previews have separate profiles and their settings are not imported automatically.
 
-Exit before backing up the entire `%LOCALAPPDATA%\GridironarrPreview-6` folder. Keep this backup private because it contains credentials. Extract updates into a new folder and check the release notes for profile changes. To uninstall, exit and remove the extracted application folder. Keep the profile if you want to resume later. Leave your recordings in place.
+Exit before backing up the entire `%LOCALAPPDATA%\GridironarrPreview-6` folder. Keep this backup private because it contains credentials. Extract updates into a new folder and check the release notes for profile changes. To uninstall, exit and remove the extracted application folder. Keep the profile if you want to resume later. Leave your games in place.

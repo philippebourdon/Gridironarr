@@ -44,22 +44,22 @@ again. To replace it, paste a new key here.
 
 ## 2. Library
 
-Choose the folder for your NFL recordings. The screenshot shows Docker.
+Choose the folder for your NFL games. The screenshot shows Docker.
 
 ![Library folder picker listing the folders mounted into the container, /downloads/ and /library/](images/04-setup-library-mounts.png)
 
 1. Click **Library folder**.
-   - **Windows** — Choose a writable recordings folder such as `D:\NFL`.
+   - **Windows** — Choose a writable folder for games such as `D:\NFL`.
    - **Docker and Unraid** — Choose `/library` from the mounted folders.
 2. Check the message under the field:
-   - **Found N recordings in N NFL season folders**: your existing games
+   - **Games found in NFL season folders**: your existing games
      will show as downloaded after the sync. Files with other names are
-     counted separately; see [Existing recordings](after-setup.md#existing-recordings).
+     counted separately; see [Existing games](after-setup.md#existing-games).
    - **This folder is empty**: fine if you are starting from scratch. If you
-     expected recordings, check your Windows folder selection or correct the
+     expected games, check your Windows folder selection or correct the
      **NFL library** mapping in the container settings and reopen this step.
    - A folder inside the container itself, a missing folder or a read-only
-     folder is refused, so recordings cannot be lost on the next update.
+     folder is refused, so games cannot be lost on the next update.
 3. Leave **Quality** at **Any** unless you want to restrict resolutions.
 4. Choose **Confirm and sync seasons**.
 

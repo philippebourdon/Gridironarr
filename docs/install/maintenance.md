@@ -5,7 +5,7 @@
 ## Back up
 
 Everything Gridironarr needs is in the app data folder (`/config`): settings,
-database, your account and the NFLMeta key. Your recordings are in the library
+database, your account and the NFLMeta key. Your games are in the library
 folder and are not part of app data.
 
 - **Automatic backups:** Gridironarr keeps scheduled backups under
@@ -16,7 +16,7 @@ folder and are not part of app data.
   (including hidden files), start it again. On Unraid, the Appdata Backup
   plugin does this on a schedule.
 - Keep the hidden `.gridironarr-root` file in the library folder when you move
-  or restore recordings. It identifies the library.
+  or restore games. It identifies the library.
 
 Treat backups as secrets: they contain API keys for your indexers and
 download client.
@@ -66,5 +66,5 @@ Never run two Gridironarr containers against the same app data.
 3. In SABnzbd or NZBGet, delete the `gridironarr` category if you no longer
    need it.
 
-Removing Gridironarr does not touch your recordings. They stay in the library
+Removing Gridironarr does not touch your games. They stay in the library
 folder and keep playing in Plex.

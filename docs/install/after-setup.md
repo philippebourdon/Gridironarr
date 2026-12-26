@@ -53,14 +53,14 @@ Searching does not grab anything by itself. The same search is available from
 the season view's game rows (person icon), the game details **Search** tab,
 each week header and **Wanted Games**.
 
-Gridironarr refuses a grab when the game already has a recording or is
-already downloading. The message says why, for example "NFL recording exists".
-Delete the old recording first if you want to replace it, or let upgrades
+Gridironarr refuses a grab when the game is already in your library or is
+already downloading. The message explains why.
+Delete the old game file first if you want to replace it, or let upgrades
 replace it automatically when a higher resolution appears.
 
-## Existing recordings
+## Existing games
 
-Gridironarr recognizes recordings in the library folder when they sit inside
+Gridironarr recognizes games in the library folder when they sit inside
 an `NFL YYYY` season folder and their names include both teams and the game
 date. Examples it recognizes:
 
@@ -77,15 +77,15 @@ The Library step in setup reports what it found:
 
 Not recognized: a name without the date (`Week 14 - Steelers at Ravens.mkv`)
 or a file outside the `NFL YYYY` folders. Rename or move those by hand, or let
-Gridironarr download a fresh copy. Gridironarr never imports recordings from
+Gridironarr download a fresh copy. Gridironarr never imports games from
 outside the library folder.
 
 ### Rename all
 
 Gridironarr never renames existing files on its own. To give every recognized
-recording its Gridironarr name, open **NFL Seasons** and choose **Rename all…**.
+game its Gridironarr name, open **NFL Seasons** and choose **Rename all…**.
 
-![Rename all recordings panel: 3 recordings in 2 seasons will be renamed, with old and new names for each season and a Rename 3 files button](images/19-rename-all.png)
+![Rename all games panel: 3 games in 2 seasons will be renamed, with old and new names for each season and a Rename 3 files button](images/19-rename-all.png)
 
 The panel lists each season with examples of the old and new names and changes
 nothing until you choose **Rename N files**. Files stay in your library; only
