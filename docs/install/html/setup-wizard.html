@@ -92,19 +92,21 @@ in the menu at any time.</p>
 <p>The key is stored in app data (<code>/config/nflmeta-api-key</code>) and never shown
 again. To replace it, paste a new key here.</p>
 <h2 id="2-library">2. Library</h2>
-<p>Choose the folder for your NFL recordings. On Windows, choose a writable folder such as <code>D:\NFL</code>. In Docker this is <code>/library</code>, the folder you
-mapped when installing the container.</p>
+<p>Choose the folder for your NFL recordings. The screenshot shows Docker.</p>
 <figure><img loading="lazy" alt="Library folder picker listing the folders mounted into the container, /downloads/ and /library/" src="../images/04-setup-library-mounts.png" /><figcaption>Library folder picker listing the folders mounted into the container, /downloads/ and /library/</figcaption></figure>
 <ol>
-<li>Click <strong>Library folder</strong>. The list shows only folders mounted into the
-    container. Choose <code>/library</code>.</li>
+<li>Click <strong>Library folder</strong>.<ul>
+<li><strong>Windows</strong> — Choose a writable recordings folder such as <code>D:\NFL</code>.</li>
+<li><strong>Docker and Unraid</strong> — Choose <code>/library</code> from the mounted folders.</li>
+</ul>
+</li>
 <li>Check the message under the field:<ul>
 <li><strong>Found N recordings in N NFL season folders</strong>: your existing games
  will show as downloaded after the sync. Files with other names are
  counted separately; see <a href="after-setup.html#existing-recordings">Existing recordings</a>.</li>
 <li><strong>This folder is empty</strong>: fine if you are starting from scratch. If you
- expected recordings, the wrong server folder is mapped. Fix the
- <strong>NFL library</strong> path in the container settings and reopen this step.</li>
+ expected recordings, check your Windows folder selection or correct the
+ <strong>NFL library</strong> mapping in the container settings and reopen this step.</li>
 <li>A folder inside the container itself, a missing folder or a read-only
  folder is refused, so recordings cannot be lost on the next update.</li>
 </ul>
