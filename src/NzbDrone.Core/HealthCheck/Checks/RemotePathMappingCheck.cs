@@ -112,7 +112,7 @@ namespace NzbDrone.Core.HealthCheck.Checks
                                 "#bad-download-client-settings");
                         }
 
-                        if (!_diskProvider.FolderExists(folder.FullPath))
+                        if (!_diskProvider.FolderExists(folder.FullPath) && !IsPendingCategoryFolder(folder.FullPath))
                         {
                             if (_osInfo.IsDocker)
                             {
@@ -365,6 +365,23 @@ namespace NzbDrone.Core.HealthCheck.Checks
             }
 
             return Check();
+        }
+
+        // SABnzbd and NZBGet create a category folder with its first download. A
+        // missing category folder is fine when the client's completed folder
+        // directly above it exists and is writable here (the same rule as setup).
+        private bool IsPendingCategoryFolder(string path)
+        {
+            var parent = new OsPath(path).Directory;
+            if (!parent.IsValid || parent.IsEmpty)
+            {
+                return false;
+            }
+
+            var folder = parent.FullPath.TrimEnd('/', '\\');
+
+            return folder.Length > 0 && !folder.EndsWith(":") &&
+                   _diskProvider.FolderExists(folder) && _diskProvider.FolderWritable(folder);
         }
     }
 }

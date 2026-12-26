@@ -173,6 +173,41 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
         }
 
         [Test]
+        public void should_return_ok_on_docker_if_category_folder_not_created_yet_but_parent_is_writable()
+        {
+            GivenDocker();
+            var category = Path.Combine(_downloadRootPath, "gridironarr");
+            _clientStatus.OutputRootFolders = new List<OsPath> { new OsPath(category) };
+            GivenFolderExists(_downloadRootPath);
+            Mocker.GetMock<IDiskProvider>().Setup(x => x.FolderWritable(_downloadRootPath)).Returns(true);
+
+            Subject.Check().ShouldBeOk();
+        }
+
+        [Test]
+        public void should_return_docker_error_if_category_folder_missing_and_parent_not_writable()
+        {
+            GivenDocker();
+            var category = Path.Combine(_downloadRootPath, "gridironarr");
+            _clientStatus.OutputRootFolders = new List<OsPath> { new OsPath(category) };
+            GivenFolderExists(_downloadRootPath);
+
+            Subject.Check().ShouldBeError(wikiFragment: "docker-bad-remote-path-mapping");
+        }
+
+        [Test]
+        public void should_return_docker_error_if_category_folder_and_parent_missing()
+        {
+            GivenDocker();
+            var category = Path.Combine(_downloadRootPath, "complete", "gridironarr");
+            _clientStatus.OutputRootFolders = new List<OsPath> { new OsPath(category) };
+            GivenFolderExists(_downloadRootPath);
+            Mocker.GetMock<IDiskProvider>().Setup(x => x.FolderWritable(It.IsAny<string>())).Returns(true);
+
+            Subject.Check().ShouldBeError(wikiFragment: "docker-bad-remote-path-mapping");
+        }
+
+        [Test]
         public void should_return_ok_on_episode_imported_event()
         {
             GivenFolderExists(_downloadRootPath);
