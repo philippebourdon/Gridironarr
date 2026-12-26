@@ -308,9 +308,12 @@ def main():
         client = lab.api('downloadclient')[0]
         check = lab.api(f"nflmeta/downloadclient/{client['id']}/check")
         assert check['visible'] and check['writable'] and not check['mapped'], check
+        fixture.state['complete_dir'] = str(downloads / 'not-created-yet')
+        check = lab.api(f"nflmeta/downloadclient/{client['id']}/check")
+        assert not check['visible'] and check['pending'] and check['writable'], check
         fixture.state['complete_dir'] = '/Complete'
         check = lab.api(f"nflmeta/downloadclient/{client['id']}/check")
-        assert check['categoryFound'] and not check['visible'] and check['remotePath'].startswith('/Complete'), check
+        assert check['categoryFound'] and not check['visible'] and not check['pending'] and check['remotePath'].startswith('/Complete'), check
         mapping = lab.api('remotepathmapping', {'host': '127.0.0.1', 'remotePath': '/Complete/', 'localPath': str(downloads) + '/'})
         check = lab.api(f"nflmeta/downloadclient/{client['id']}/check")
         assert check['visible'] and check['mapped'] and check['localPath'].startswith(str(downloads)), check

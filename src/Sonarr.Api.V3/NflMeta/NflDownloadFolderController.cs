@@ -65,11 +65,27 @@ namespace Sonarr.Api.V3.NflMeta
             var remote = _remotePathMappingService.RemapLocalToRemote(host, local);
             var visible = local.IsValid && _disk.FolderExists(local.FullPath);
 
+            // A new category folder is created by the client on its first download.
+            // Accept it when its nearest existing parent is visible and writable here
+            // (inside a mounted folder when running in a container).
+            var pending = false;
+            if (!visible && local.IsValid)
+            {
+                var parent = local.FullPath.TrimEnd('/');
+                while (parent.LastIndexOf('/') > 0 && !_disk.FolderExists(parent))
+                {
+                    parent = parent.Substring(0, parent.LastIndexOf('/'));
+                }
+
+                var onMount = mounts == null || mounts.Any(m => !m.ReadOnly && (parent == m.Path.TrimEnd('/') || parent.StartsWith(m.Path.TrimEnd('/') + "/")));
+                pending = parent.LastIndexOf('/') >= 0 && parent.Length > 1 && _disk.FolderExists(parent) && onMount && _disk.FolderWritable(parent);
+            }
+
             // Likely matches: the end of the client's path found inside a mounted
             // folder, for example /downloads/complete/gridironarr -> /downloads/gridironarr
             // when only the completed folder is mapped. Longest match first.
             var candidates = new List<string>();
-            if (!visible && mounts != null)
+            if (!visible && !pending && mounts != null)
             {
                 var parts = remote.FullPath.Split('/', StringSplitOptions.RemoveEmptyEntries);
                 for (var take = parts.Length; take >= 1; take--)
@@ -97,7 +113,8 @@ namespace Sonarr.Api.V3.NflMeta
                 LocalPath = local.FullPath,
                 Mapped = remote.FullPath != local.FullPath,
                 Visible = visible,
-                Writable = visible && _disk.FolderWritable(local.FullPath),
+                Writable = visible ? _disk.FolderWritable(local.FullPath) : pending,
+                Pending = pending,
                 Candidates = candidates,
                 InContainer = inContainer,
                 Mounts = mounts

@@ -455,6 +455,16 @@ function DownloadFolderCheck({ client, onResult }) {
     );
   }
 
+  if (check.pending && check.writable) {
+    return (
+      <div className={styles.notice}>
+        Finished downloads: {client.name} saves category “{check.category}” to {check.remotePath}
+        {check.mapped ? `, which is ${check.localPath} in Gridironarr` : ''}. The folder does not exist yet;
+        {' '}{client.name} creates it with the first download, and Gridironarr can reach it.
+      </div>
+    );
+  }
+
   if (check.visible && check.writable) {
     return (
       <div className={styles.notice}>
@@ -643,7 +653,7 @@ PlexLibraryCheck.propTypes = {
 };
 
 function folderUsable(check) {
-  return Boolean(check && check.reachable && check.categoryFound && check.visible && check.writable);
+  return Boolean(check && check.reachable && check.categoryFound && (check.visible || check.pending) && check.writable);
 }
 
 // An empty folder is a valid fresh start; only block folders that cannot hold recordings.
