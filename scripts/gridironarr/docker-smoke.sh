@@ -30,11 +30,11 @@ check_login() {
                 expect_status /api/v3/system/status 401
                 expect_status /api/v3/nflmeta/diagnostics 401
                 if [ ! -e /config/lab-password ]; then
-                    curl -fs "$base/login/owner" | grep -q "\"needsOwner\":true"
+                    curl -fs "$base/login/owner" | tr -d " \n" | grep -q "\"needsOwner\":true"
                     head -c 18 /dev/urandom | od -An -tx1 | tr -d " \n" > /config/lab-password
                     curl -fs -o /dev/null --data username=admin --data-urlencode password@/config/lab-password --data-urlencode confirmPassword@/config/lab-password "$base/login/owner"
                 fi
-                curl -fs "$base/login/owner" | grep -q "\"needsOwner\":false"
+                curl -fs "$base/login/owner" | tr -d " \n" | grep -q "\"needsOwner\":false"
                 curl -fs -c /tmp/login-cookie --data username=admin --data-urlencode password@/config/lab-password "$base/login" >/dev/null
                 test "$(curl -s -b /tmp/login-cookie -o /dev/null -w "%{http_code}" "$base/")" = 200
                 rm /tmp/login-cookie
