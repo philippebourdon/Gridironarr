@@ -38,7 +38,11 @@ def main():
             library.mkdir()
             root = lab.api('rootfolder', {'path': str(library)})
             lab.api('nflmeta/seasons/sync', dict(rootFolderId=root['id'], qualityProfileId=lab.api('qualityprofile')[0]['id']))
+            original, = lab.api('series')
+            lab.command('RefreshSeries', seriesId=original['id'])
             lab.api('nflmeta/rules', {'years': [2025], 'teams': ['PIT']})
+            before, = lab.api(f"episode?seriesId={original['id']}")
+            assert before['monitored'] and before['nflMetaGameKey'] == 'game-reg-476', (before['monitored'], before.get('nflMetaGameKey'))
             lab.stop()
             for db in ('main', 'logs'):
                 dump = folder / (db + '.dump')
@@ -51,9 +55,10 @@ def main():
             lab.start()
             assert lab.api('nflmeta/storage')['root'] == str(library)
             assert lab.api('nflmeta/seasons/sync', {})['added'] == []
-            assert len(lab.api('series')) == 1
-            game = lab.api(f'episode?seriesId={series}')[0]
-            assert game['monitored'] and game['nflMetaGameKey'] == 'game-reg-476'
+            season, = lab.api('series')
+            assert season['tvdbId'] == -2025
+            game, = lab.api(f"episode?seriesId={season['id']}")
+            assert game['monitored'] and game['nflMetaGameKey'] == before['nflMetaGameKey'], (game['monitored'], game.get('nflMetaGameKey'))
             print('PostgreSQL main and log databases restored into fresh databases. Monitoring and library verified.')
         finally:
             lab.stop()
