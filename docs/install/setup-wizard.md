@@ -149,10 +149,31 @@ Choose **Skip** if you do not use Plex or want to do this later.
 
 1. **Plex host:** the Plex server's IP address.
 2. **Port:** usually `32400`.
-3. **Plex token:** see Plex's article
-   [Finding an authentication token](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/).
-   You can also sign in with Plex under **Settings → Plex** instead.
+3. **Plex token** — use the steps below, or skip this step and authorize
+   Gridironarr through **Settings → Plex** for ongoing access.
 4. Choose **Test and save**.
+
+### Find your Plex token on any server
+
+Use a desktop browser even if Plex Media Server runs on Windows, macOS,
+Linux, Docker, Unraid or another NAS. You do not need access to its files.
+
+1. Open [Plex Web](https://app.plex.tv/desktop/) and sign in as the server owner.
+2. Select the server you want Gridironarr to refresh. Open a movie or a
+   single episode in one of its libraries. Any local library works, even if
+   the NFL library is empty.
+3. Open **More (…) → Get Info**, then choose **View XML** in the media
+   information window.
+4. In the new tab's address bar, find `X-Plex-Token=`. Copy the characters
+   after the equals sign up to the next `&` or the end of the address.
+5. Paste just that value into **Plex token** in Gridironarr.
+
+Treat the token like a password. Keep the full URL, XML and screenshots
+out of support posts. [Plex explains that this token is temporary](https://support.plex.tv/articles/204059436-finding-an-authentication-token-x-plex-token/).
+If the server has no media, the token is missing, or it expires, use
+**Settings → Plex** in Gridironarr to sign in with Plex instead.
+
+### Confirm your Plex library
 
 Gridironarr then checks which Plex library uses your NFL folder. Plex usually
 sees it under its own path, such as `/tv/NFL`, so the first check often asks:
