@@ -5,18 +5,18 @@ weeks or single games. Gridironarr finds each game on your Usenet indexers,
 sends it to SABnzbd or NZBGet, then renames and moves the finished recording
 into your NFL library with NFLMeta's Plex-ready names.
 
-Gridironarr runs as a Docker container. This guide covers Unraid and plain
-Docker (Docker Compose) step by step, including the folders, the download
-client category and every setup screen.
+Choose Unraid, Docker on Linux x64 or the portable Windows x64 preview.
+The guide covers folders, download clients and every setup screen.
 
 ## Pages in this guide
 
 1. [Before you start](#before-you-start): what you need
 2. [How the folders fit together](folders.md): read this first, it prevents
    almost every import problem
-3. Install the container:
+3. Choose your platform
    - [Unraid](unraid.md)
-   - [Docker Compose](docker.md)
+   - [Docker Compose on Linux x64](docker.md)
+   - [Windows x64 Preview 6](windows.md)
 4. [Set up the download client](download-clients.md): SABnzbd or NZBGet
    category
 5. [First run and setup wizard](setup-wizard.md): account, NFLMeta key,
@@ -32,7 +32,7 @@ client category and every setup screen.
 
 | You need | Notes |
 | --- | --- |
-| Unraid 6.12 or later, or a Linux host with Docker and Docker Compose | The image is Linux x64. |
+| Unraid 6.12+, Linux x64 with Docker Compose or Windows x64 | Windows Preview 6 runs without Docker. |
 | SABnzbd or NZBGet | Running in Docker on the same server is the usual setup. Torrent clients are not supported. |
 | At least one Newznab (Usenet) indexer | With its URL and API key. |
 | A Usenet provider | Configured in SABnzbd or NZBGet. |

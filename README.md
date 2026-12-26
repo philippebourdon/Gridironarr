@@ -5,7 +5,7 @@ NFLMeta schedules, game identities and artwork to organize recordings by season
 and week with Plex-compatible filenames.
 
 Install with the step-by-step [install guide](docs/install/README.md) for
-Unraid or Docker Compose. A setup wizard connects NFLMeta, your
+Unraid, Linux x64 with Docker Compose or [Windows x64 Preview 6](docs/install/windows.md). A setup wizard connects NFLMeta, your
 library, SABnzbd or NZBGet, your Usenet indexers and Plex. See the
 [user guide](docs/gridironarr/USER_GUIDE.md).
 

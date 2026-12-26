@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install on Windows · Gridironarr install guide</title>
+<link rel="icon" href="../assets/favicon.png">
+<style>
+:root{--bg:#f5f7fa;--panel:#fff;--text:#1f2933;--muted:#52606d;--border:#dde3ea;--accent:#0a7d4f;--accent-soft:#e6f4ee;--side:#14231c;--code:#f0f3f6}
+*{box-sizing:border-box}
+html{scroll-padding-top:16px}
+body{margin:0;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--text);background:var(--bg)}
+a{color:var(--accent)}
+.layout{display:flex;min-height:100vh}
+nav.side{width:280px;flex:none;background:var(--side);color:#e4ebe7;padding:24px 18px;position:sticky;top:0;height:100vh;overflow:auto}
+nav.side img{width:190px;display:block;margin:0 0 6px 6px}
+nav.side .tag{font-size:13px;color:#9fb5aa;margin:0 0 22px 8px}
+blockquote{margin:20px 0;padding:14px 18px;background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:6px}blockquote p{margin:0}
+nav.side ol{list-style:none;margin:0;padding:0;counter-reset:p}
+nav.side li a{display:block;padding:8px 10px;border-radius:6px;color:#e4ebe7;text-decoration:none;font-size:15px}
+nav.side li a:hover{background:rgba(255,255,255,.08)}
+nav.side li a.on{background:var(--accent);color:#fff}
+nav.side .toc{margin:4px 0 8px 14px;border-left:1px solid rgba(255,255,255,.15)}
+nav.side .home{margin:22px 0 0 8px;font-size:14px}nav.side .home a{color:#9fe0bf;text-decoration:none}
+nav.side .toc a{font-size:13.5px;padding:4px 10px;color:#b9cbc2}
+main{flex:1;min-width:0;padding:40px 48px 80px}
+article{max-width:920px;margin:0 auto;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:36px 44px}
+h1{font-size:32px;line-height:1.25;margin:0 0 18px}
+h2{font-size:24px;margin:40px 0 12px;padding-top:12px;border-top:1px solid var(--border)}
+h3{font-size:19px;margin:28px 0 8px}
+p,ul,ol{margin:0 0 14px}
+li{margin:4px 0}
+code{font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:#14231c;color:#e4ebe7;padding:14px 16px;border-radius:8px;overflow:auto}
+pre code{background:none;padding:0;color:inherit}
+table{border-collapse:collapse;width:100%;margin:0 0 18px;font-size:15px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+figure{margin:18px 0 24px}
+figure img{max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px;box-shadow:0 2px 10px rgba(16,42,30,.08);cursor:zoom-in;display:block}
+figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+.pager{display:flex;justify-content:space-between;gap:16px;margin-top:40px;padding-top:20px;border-top:1px solid var(--border)}
+.pager a{text-decoration:none;font-weight:600}
+.edit{font-size:13px;color:var(--muted);margin-top:24px}
+.zoom{position:fixed;inset:0;background:rgba(10,20,15,.85);display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out;padding:24px}
+.zoom img{max-width:100%;max-height:100%;border-radius:6px}
+.zoom.on{display:flex}
+input[type=checkbox]{margin-right:6px}
+@media (max-width:900px){.layout{display:block}nav.side{position:static;width:auto;height:auto}main{padding:16px}article{padding:22px 18px}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="side">
+<a href="index.html"><img src="../assets/logo-white.png" alt="Gridironarr"></a>
+<p class="tag">Install guide</p>
+<ol><li><a href="index.html">Overview</a></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html">Install on Unraid</a></li><li><a href="docker.html">Install with Docker Compose</a></li><li><a href="windows.html" class="on">Install on Windows</a><div class="toc"><a href="#download-and-verify">Download and verify</a><a href="#start-gridironarr">Start Gridironarr</a><a href="#choose-your-folders">Choose your folders</a><a href="#restart-back-up-or-remove">Restart, back up or remove</a></div></li><li><a href="download-clients.html">Set up the download client</a></li><li><a href="setup-wizard.html">First run and setup wizard</a></li><li><a href="after-setup.html">After setup</a></li><li><a href="plex.html">Use NFLMeta for Plex</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
+
+</nav>
+<main><article>
+<h1 id="install-on-windows">Install on Windows</h1>
+<p>Windows x64 Preview 6 is a portable, unsigned build. It includes the .NET runtime. You do not need Docker or a separate .NET installation.</p>
+<h2 id="download-and-verify">Download and verify</h2>
+<ol>
+<li><a href="https://github.com/philippebourdon/Gridironarr/releases/download/windows-v0.1.0-preview.6/Gridironarr-0.1.0-win-x64-preview6.zip">Download Gridironarr for Windows x64 (ZIP)</a> and the <a href="https://github.com/philippebourdon/Gridironarr/releases/download/windows-v0.1.0-preview.6/Gridironarr-0.1.0-win-x64-preview6.zip.sha256">SHA-256 checksum</a>.</li>
+<li>Open PowerShell in the download folder and run the command below. Compare the hash with the checksum file. If they differ, stop and download again. Windows may warn about the unsigned publisher. Only run software you trust.</li>
+</ol>
+<pre><code class="language-powershell">Get-FileHash .\Gridironarr-0.1.0-win-x64-preview6.zip -Algorithm SHA256
+</code></pre>
+<h2 id="start-gridironarr">Start Gridironarr</h2>
+<ol>
+<li>Exit any running preview from the system tray. Right-click the ZIP and choose <strong>Extract All</strong>. Use a new, empty folder.</li>
+<li>Open the extracted folder and double-click <strong>Start Gridironarr.cmd</strong>. Use this launcher each time.</li>
+<li>Choose a <strong>Web port</strong> and click <strong>Start Gridironarr</strong>. Keep 9191 if available or pick a free port. The launcher remembers it.</li>
+<li>If the browser does not open, use the address shown in the launcher on this PC. For example, port 9292 opens at <code>http://localhost:9292</code>. This preview listens only on this computer.</li>
+<li>Create a local username and password of at least eight characters. This login is separate from NFLMeta. <a href="https://nflmeta.org/sign-up">Sign up for free</a> and copy <a href="https://nflmeta.org/account">your NFLMeta API key</a> for the wizard.</li>
+</ol>
+<h2 id="choose-your-folders">Choose your folders</h2>
+<p>Use two separate folders that your Windows account can read and write. Avoid drive roots such as <code>C:\</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NFL library in Gridironarr and Plex</td>
+<td><code>D:\NFL</code></td>
+</tr>
+<tr>
+<td>Finished downloads for the gridironarr category in SABnzbd or NZBGet</td>
+<td><code>D:\Downloads\Complete\gridironarr</code></td>
+</tr>
+</tbody>
+</table>
+<p>Follow <a href="download-clients.html">download client setup</a> and the <a href="setup-wizard.html">setup wizard</a>. Use your Windows folders in place of the container paths in the screenshots. Test and save your download client, add your indexers and optionally connect <a href="plex.html">Plex</a>. Leave Gridironarr running in the tray to monitor games.</p>
+<h2 id="restart-back-up-or-remove">Restart, back up or remove</h2>
+<p>To change the port, exit from the tray and open the launcher again. Restarting Preview 6 keeps your settings. Earlier previews have separate profiles and their settings are not imported automatically.</p>
+<p>Exit before backing up the entire <code>%LOCALAPPDATA%\GridironarrPreview-6</code> folder. Keep this backup private because it contains credentials. Extract updates into a new folder and check the release notes for profile changes. To uninstall, exit and remove the extracted application folder. Keep the profile if you want to resume later. Leave your recordings in place.</p>
+<div class="pager"><a href="docker.html">← Install with Docker Compose</a><a href="download-clients.html">Set up the download client →</a></div>
+<p class="edit">Source: <a href="https://github.com/philippebourdon/Gridironarr/blob/gridironarr/docs/install/windows.md">docs/install/windows.md</a></p>
+</article></main>
+</div>
+
+<div class="zoom" id="zoom"><img alt=""></div>
+<script>
+const z=document.getElementById('zoom');
+document.querySelectorAll('figure img').forEach(i=>i.addEventListener('click',()=>{z.querySelector('img').src=i.src;z.querySelector('img').alt=i.alt;z.classList.add('on');}));
+z.addEventListener('click',()=>z.classList.remove('on'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')z.classList.remove('on');});
+</script>
+
+</body>
+</html>

@@ -54,11 +54,12 @@ input[type=checkbox]{margin-right:6px}
 <nav class="side">
 <a href="index.html"><img src="../assets/logo-white.png" alt="Gridironarr"></a>
 <p class="tag">Install guide</p>
-<ol><li><a href="index.html">Overview</a></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html">Install on Unraid</a></li><li><a href="docker.html">Install with Docker Compose</a></li><li><a href="download-clients.html" class="on">Set up the download client</a><div class="toc"><a href="#sabnzbd">SABnzbd</a><a href="#nzbget">NZBGet</a><a href="#switching-clients">Switching clients</a></div></li><li><a href="setup-wizard.html">First run and setup wizard</a></li><li><a href="after-setup.html">After setup</a></li><li><a href="plex.html">Use NFLMeta for Plex</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
+<ol><li><a href="index.html">Overview</a></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html">Install on Unraid</a></li><li><a href="docker.html">Install with Docker Compose</a></li><li><a href="windows.html">Install on Windows</a></li><li><a href="download-clients.html" class="on">Set up the download client</a><div class="toc"><a href="#sabnzbd">SABnzbd</a><a href="#nzbget">NZBGet</a><a href="#switching-clients">Switching clients</a></div></li><li><a href="setup-wizard.html">First run and setup wizard</a></li><li><a href="after-setup.html">After setup</a></li><li><a href="plex.html">Use NFLMeta for Plex</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
 
 </nav>
 <main><article>
 <h1 id="set-up-the-download-client">Set up the download client</h1>
+<p><strong>Windows x64</strong> — See <a href="windows.html">the Windows guide</a> for local paths, launcher settings and backups. Container paths below apply to Docker and Unraid.</p>
 <p>Gridironarr sends each game to SABnzbd or NZBGet with its own category. The
 category decides where the finished game is saved. Set it up before running
 the setup wizard.</p>
@@ -185,7 +186,7 @@ Check <strong>Settings → SCHEDULER</strong> if downloads never start.</p>
 under <strong>Settings → Download Clients</strong> or delete it, then run the Download
 client step in <strong>Setup</strong> again so it checks the new client's folder.</p>
 <p>Next: <a href="setup-wizard.html">First run and setup wizard</a>.</p>
-<div class="pager"><a href="docker.html">← Install with Docker Compose</a><a href="setup-wizard.html">First run and setup wizard →</a></div>
+<div class="pager"><a href="windows.html">← Install on Windows</a><a href="setup-wizard.html">First run and setup wizard →</a></div>
 <p class="edit">Source: <a href="https://github.com/philippebourdon/Gridironarr/blob/gridironarr/docs/install/download-clients.md">docs/install/download-clients.md</a></p>
 </article></main>
 </div>

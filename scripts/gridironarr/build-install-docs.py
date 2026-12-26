@@ -25,6 +25,7 @@ PAGES = [
     ('folders.md', 'folders.html', 'How the folders fit together'),
     ('unraid.md', 'unraid.html', 'Install on Unraid'),
     ('docker.md', 'docker.html', 'Install with Docker Compose'),
+    ('windows.md', 'windows.html', 'Install on Windows'),
     ('download-clients.md', 'download-clients.html', 'Set up the download client'),
     ('setup-wizard.md', 'setup-wizard.html', 'First run and setup wizard'),
     ('after-setup.md', 'after-setup.html', 'After setup'),

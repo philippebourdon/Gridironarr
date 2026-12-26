@@ -1,6 +1,8 @@
 # First run and setup wizard
 
-Open Gridironarr in your browser at `http://<server-ip>:9191` (or the host
+**Windows x64** — See [the Windows guide](windows.md) for local paths, launcher settings and backups. Container paths below apply to Docker and Unraid.
+
+On Windows, use the localhost address shown in the launcher. On Docker or Unraid, open Gridironarr in your browser at `http://<server-ip>:9191` (or the host
 port you chose).
 
 ## Create your account
@@ -42,7 +44,7 @@ again. To replace it, paste a new key here.
 
 ## 2. Library
 
-Choose the folder for your NFL recordings. This is `/library`, the folder you
+Choose the folder for your NFL recordings. On Windows, choose a writable folder such as `D:\NFL`. In Docker this is `/library`, the folder you
 mapped when installing the container.
 
 ![Library folder picker listing the folders mounted into the container, /downloads/ and /library/](images/04-setup-library-mounts.png)
@@ -91,7 +93,7 @@ The result appears under **Finished downloads folder**.
 ![Finished downloads folder check: SABnzbd saves category gridironarr to /downloads/complete/gridironarr; the folder does not exist yet, SABnzbd creates it with the first download, and Gridironarr can reach it](images/07-setup-download-folder-ok.png)
 
 A green message means the paths line up. "The folder does not exist yet" is
-normal before the first download. Choose **Next**.
+normal before the first download. Windows Preview 6 advances to indexers after a successful test and save. If you are still on this step, check for folder warnings before choosing **Next**.
 
 ### The folder is not visible
 

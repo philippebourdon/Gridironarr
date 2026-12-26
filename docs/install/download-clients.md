@@ -1,5 +1,7 @@
 # Set up the download client
 
+**Windows x64** — See [the Windows guide](windows.md) for local paths, launcher settings and backups. Container paths below apply to Docker and Unraid.
+
 Gridironarr sends each game to SABnzbd or NZBGet with its own category. The
 category decides where the finished game is saved. Set it up before running
 the setup wizard.

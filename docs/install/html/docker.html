@@ -54,12 +54,12 @@ input[type=checkbox]{margin-right:6px}
 <nav class="side">
 <a href="index.html"><img src="../assets/logo-white.png" alt="Gridironarr"></a>
 <p class="tag">Install guide</p>
-<ol><li><a href="index.html">Overview</a></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html">Install on Unraid</a></li><li><a href="docker.html" class="on">Install with Docker Compose</a><div class="toc"><a href="#1-choose-the-folders">1. Choose the folders</a><a href="#2-create-the-compose-file">2. Create the Compose file</a><a href="#3-start-it">3. Start it</a><a href="#plain-docker-run">Plain docker run</a></div></li><li><a href="download-clients.html">Set up the download client</a></li><li><a href="setup-wizard.html">First run and setup wizard</a></li><li><a href="after-setup.html">After setup</a></li><li><a href="plex.html">Use NFLMeta for Plex</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
+<ol><li><a href="index.html">Overview</a></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html">Install on Unraid</a></li><li><a href="docker.html" class="on">Install with Docker Compose</a><div class="toc"><a href="#1-choose-the-folders">1. Choose the folders</a><a href="#2-create-the-compose-file">2. Create the Compose file</a><a href="#3-start-it">3. Start it</a><a href="#plain-docker-run">Plain docker run</a></div></li><li><a href="windows.html">Install on Windows</a></li><li><a href="download-clients.html">Set up the download client</a></li><li><a href="setup-wizard.html">First run and setup wizard</a></li><li><a href="after-setup.html">After setup</a></li><li><a href="plex.html">Use NFLMeta for Plex</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
 
 </nav>
 <main><article>
 <h1 id="install-with-docker-compose">Install with Docker Compose</h1>
-<p>This page is for a Linux server with Docker Engine and the Compose plugin.
+<p>This page is for Linux x64 (x86-64 / amd64) hosts with Docker Engine and Docker Compose v2 or later, including Ubuntu and Debian hosts. The image does not include an ARM build.
 Read <a href="folders.html">How the folders fit together</a> first.</p>
 <h2 id="1-choose-the-folders">1. Choose the folders</h2>
 <p>The example below uses these server folders. Change them to match your server.</p>
@@ -172,7 +172,7 @@ owner does not match the <code>user:</code> value.</p>
 <p>For a custom port with <code>docker run</code>, replace <code>-p 9191:9191</code> with <code>-p 9292:9191</code>.</p>
 <p>Next: <a href="download-clients.html">Set up the download client</a>, then the
 <a href="setup-wizard.html">setup wizard</a>.</p>
-<div class="pager"><a href="unraid.html">← Install on Unraid</a><a href="download-clients.html">Set up the download client →</a></div>
+<div class="pager"><a href="unraid.html">← Install on Unraid</a><a href="windows.html">Install on Windows →</a></div>
 <p class="edit">Source: <a href="https://github.com/philippebourdon/Gridironarr/blob/gridironarr/docs/install/docker.md">docs/install/docker.md</a></p>
 </article></main>
 </div>

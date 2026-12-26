@@ -54,12 +54,13 @@ input[type=checkbox]{margin-right:6px}
 <nav class="side">
 <a href="index.html"><img src="../assets/logo-white.png" alt="Gridironarr"></a>
 <p class="tag">Install guide</p>
-<ol><li><a href="index.html">Overview</a></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html">Install on Unraid</a></li><li><a href="docker.html">Install with Docker Compose</a></li><li><a href="download-clients.html">Set up the download client</a></li><li><a href="setup-wizard.html" class="on">First run and setup wizard</a><div class="toc"><a href="#create-your-account">Create your account</a><a href="#1-nflmeta">1. NFLMeta</a><a href="#2-library">2. Library</a><a href="#3-download-client">3. Download client</a><a href="#4-indexers">4. Indexers</a><a href="#5-plex-optional">5. Plex (optional)</a><a href="#6-pick-games">6. Pick games</a></div></li><li><a href="after-setup.html">After setup</a></li><li><a href="plex.html">Use NFLMeta for Plex</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
+<ol><li><a href="index.html">Overview</a></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html">Install on Unraid</a></li><li><a href="docker.html">Install with Docker Compose</a></li><li><a href="windows.html">Install on Windows</a></li><li><a href="download-clients.html">Set up the download client</a></li><li><a href="setup-wizard.html" class="on">First run and setup wizard</a><div class="toc"><a href="#create-your-account">Create your account</a><a href="#1-nflmeta">1. NFLMeta</a><a href="#2-library">2. Library</a><a href="#3-download-client">3. Download client</a><a href="#4-indexers">4. Indexers</a><a href="#5-plex-optional">5. Plex (optional)</a><a href="#6-pick-games">6. Pick games</a></div></li><li><a href="after-setup.html">After setup</a></li><li><a href="plex.html">Use NFLMeta for Plex</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
 
 </nav>
 <main><article>
 <h1 id="first-run-and-setup-wizard">First run and setup wizard</h1>
-<p>Open Gridironarr in your browser at <code>http://&lt;server-ip&gt;:9191</code> (or the host
+<p><strong>Windows x64</strong> — See <a href="windows.html">the Windows guide</a> for local paths, launcher settings and backups. Container paths below apply to Docker and Unraid.</p>
+<p>On Windows, use the localhost address shown in the launcher. On Docker or Unraid, open Gridironarr in your browser at <code>http://&lt;server-ip&gt;:9191</code> (or the host
 port you chose).</p>
 <h2 id="create-your-account">Create your account</h2>
 <p>On the first visit, Gridironarr asks you to create the account you will sign
@@ -91,7 +92,7 @@ in the menu at any time.</p>
 <p>The key is stored in app data (<code>/config/nflmeta-api-key</code>) and never shown
 again. To replace it, paste a new key here.</p>
 <h2 id="2-library">2. Library</h2>
-<p>Choose the folder for your NFL recordings. This is <code>/library</code>, the folder you
+<p>Choose the folder for your NFL recordings. On Windows, choose a writable folder such as <code>D:\NFL</code>. In Docker this is <code>/library</code>, the folder you
 mapped when installing the container.</p>
 <figure><img loading="lazy" alt="Library folder picker listing the folders mounted into the container, /downloads/ and /library/" src="../images/04-setup-library-mounts.png" /><figcaption>Library folder picker listing the folders mounted into the container, /downloads/ and /library/</figcaption></figure>
 <ol>
@@ -161,7 +162,7 @@ The result appears under <strong>Finished downloads folder</strong>.</p>
 <h3 id="the-folder-is-reachable">The folder is reachable</h3>
 <figure><img loading="lazy" alt="Finished downloads folder check: SABnzbd saves category gridironarr to /downloads/complete/gridironarr; the folder does not exist yet, SABnzbd creates it with the first download, and Gridironarr can reach it" src="../images/07-setup-download-folder-ok.png" /><figcaption>Finished downloads folder check: SABnzbd saves category gridironarr to /downloads/complete/gridironarr; the folder does not exist yet, SABnzbd creates it with the first download, and Gridironarr can reach it</figcaption></figure>
 <p>A green message means the paths line up. "The folder does not exist yet" is
-normal before the first download. Choose <strong>Next</strong>.</p>
+normal before the first download. Windows Preview 6 advances to indexers after a successful test and save. If you are still on this step, check for folder warnings before choosing <strong>Next</strong>.</p>
 <h3 id="the-folder-is-not-visible">The folder is not visible</h3>
 <p>If the client and Gridironarr see the folder under different paths, the step
 shows an orange message and stays unfinished:</p>

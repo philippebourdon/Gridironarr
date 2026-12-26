@@ -1,5 +1,7 @@
 # Update, back up and uninstall
 
+**Windows x64** — See [the Windows guide](windows.md) for local paths, launcher settings and backups. Container paths below apply to Docker and Unraid.
+
 ## Back up
 
 Everything Gridironarr needs is in the app data folder (`/config`): settings,

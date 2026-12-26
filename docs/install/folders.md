@@ -1,5 +1,7 @@
 # How the folders fit together
 
+**Windows x64** — See [the Windows guide](windows.md) for local paths, launcher settings and backups. Container paths below apply to Docker and Unraid.
+
 Every container sees its own set of folders. A folder on your server, such as
 `/mnt/user/downloads`, can appear inside one container as `/downloads` and
 inside another as `/data`. When SABnzbd tells Gridironarr "the game is in

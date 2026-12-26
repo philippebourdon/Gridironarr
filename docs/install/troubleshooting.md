@@ -1,5 +1,7 @@
 # Troubleshooting
 
+**Windows x64** — See [the Windows guide](windows.md) for local paths, launcher settings and backups. Container paths below apply to Docker and Unraid.
+
 Start with **System → Status** and **Activity → Queue**. Health messages
 usually point to the setting to change.
 

@@ -1,6 +1,6 @@
 # Install with Docker Compose
 
-This page is for a Linux server with Docker Engine and the Compose plugin.
+This page is for Linux x64 (x86-64 / amd64) hosts with Docker Engine and Docker Compose v2 or later, including Ubuntu and Debian hosts. The image does not include an ARM build.
 Read [How the folders fit together](folders.md) first.
 
 ## 1. Choose the folders

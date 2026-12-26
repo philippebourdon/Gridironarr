@@ -54,7 +54,7 @@ input[type=checkbox]{margin-right:6px}
 <nav class="side">
 <a href="index.html"><img src="../assets/logo-white.png" alt="Gridironarr"></a>
 <p class="tag">Install guide</p>
-<ol><li><a href="index.html" class="on">Overview</a><div class="toc"><a href="#pages-in-this-guide">Pages in this guide</a><a href="#before-you-start">Before you start</a><a href="#the-short-version">The short version</a><a href="#about-gridironarr">About Gridironarr</a></div></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html">Install on Unraid</a></li><li><a href="docker.html">Install with Docker Compose</a></li><li><a href="download-clients.html">Set up the download client</a></li><li><a href="setup-wizard.html">First run and setup wizard</a></li><li><a href="after-setup.html">After setup</a></li><li><a href="plex.html">Use NFLMeta for Plex</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
+<ol><li><a href="index.html" class="on">Overview</a><div class="toc"><a href="#pages-in-this-guide">Pages in this guide</a><a href="#before-you-start">Before you start</a><a href="#the-short-version">The short version</a><a href="#about-gridironarr">About Gridironarr</a></div></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html">Install on Unraid</a></li><li><a href="docker.html">Install with Docker Compose</a></li><li><a href="windows.html">Install on Windows</a></li><li><a href="download-clients.html">Set up the download client</a></li><li><a href="setup-wizard.html">First run and setup wizard</a></li><li><a href="after-setup.html">After setup</a></li><li><a href="plex.html">Use NFLMeta for Plex</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
 
 </nav>
 <main><article>
@@ -63,17 +63,17 @@ input[type=checkbox]{margin-right:6px}
 weeks or single games. Gridironarr finds each game on your Usenet indexers,
 sends it to SABnzbd or NZBGet, then renames and moves the finished recording
 into your NFL library with NFLMeta's Plex-ready names.</p>
-<p>Gridironarr runs as a Docker container. This guide covers Unraid and plain
-Docker (Docker Compose) step by step, including the folders, the download
-client category and every setup screen.</p>
+<p>Choose Unraid, Docker on Linux x64 or the portable Windows x64 preview.
+The guide covers folders, download clients and every setup screen.</p>
 <h2 id="pages-in-this-guide">Pages in this guide</h2>
 <ol>
 <li><a href="#before-you-start">Before you start</a>: what you need</li>
 <li><a href="folders.html">How the folders fit together</a>: read this first, it prevents
     almost every import problem</li>
-<li>Install the container:<ul>
+<li>Choose your platform<ul>
 <li><a href="unraid.html">Unraid</a></li>
-<li><a href="docker.html">Docker Compose</a></li>
+<li><a href="docker.html">Docker Compose on Linux x64</a></li>
+<li><a href="windows.html">Windows x64 Preview 6</a></li>
 </ul>
 </li>
 <li><a href="download-clients.html">Set up the download client</a>: SABnzbd or NZBGet
@@ -97,8 +97,8 @@ client category and every setup screen.</p>
 </thead>
 <tbody>
 <tr>
-<td>Unraid 6.12 or later, or a Linux host with Docker and Docker Compose</td>
-<td>The image is Linux x64.</td>
+<td>Unraid 6.12+, Linux x64 with Docker Compose or Windows x64</td>
+<td>Windows Preview 6 runs without Docker.</td>
 </tr>
 <tr>
 <td>SABnzbd or NZBGet</td>
