@@ -1,5 +1,12 @@
 @echo off
-setlocal
+setlocal DisableDelayedExpansion
+cd /d "%~dp0"
+set "GRIDIRONARR_REVISION=29a993933328b59c24df1be1b8b58730e9c8e79e"
+set "Sonarr__Server__BindAddress=localhost"
+set "Sonarr__Log__AnalyticsEnabled=false"
+set "Sonarr__Auth__Method=Forms"
+set "Sonarr__Auth__Required=Enabled"
+set "Sonarr__Update__Automatically=false"
 
 set "GRIDIRONARR_DATA=%LOCALAPPDATA%\GridironarrPreview"
 set "GRIDIRONARR_API_KEY_FILE=%GRIDIRONARR_DATA%\nflmeta-api-key"

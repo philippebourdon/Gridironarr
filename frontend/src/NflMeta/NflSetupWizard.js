@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useSelector } from 'react-redux';
 import { useHistory } from 'react-router-dom';
 import Icon from 'Components/Icon';
 import Link from 'Components/Link/Link';
@@ -7,6 +8,7 @@ import PageContent from 'Components/Page/PageContent';
 import PageContentBody from 'Components/Page/PageContentBody';
 import { icons } from 'Helpers/Props';
 import createAjaxRequest from 'Utilities/createAjaxRequest';
+import { absoluteFolder, folderKey, parentFolder, trailing, windowsPath } from './libraryPaths';
 import styles from './NflBrowse.css';
 
 function request(url, method = 'GET', data) {
@@ -157,13 +159,12 @@ const SYSTEM_FOLDERS = new Set(['bin', 'boot', 'config', 'dev', 'etc', 'lib', 'l
   'cdrom', 'boot.efi']);
 
 export function folderSuggestions(directories, typed) {
-  const slash = typed.lastIndexOf('/');
-  const parent = typed.substring(0, slash + 1);
-  const partial = typed.substring(slash + 1).toLowerCase();
+  const parent = parentFolder(typed);
+  const partial = typed.slice(parent.length).toLowerCase();
 
   return directories
     .filter((d) => parent !== '/' || !(SYSTEM_FOLDERS.has(d.name) || d.name.endsWith('.usr-is-merged')))
-    .filter((d) => d.name.toLowerCase().startsWith(partial))
+    .filter((d) => d.name.toLowerCase().startsWith(partial) || (!parent && d.path?.toLowerCase().startsWith(partial)))
     .slice(0, 50);
 }
 
@@ -178,6 +179,7 @@ function formatFree(bytes) {
 }
 
 function FolderInput({ label, value, onChange, placeholder, help }) {
+  const windows = useSelector((state) => state.system.status.item?.isWindows);
   const [folders, setFolders] = useState([]);
   const [mounts, setMounts] = useState(null);
   const [isOpen, setIsOpen] = useState(false);
@@ -197,8 +199,8 @@ function FolderInput({ label, value, onChange, placeholder, help }) {
       return undefined;
     }
 
-    const typed = value.startsWith('/') ? value : `/${value}`;
-    const parent = typed.substring(0, typed.lastIndexOf('/') + 1);
+    const typed = windows || value.startsWith('/') ? value : `/${value}`;
+    const parent = parentFolder(typed);
 
     // At the top level, offer the folders mounted into the container rather
     // than the container's own (mostly empty) filesystem.
@@ -228,7 +230,7 @@ function FolderInput({ label, value, onChange, placeholder, help }) {
     }, 200);
 
     return () => clearTimeout(timer);
-  }, [value, isOpen, mounts]);
+  }, [value, isOpen, mounts, windows]);
 
   return (
     <Field label={label} help={help}>
@@ -243,7 +245,7 @@ function FolderInput({ label, value, onChange, placeholder, help }) {
           onFocus={() => {
             setIsOpen(true);
 
-            if (!value) {
+            if (!windows && !value) {
               onChange('/');
             }
           }}
@@ -305,13 +307,14 @@ function otherVideosNote(check) {
 }
 
 function LibraryCheck({ path, onResult }) {
+  const windows = useSelector((state) => state.system.status.item?.isWindows);
   const [check, setCheck] = useState(null);
 
   useEffect(() => {
     const trimmed = path.trim();
     setCheck(null);
     onResult(null);
-    if (!trimmed.startsWith('/')) {
+    if (!absoluteFolder(trimmed, windows)) {
       return undefined;
     }
 
@@ -331,14 +334,14 @@ function LibraryCheck({ path, onResult }) {
         ajax.abort();
       }
     };
-  }, [path, onResult]);
+  }, [path, onResult, windows]);
 
   if (!check) {
     return null;
   }
 
   if (!check.exists) {
-    return <div className={styles.warning}>This folder does not exist in the container. {MOUNT_HELP}</div>;
+    return <div className={styles.warning}>{windows ? 'Choose an existing folder your Windows account can access.' : <>This folder does not exist in the container. {MOUNT_HELP}</>}</div>;
   }
 
   if (!check.onMountedVolume) {
@@ -377,7 +380,7 @@ function LibraryCheck({ path, onResult }) {
       ) : (
         <>
           This folder is empty, which is fine if you are starting fresh. If you already have NFL
-          recordings, they are not visible in the container yet. {MOUNT_HELP}
+          recordings, {windows ? 'check the folder path and permissions.' : <>they are not visible in the container yet. {MOUNT_HELP}</>}
         </>
       )}
     </div>
@@ -389,14 +392,11 @@ LibraryCheck.propTypes = {
   onResult: PropTypes.func.isRequired
 };
 
-function trailing(path) {
-  return path.endsWith('/') ? path : `${path}/`;
-}
-
 // After a download client is connected, confirm Gridironarr can see the folder
 // where that client puts finished games for its category. If not, offer to map
 // it to one of the folders mounted into this container.
 function DownloadFolderCheck({ client, onResult }) {
+  const windows = useSelector((state) => state.system.status.item?.isWindows);
   const [check, setCheck] = useState(null);
   const [choice, setChoice] = useState('');
   const [isSaving, setIsSaving] = useState(false);
@@ -521,11 +521,11 @@ function DownloadFolderCheck({ client, onResult }) {
         <input
           className={styles.input}
           value={choice}
-          placeholder="/downloads/complete/gridironarr"
+          placeholder={windows ? 'D:\\Downloads\\Gridironarr' : '/downloads/complete/gridironarr'}
           onChange={(e) => setChoice(e.target.value)}
         />
         <button type="button" className={styles.primary}
-          disabled={!choice.startsWith('/') || isSaving} onClick={map}
+          disabled={!absoluteFolder(choice, windows) || isSaving} onClick={map}
         >
           Use this folder
         </button>
@@ -662,6 +662,7 @@ function libraryUsable(check) {
 }
 
 function NflSetupWizard() {
+  const windows = useSelector((state) => state.system.status.item?.isWindows);
   const history = useHistory();
   const [step, setStep] = useState(0);
   const [state, setState] = useState(null);
@@ -786,7 +787,7 @@ function NflSetupWizard() {
   const saveKey = () => run(() => request('/nflmeta/connection', 'POST', { apiKey }), 'NFLMeta key verified and saved.');
 
   const saveLibrary = () => run(() => {
-    const existing = state.roots.find((r) => r.path.replace(/\/$/, '') === libraryPath.trim().replace(/\/$/, ''));
+    const existing = state.roots.find((r) => folderKey(r.path, windows) === folderKey(libraryPath.trim(), windows));
     const root = existing ? Promise.resolve(existing) : request('/rootfolder', 'POST', { path: libraryPath.trim() });
 
     return root.then((r) => request('/nflmeta/seasons/sync', 'POST', { rootFolderId: r.id, qualityProfileId: Number(profileId) }));
@@ -898,9 +899,9 @@ function NflSetupWizard() {
               <FolderInput
                 label="Library folder"
                 value={libraryPath}
-                placeholder="/"
-                help="Choose the folder that holds your NFL recordings. Only folders mounted into the container are listed. To use another folder, mount it first (in Unraid: Docker → Gridironarr → Edit), then choose it here."
-                onChange={setLibraryPath}
+                placeholder={windows ? 'D:\\NFL' : '/'}
+                help={windows ? 'Choose an existing folder on this PC or enter a network share accessible to your Windows account.' : 'Choose the folder that holds your NFL recordings. Only folders mounted into the container are listed. To use another folder, mount it first (in Unraid: Docker → Gridironarr → Edit), then choose it here.'}
+                onChange={(value) => setLibraryPath(windows ? windowsPath(value) : value)}
               />
               <LibraryCheck path={libraryPath} onResult={setLibraryCheck} />
               <Field label="Quality">
