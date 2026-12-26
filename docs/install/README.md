@@ -64,6 +64,10 @@ If you already run SABnzbd on Unraid with the downloads share mounted at
 The rest of this guide explains each of these steps and what to do when your
 layout differs.
 
+## Platform information
+
+Starting with version 0.1.1, existing NFLMeta catalog and schedule requests include the Gridironarr version and platform in the User-Agent. NFLMeta uses successful requests to count active accounts. No extra request or device identifier is needed. Docker and Unraid use the same image. For a manual Unraid setup, set the container variable `GRIDIRONARR_PLATFORM` to `unraid`.
+
 ## About Gridironarr
 
 Gridironarr is a GPLv3 fork of [Sonarr](https://sonarr.tv). It uses

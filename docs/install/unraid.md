@@ -69,7 +69,8 @@ chmod -R u+rwX,g+rwX "/mnt/user/media/NFL"
    `https://raw.githubusercontent.com/philippebourdon/PBLabs/main/templates/gridironarr.xml`,
    or fill in the fields below by hand. Set **Repository** to
    `ghcr.io/philippebourdon/gridironarr:latest`.
-3. Choose **Apply**.
+3. Add the variable `GRIDIRONARR_PLATFORM` with the value `unraid` if you are filling in the fields manually. The template includes it.
+4. Choose **Apply**.
 
 ### Template fields
 

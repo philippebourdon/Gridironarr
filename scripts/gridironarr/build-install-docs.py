@@ -159,7 +159,8 @@ def main():
     # The NFLMeta-hosted guide lives outside the Next.js layout.
     if args.site and args.home_url == '/gridironarr':
         icons = ('<link rel="icon" type="image/png" href="/icon.png">\n'
-                 '<link rel="apple-touch-icon" href="/apple-icon.png">')
+                 '<link rel="apple-touch-icon" href="/apple-icon.png">\n'
+                 '<script defer src="/gridironarr/guide-metrics.js"></script>')
         (OUT / 'assets' / 'favicon.png').unlink(missing_ok=True)
     if args.noindex:
         ROBOTS = '<meta name="robots" content="noindex">\n'

@@ -54,7 +54,7 @@ input[type=checkbox]{margin-right:6px}
 <nav class="side">
 <a href="index.html"><img src="../assets/logo-white.png" alt="Gridironarr"></a>
 <p class="tag">Install guide</p>
-<ol><li><a href="index.html" class="on">Overview</a><div class="toc"><a href="#pages-in-this-guide">Pages in this guide</a><a href="#before-you-start">Before you start</a><a href="#manual-setup-on-unraid">Manual setup on Unraid</a><a href="#about-gridironarr">About Gridironarr</a></div></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html">Unraid (manual setup)</a></li><li><a href="docker.html">Install with Docker Compose</a></li><li><a href="windows.html">Install on Windows</a></li><li><a href="download-clients.html">Set up the download client</a></li><li><a href="setup-wizard.html">First run and setup wizard</a></li><li><a href="after-setup.html">After setup</a></li><li><a href="plex.html">Use NFLMeta for Plex</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
+<ol><li><a href="index.html" class="on">Overview</a><div class="toc"><a href="#pages-in-this-guide">Pages in this guide</a><a href="#before-you-start">Before you start</a><a href="#manual-setup-on-unraid">Manual setup on Unraid</a><a href="#platform-information">Platform information</a><a href="#about-gridironarr">About Gridironarr</a></div></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html">Unraid (manual setup)</a></li><li><a href="docker.html">Install with Docker Compose</a></li><li><a href="windows.html">Install on Windows</a></li><li><a href="download-clients.html">Set up the download client</a></li><li><a href="setup-wizard.html">First run and setup wizard</a></li><li><a href="after-setup.html">After setup</a></li><li><a href="plex.html">Use NFLMeta for Plex</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
 
 </nav>
 <main><article>
@@ -148,6 +148,8 @@ with nothing picked.</p>
 </ol>
 <p>The rest of this guide explains each of these steps and what to do when your
 layout differs.</p>
+<h2 id="platform-information">Platform information</h2>
+<p>Starting with version 0.1.1, existing NFLMeta catalog and schedule requests include the Gridironarr version and platform in the User-Agent. NFLMeta uses successful requests to count active accounts. No extra request or device identifier is needed. Docker and Unraid use the same image. For a manual Unraid setup, set the container variable <code>GRIDIRONARR_PLATFORM</code> to <code>unraid</code>.</p>
 <h2 id="about-gridironarr">About Gridironarr</h2>
 <p>Gridironarr is a GPLv3 fork of <a href="https://sonarr.tv">Sonarr</a>. It uses
 <a href="https://nflmeta.org/gridironarr">NFLMeta</a> for schedules, results and game
