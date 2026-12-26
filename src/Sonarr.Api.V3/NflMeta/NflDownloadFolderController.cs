@@ -66,19 +66,22 @@ namespace Sonarr.Api.V3.NflMeta
             var visible = local.IsValid && _disk.FolderExists(local.FullPath);
 
             // A new category folder is created by the client on its first download.
-            // Accept it when its nearest existing parent is visible and writable here
-            // (inside a mounted folder when running in a container).
+            // Accept it only when the folder directly above it (the client's completed
+            // folder) already exists and is writable here, inside a mounted folder when
+            // running in a container. Walking further up would accept a wrong mapping,
+            // for example /downloads/complete/gridironarr when only the completed folder
+            // is mounted at /downloads.
             var pending = false;
             if (!visible && local.IsValid)
             {
-                var parent = local.FullPath.TrimEnd('/');
-                while (parent.LastIndexOf('/') > 0 && !_disk.FolderExists(parent))
+                var trimmed = local.FullPath.TrimEnd('/');
+                var slash = trimmed.LastIndexOf('/');
+                if (slash > 0)
                 {
-                    parent = parent.Substring(0, parent.LastIndexOf('/'));
+                    var parent = trimmed.Substring(0, slash);
+                    var onMount = mounts == null || mounts.Any(m => !m.ReadOnly && (parent == m.Path.TrimEnd('/') || parent.StartsWith(m.Path.TrimEnd('/') + "/")));
+                    pending = onMount && _disk.FolderExists(parent) && _disk.FolderWritable(parent);
                 }
-
-                var onMount = mounts == null || mounts.Any(m => !m.ReadOnly && (parent == m.Path.TrimEnd('/') || parent.StartsWith(m.Path.TrimEnd('/') + "/")));
-                pending = parent.LastIndexOf('/') >= 0 && parent.Length > 1 && _disk.FolderExists(parent) && onMount && _disk.FolderWritable(parent);
             }
 
             // Likely matches: the end of the client's path found inside a mounted

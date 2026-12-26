@@ -311,6 +311,11 @@ def main():
         fixture.state['complete_dir'] = str(downloads / 'not-created-yet')
         check = lab.api(f"nflmeta/downloadclient/{client['id']}/check")
         assert not check['visible'] and check['pending'] and check['writable'], check
+        # Only the category folder itself may be missing. A missing completed folder
+        # above it means the wrong host folder is mounted, so it must not pass.
+        fixture.state['complete_dir'] = str(downloads / 'complete' / 'not-created-yet')
+        check = lab.api(f"nflmeta/downloadclient/{client['id']}/check")
+        assert not check['visible'] and not check['pending'] and not check['writable'], check
         fixture.state['complete_dir'] = '/Complete'
         check = lab.api(f"nflmeta/downloadclient/{client['id']}/check")
         assert check['categoryFound'] and not check['visible'] and not check['pending'] and check['remotePath'].startswith('/Complete'), check
