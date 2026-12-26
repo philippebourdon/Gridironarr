@@ -22,6 +22,12 @@ namespace NzbDrone.Core.Notifications.Plex.Server
         public string Type { get; set; }
         public string Language { get; set; }
 
+        [JsonProperty("title")]
+        public string Title { get; set; }
+
+        [JsonProperty("agent")]
+        public string Agent { get; set; }
+
         [JsonProperty("Location")]
         public List<PlexSectionLocation> Locations { get; set; }
     }

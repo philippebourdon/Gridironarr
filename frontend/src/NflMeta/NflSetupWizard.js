@@ -530,6 +530,111 @@ DownloadFolderCheck.propTypes = {
   onResult: PropTypes.func.isRequired
 };
 
+// After Plex is connected, confirm which Plex library holds the NFL library.
+// Docker apps usually see the same folder at different paths (for example
+// /library here and /tv/NFL in Plex), so offer to save the path mapping.
+function PlexLibraryCheck({ notification }) {
+  const [check, setCheck] = useState(null);
+  const [choice, setChoice] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState(null);
+
+  const load = useCallback(() => {
+    setError(null);
+    return createAjaxRequest({ url: `/nflmeta/plex/${notification.id}/check` }).request
+      .done((result) => {
+        setCheck(result);
+        const suggestion = result.result && result.result.suggestion;
+        setChoice((current) => current || (suggestion ? suggestion.path : ''));
+      })
+      .fail((xhr) => setError(setupErrorMessage(xhr, 'The Plex library could not be checked.')));
+  }, [notification.id]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const map = () => {
+    setIsSaving(true);
+    setError(null);
+    createAjaxRequest({ url: `/notification/${notification.id}`, dataType: 'json' }).request
+      .then((current) => {
+        const fields = current.fields.map((f) => {
+          if (f.name === 'mapFrom') {
+            return { ...f, value: check.result.libraryRoot };
+          }
+
+          return f.name === 'mapTo' ? { ...f, value: choice } : f;
+        });
+
+        return createAjaxRequest({
+          url: `/notification/${notification.id}?forceSave=true`,
+          method: 'PUT',
+          dataType: 'json',
+          contentType: 'application/json',
+          data: JSON.stringify({ ...current, fields })
+        }).request;
+      })
+      .then(() => load())
+      .fail((xhr) => setError(setupErrorMessage(xhr, 'The Plex path mapping could not be saved.')))
+      .always(() => setIsSaving(false));
+  };
+
+  if (error) {
+    return <div className={styles.warning}>{error}</div>;
+  }
+
+  if (!check) {
+    return <div className={styles.meta}>Checking which Plex library holds your NFL games…</div>;
+  }
+
+  if (!check.reachable) {
+    return <div className={styles.warning}>Plex could not be reached: {check.message}</div>;
+  }
+
+  const result = check.result;
+
+  if (!result.libraryRoot) {
+    return <div className={styles.meta}>Confirm your library first, then reopen this step.</div>;
+  }
+
+  if (result.matchedTitle) {
+    return (
+      <div className={styles.notice}>
+        Plex library “{result.matchedTitle}” ({result.mappedRoot}) is refreshed after each import.
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.warning}>
+      <p style={{ marginTop: 0 }}>
+        No Plex TV library uses {result.mappedRoot}, so Plex would not refresh after imports. Plex
+        usually sees the same folder under another path. Which Plex library holds your NFL games?
+      </p>
+      <div className={styles.toolbar}>
+        <select className={styles.select} value={choice}
+          onChange={(e) => setChoice(e.target.value)}
+        >
+          <option value="">Choose a Plex library…</option>
+          {result.libraries.map((l) => (
+            <option key={`${l.title}-${l.path}`} value={l.path}>{l.title} ({l.path})</option>
+          ))}
+        </select>
+        <button type="button" className={styles.primary}
+          disabled={!choice || isSaving} onClick={map}
+        >
+          Use this library
+        </button>
+      </div>
+    </div>
+  );
+}
+
+PlexLibraryCheck.propTypes = {
+  notification: PropTypes.object.isRequired
+};
+
 function folderUsable(check) {
   return Boolean(check && check.reachable && check.categoryFound && check.visible && check.writable);
 }
@@ -675,7 +780,7 @@ function NflSetupWizard() {
   const savePlex = () => run(() => request('/notification/schema').then((schemas) => {
     const values = { host: plex.host.trim(), port: Number(plex.port), authToken: plex.authToken.trim(), updateLibrary: true };
 
-    return request('/notification', 'POST', fromSchema(schemas, 'PlexServer', values, { name: 'Plex', onDownload: true, onUpgrade: true, onRename: true, onEpisodeFileDelete: true, onEpisodeFileDeleteForUpgrade: true, tags: [] }));
+    return request('/notification?forceSave=true', 'POST', fromSchema(schemas, 'PlexServer', values, { name: 'Plex', onDownload: true, onUpgrade: true, onRename: true, onEpisodeFileDelete: true, onEpisodeFileDeleteForUpgrade: true, tags: [] }));
   }), 'Plex connected. New games will trigger a library refresh.');
 
   const next = (i) => () => setStep(i);
@@ -903,7 +1008,14 @@ function NflSetupWizard() {
                 Gridironarr asks Plex to refresh the library after each game is imported. You can
                 also sign in with Plex under <Link to="/settings/connect">Settings → Plex</Link>.
               </p>
-              {complete[4] ? <p className={styles.meta}>Plex is connected.</p> : (
+              {complete[4] ? (
+                <>
+                  <p className={styles.meta}>Plex is connected.</p>
+                  {state.notifications.filter((n) => n.implementation === 'PlexServer').map((n) => (
+                    <PlexLibraryCheck key={n.id} notification={n} />
+                  ))}
+                </>
+              ) : (
                 <>
                   <TextInput
                     label="Plex host"

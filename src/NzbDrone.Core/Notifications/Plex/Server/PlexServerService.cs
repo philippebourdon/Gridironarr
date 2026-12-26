@@ -8,7 +8,9 @@ using NLog;
 using NzbDrone.Common.Cache;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Localization;
+using NzbDrone.Core.MetadataSource.NflMeta;
 using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Tv;
 using NzbDrone.Core.Validation;
@@ -20,6 +22,23 @@ namespace NzbDrone.Core.Notifications.Plex.Server
         void UpdateLibrary(Series series, PlexServerSettings settings);
         void UpdateLibrary(IEnumerable<Series> series, PlexServerSettings settings);
         ValidationFailure Test(PlexServerSettings settings);
+        PlexNflLibraryCheck CheckNflLibrary(PlexServerSettings settings);
+    }
+
+    public class PlexNflLibraryCheck
+    {
+        public string LibraryRoot { get; set; }
+        public string MappedRoot { get; set; }
+        public string MatchedTitle { get; set; }
+        public List<PlexNflLibraryOption> Libraries { get; set; } = new List<PlexNflLibraryOption>();
+        public PlexNflLibraryOption Suggestion { get; set; }
+    }
+
+    public class PlexNflLibraryOption
+    {
+        public string Title { get; set; }
+        public string Path { get; set; }
+        public bool NflAgent { get; set; }
     }
 
     public class PlexServerService : IPlexServerService
@@ -28,10 +47,12 @@ namespace NzbDrone.Core.Notifications.Plex.Server
         private readonly IPlexServerProxy _plexServerProxy;
         private readonly IRootFolderService _rootFolderService;
         private readonly ILocalizationService _localizationService;
+        private readonly IConfigService _configService;
         private readonly Logger _logger;
 
-        public PlexServerService(ICacheManager cacheManager, IPlexServerProxy plexServerProxy, IRootFolderService rootFolderService, ILocalizationService localizationService, Logger logger)
+        public PlexServerService(ICacheManager cacheManager, IPlexServerProxy plexServerProxy, IRootFolderService rootFolderService, ILocalizationService localizationService, IConfigService configService, Logger logger)
         {
+            _configService = configService;
             _versionCache = cacheManager.GetCache<Version>(GetType(), "versionCache");
             _plexServerProxy = plexServerProxy;
             _rootFolderService = rootFolderService;
@@ -105,15 +126,7 @@ namespace NzbDrone.Core.Notifications.Plex.Server
             {
                 foreach (var location in section.Locations)
                 {
-                    var rootFolder = new OsPath(rootFolderPath);
-                    var mappedPath = rootFolder;
-
-                    if (settings.MapTo.IsNotNullOrWhiteSpace())
-                    {
-                        mappedPath = new OsPath(settings.MapTo) + (rootFolder - new OsPath(settings.MapFrom));
-
-                        _logger.Trace("Mapping Path from {0} to {1} for partial scan", rootFolder, mappedPath);
-                    }
+                    var mappedPath = MapRoot(rootFolderPath, settings);
 
                     if (location.Path.PathEquals(mappedPath.FullPath))
                     {
@@ -153,6 +166,53 @@ namespace NzbDrone.Core.Notifications.Plex.Server
             _plexServerProxy.Update(section.Id, pathToUpdate, settings);
         }
 
+        private static OsPath MapRoot(string rootFolderPath, PlexServerSettings settings)
+        {
+            var rootFolder = new OsPath(rootFolderPath);
+
+            return settings.MapTo.IsNotNullOrWhiteSpace() && settings.MapFrom.IsNotNullOrWhiteSpace()
+                ? new OsPath(settings.MapTo) + (rootFolder - new OsPath(settings.MapFrom))
+                : rootFolder;
+        }
+
+        // Which Plex TV library holds the NFL library root, as Plex sees it? In
+        // Docker the two apps usually mount the same folder at different paths.
+        public PlexNflLibraryCheck CheckNflLibrary(PlexServerSettings settings)
+        {
+            var root = NflLibrary.Load(_configService)?.Root;
+            var result = new PlexNflLibraryCheck { LibraryRoot = root };
+            var sections = GetSections(settings);
+
+            result.Libraries = sections.SelectMany(s => s.Locations.Select(l => new PlexNflLibraryOption
+            {
+                Title = s.Title,
+                Path = l.Path,
+                NflAgent = (s.Agent ?? string.Empty).IndexOf("nflmeta", StringComparison.OrdinalIgnoreCase) >= 0
+            })).ToList();
+
+            if (root.IsNullOrWhiteSpace())
+            {
+                return result;
+            }
+
+            var mapped = MapRoot(root, settings).FullPath;
+            result.MappedRoot = mapped;
+            result.MatchedTitle = result.Libraries.FirstOrDefault(l => l.Path.PathEquals(mapped))?.Title;
+
+            if (result.MatchedTitle == null)
+            {
+                var nfl = result.Libraries.Where(l => l.NflAgent).ToList();
+                if (nfl.Count != 1)
+                {
+                    nfl = result.Libraries.Where(l => (l.Title ?? string.Empty).IndexOf("NFL", StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+                }
+
+                result.Suggestion = nfl.Count == 1 ? nfl[0] : null;
+            }
+
+            return result;
+        }
+
         public ValidationFailure Test(PlexServerSettings settings)
         {
             try
@@ -163,6 +223,19 @@ namespace NzbDrone.Core.Notifications.Plex.Server
                 if (sections.Empty())
                 {
                     return new ValidationFailure("Host", _localizationService.GetLocalizedString("NotificationsPlexValidationNoTvLibraryFound"));
+                }
+
+                var nfl = CheckNflLibrary(settings);
+                if (nfl.LibraryRoot.IsNotNullOrWhiteSpace() && nfl.MatchedTitle == null)
+                {
+                    var hint = nfl.Suggestion != null
+                        ? $"Set Map From to {nfl.LibraryRoot} and Map To to {nfl.Suggestion.Path} (Plex library \"{nfl.Suggestion.Title}\")."
+                        : $"Set Map From to {nfl.LibraryRoot} and Map To to the folder your Plex NFL library uses.";
+
+                    return new NzbDroneValidationFailure("MapTo", $"No Plex TV library uses {nfl.MappedRoot}, so Plex will not refresh after imports. {hint}")
+                    {
+                        IsWarning = true
+                    };
                 }
             }
             catch (PlexAuthenticationException ex)

@@ -88,7 +88,7 @@ namespace NzbDrone.Core.Test.MetadataSource.NflMeta
                 new PlexSection { Id = 4, Locations = { new PlexSectionLocation { Path = "/tv/Main" } } },
                 new PlexSection { Id = 56, Locations = { new PlexSectionLocation { Path = "/tv/NFL" } } }
             });
-            var service = new PlexServerService(new CacheManager(), proxy.Object, roots.Object, null, LogManager.GetCurrentClassLogger());
+            var service = new PlexServerService(new CacheManager(), proxy.Object, roots.Object, null, null, LogManager.GetCurrentClassLogger());
             service.UpdateLibrary(series, settings);
             proxy.Verify(x => x.Update(56, "/tv/NFL/NFL 2026", settings), Times.Once());
             settings.MapTo = "/tv/Missing";

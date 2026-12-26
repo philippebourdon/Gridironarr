@@ -57,8 +57,8 @@ class Fixture(BaseHTTPRequestHandler):
             return self.send({'MediaContainer': {'version': '1.41.0.1234-test'}})
         if path == '/library/sections':
             return self.send({'MediaContainer': {'Directory': [
-                {'key': '4', 'type': 'show', 'Location': [{'path': '/tv/Main'}]},
-                {'key': '56', 'type': 'show', 'Location': [{'path': '/tv/NFL'}]}
+                {'key': '4', 'type': 'show', 'title': 'TV Shows', 'agent': 'tv.plex.agents.series', 'Location': [{'path': '/tv/Main'}]},
+                {'key': '56', 'type': 'show', 'title': 'NFL Games', 'agent': 'tv.plex.agents.custom.clearoak.nflmeta', 'Location': [{'path': '/tv/NFL'}]}
             ]}})
         if path.startswith('/library/sections/'):
             state['scans'].append((path, args.get('path')))
@@ -326,6 +326,27 @@ def main():
         # Seasons come only from the NFLMeta catalogue. There is no series lookup or add.
         lab.api('nflmeta/seasons/sync', selection)
         assert lab.api('nflmeta/storage')['root'] == str(library)
+        # Plex check: without a mapping no Plex library matches, saving warns and
+        # the NFLMeta-agent library is suggested; with the mapping it matches.
+        plex = {'host': '127.0.0.1', 'port': fixture.server_port, 'updateLibrary': True}
+        schema = next(p for p in lab.api('notification/schema') if p['implementation'] == 'PlexServer')
+        schema.update(name='Plex check', onDownload=True)
+        for field in schema['fields']:
+            field['value'] = plex.get(field['name'], field.get('value'))
+        try:
+            lab.api('notification', schema)
+            raise AssertionError('Unmapped Plex library saved without a warning')
+        except RuntimeError as error:
+            assert 'No Plex TV library uses' in str(error) and '/tv/NFL' in str(error), error
+        unmapped = lab.api('notification?forceSave=true', schema)
+        check = lab.api(f"nflmeta/plex/{unmapped['id']}/check")['result']
+        assert check.get('matchedTitle') is None and check['suggestion']['path'] == '/tv/NFL', check
+        for field in schema['fields']:
+            field['value'] = {'mapFrom': str(library), 'mapTo': '/tv/NFL'}.get(field['name'], field['value'])
+        lab.api(f"notification/{unmapped['id']}", dict(schema, id=unmapped['id']), 'PUT')
+        assert lab.api(f"nflmeta/plex/{unmapped['id']}/check")['result'].get('matchedTitle') == 'NFL Games'
+        lab.api(f"notification/{unmapped['id']}", method='DELETE')
+        print('Plex check flags an unmapped NFL library, suggests it, and matches once mapped', flush=True)
         assert (library / '.gridironarr-root').is_file()
         series = next(s for s in lab.api('series') if s['tvdbId'] == -2025)
         lab.command('RefreshSeries', seriesId=series['id'])
