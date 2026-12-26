@@ -41,8 +41,8 @@ You need:
   folder, the one your Plex NFL library points to. If you are starting from
   scratch, create an empty folder, for example `/mnt/user/media/NFL`.
 - **The downloads share** from step 1.
-- **App data.** Community Applications creates `/mnt/user/appdata/gridironarr`
-  for you.
+- **App data.** Create a writable folder such as `/mnt/user/appdata/gridironarr`
+  for the container settings.
 
 Gridironarr runs as `nobody:users` (99:100), like most Unraid containers.
 Shares created by Unraid already use this owner. To check a folder, open the

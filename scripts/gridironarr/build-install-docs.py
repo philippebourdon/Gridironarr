@@ -155,6 +155,12 @@ def main():
         for sub in ('images', 'assets'):
             shutil.rmtree(OUT / sub, ignore_errors=True)
             shutil.copytree(SRC / sub, OUT / sub)
+    icons = f'<link rel="icon" href="{PREFIX}assets/favicon.png">'
+    # The NFLMeta-hosted guide lives outside the Next.js layout.
+    if args.site and args.home_url == '/gridironarr':
+        icons = ('<link rel="icon" type="image/png" href="/icon.png">\n'
+                 '<link rel="apple-touch-icon" href="/apple-icon.png">')
+        (OUT / 'assets' / 'favicon.png').unlink(missing_ok=True)
     if args.noindex:
         ROBOTS = '<meta name="robots" content="noindex">\n'
     if args.home_url:
@@ -188,7 +194,7 @@ def main():
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)} · Gridironarr install guide</title>
-{ROBOTS}<link rel="icon" href="{PREFIX}assets/favicon.png">
+{ROBOTS}{icons}
 <style>{CSS}</style>
 </head>
 <body>

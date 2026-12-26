@@ -122,7 +122,8 @@ before the project describes the full cross-platform matrix as released.
 
 ## Unraid Community Applications
 
-Gridironarr is listed in Community Applications from the public template
+The Community Applications listing is pending publication. The public template
+was submitted from the
 repository [philippebourdon/PBLabs](https://github.com/philippebourdon/PBLabs)
 (branch `main`). `distribution/unraid-ca/` in
 this repository is the source of that repository's files:
