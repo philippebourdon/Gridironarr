@@ -38,6 +38,16 @@ with tempfile.TemporaryDirectory(dir=ROOT / '_temp/gridironarr-lab') as work:
                     break
                 page.wait_for_timeout(500)
             assert not stale, stale
+            # Returning to setup shows the saved client instead of defaults, and
+            # saving again keeps the saved API key.
+            page.reload(); page.get_by_role('button', name='Download client').first.click()
+            expect(page.get_by_placeholder('192.168.1.10').first).to_have_value('127.0.0.1', timeout=15000)
+            page.get_by_role('button', name='Test and save').click()
+            expect(page.get_by_text('Gridironarr can read it')).to_be_visible(timeout=15000)
+            saved = lab.api('downloadclient')
+            assert len(saved) == 1, saved
+            fields = {f['name']: f.get('value') for f in saved[0]['fields']}
+            assert fields['port'] == fx.server_port and fields['tvCategory'] == 'gridironarr' and fields['apiKey'] == '********', fields
             print('Setup reports an unseen download folder and the mapping fixes it.')
             b.close()
     finally:

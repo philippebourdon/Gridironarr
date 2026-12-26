@@ -695,6 +695,26 @@ function NflSetupWizard() {
       setState(next);
       setLibraryPath((current) => current || storage.root || (roots[0] && roots[0].path) || '');
       setProfileId((current) => current || storage.qualityProfileId || (profiles[0] && profiles[0].id) || '');
+      // Returning to setup shows the saved client, so saving again does not
+      // replace working values with defaults. Saved secrets stay masked and are
+      // kept by the server unless a new one is typed.
+      const saved = clients.find((c) => clientOn(c) && (c.implementation === 'Sabnzbd' || c.implementation === 'Nzbget')) ||
+        clients.find((c) => c.implementation === 'Sabnzbd' || c.implementation === 'Nzbget');
+      if (saved) {
+        const field = (name) => {
+          const f = saved.fields.find((x) => x.name === name);
+          return f && f.value != null ? String(f.value) : '';
+        };
+        setClient((current) => (current.host ? current : {
+          kind: saved.implementation,
+          host: field('host'),
+          port: field('port'),
+          apiKey: field('apiKey'),
+          username: field('username'),
+          password: field('password'),
+          category: field('tvCategory') || 'gridironarr'
+        }));
+      }
       return next;
     }).catch((xhr) => setError(setupErrorMessage(xhr, 'Setup status could not be loaded. Refresh to retry.')));
   }, []);
