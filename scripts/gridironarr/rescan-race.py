@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 import time
 from pathlib import Path
+from playwright.sync_api import sync_playwright
 from smoke import Lab, ROOT, free_port
 
 NAME = 'NFL 2025/Season 14/Steelers vs Ravens 2025-12-07.mkv'
@@ -47,11 +48,31 @@ def main():
             rows = db.execute('SELECT RelativePath FROM EpisodeFiles').fetchall()
         assert rows == [('Season 14/Steelers vs Ravens 2025-12-07.mkv',)], rows
 
+        # A fresh install leaves Sonarr's RenameEpisodes off; NFL renames must still be offered.
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page()
+            page.goto(f"http://127.0.0.1:{lab.port}/series/{series['titleSlug']}")
+            page.get_by_text('Preview Rename').first.click()
+            page.get_by_text('PIT at BAL', exact=False).first.wait_for(timeout=15000)
+            body = page.inner_text('body')
+            assert 'Renaming is disabled' not in body, body
+            browser.close()
+
         preview = lab.api(f"rename?seriesId={series['id']}")
         assert [(r['existingPath'], r['newPath']) for r in preview] == [(rows[0][0], CANONICAL)], preview
         lab.command('RenameFiles', seriesId=series['id'], files=[r['episodeFileId'] for r in preview])
         assert (library / 'NFL 2025' / CANONICAL).is_file()
         assert not (library / NAME).exists()
+
+        # With every file named, the dialog must say so rather than "Renaming is disabled".
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page()
+            page.goto(f"http://127.0.0.1:{lab.port}/series/{series['titleSlug']}")
+            page.get_by_text('Preview Rename').first.click()
+            page.get_by_text('already has its Gridironarr name', exact=False).first.wait_for(timeout=15000)
+            browser.close()
         print('Misnamed recording matched once and renamed to the Gridironarr name.')
 
 

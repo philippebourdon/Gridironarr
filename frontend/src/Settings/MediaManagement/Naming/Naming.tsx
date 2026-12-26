@@ -309,9 +309,12 @@ function Naming() {
               matches it automatically. Naming can't be changed.
             </p>
             <code>
-              NFL 2025 - S01E01 - 2025-09-04 - Dallas Cowboys at Philadelphia
-              Eagles.mkv
+              NFL 2025/Season 14/NFL 2025 - S14E07 - 2025-12-07 - PIT at BAL.mkv
             </code>
+            <p>
+              Existing recordings with other names keep them until you choose
+              Preview Rename on a season.
+            </p>
           </div>
           <div style={{ display: 'none' }}>
             <FormGroup size={sizes.MEDIUM}>

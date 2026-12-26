@@ -78,8 +78,6 @@ class OrganizePreviewModalContent extends Component {
       error,
       items,
       seasonNumber,
-      renameEpisodes,
-      episodeFormat,
       path,
       onModalClose
     } = this.props;
@@ -114,13 +112,7 @@ class OrganizePreviewModalContent extends Component {
 
           {
             !isFetching && isPopulated && !items.length &&
-              <div>
-                {
-                  renameEpisodes ?
-                    <div>{translate('OrganizeNothingToRename')}</div> :
-                    <div>{translate('OrganizeRenamingDisabled')}</div>
-                }
-              </div>
+              <div>{translate('OrganizeNothingToRename')}</div>
           }
 
           {
@@ -132,7 +124,7 @@ class OrganizePreviewModalContent extends Component {
                   </div>
 
                   <div>
-                    <InlineMarkdown data={translate('OrganizeNamingPattern', { episodeFormat })} blockClassName={styles.episodeFormat} />
+                    {translate('OrganizeNflNaming')}
                   </div>
                 </Alert>
 
@@ -193,8 +185,6 @@ OrganizePreviewModalContent.propTypes = {
   items: PropTypes.arrayOf(PropTypes.object).isRequired,
   seasonNumber: PropTypes.number,
   path: PropTypes.string.isRequired,
-  renameEpisodes: PropTypes.bool,
-  episodeFormat: PropTypes.string,
   onOrganizePress: PropTypes.func.isRequired,
   onModalClose: PropTypes.func.isRequired
 };
