@@ -25,7 +25,7 @@ with tempfile.TemporaryDirectory(dir=ROOT / '_temp/gridironarr-lab') as work:
             expect(page.get_by_text('could not be imported')).to_be_visible(timeout=15000)
             assert page.get_by_role('button', name='Next').count() == 0, 'Step must not be complete with an unseen folder'
             page.screenshot(path=str(ROOT / '_temp/ga-audit/wizard-folder-missing.png'), full_page=True)
-            page.get_by_placeholder('/downloads/complete').fill(str(downloads))
+            page.get_by_placeholder('/downloads/complete/gridironarr').fill(str(downloads))
             page.get_by_role('button', name='Use this folder').click()
             expect(page.get_by_text('Gridironarr can read it')).to_be_visible(timeout=15000)
             page.screenshot(path=str(ROOT / '_temp/ga-audit/wizard-folder-ok.png'), full_page=True)

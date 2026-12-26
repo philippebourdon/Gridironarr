@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Common.Disk;
@@ -64,6 +65,27 @@ namespace Sonarr.Api.V3.NflMeta
             var remote = _remotePathMappingService.RemapLocalToRemote(host, local);
             var visible = local.IsValid && _disk.FolderExists(local.FullPath);
 
+            // Likely matches: the end of the client's path found inside a mounted
+            // folder, for example /downloads/complete/gridironarr -> /downloads/gridironarr
+            // when only the completed folder is mapped. Longest match first.
+            var candidates = new List<string>();
+            if (!visible && mounts != null)
+            {
+                var parts = remote.FullPath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+                for (var take = parts.Length; take >= 1; take--)
+                {
+                    var suffix = string.Join("/", parts.Skip(parts.Length - take));
+                    foreach (var mount in mounts.Where(m => !m.ReadOnly))
+                    {
+                        var path = mount.Path.TrimEnd('/') + "/" + suffix;
+                        if (_disk.FolderExists(path) && !candidates.Contains(path))
+                        {
+                            candidates.Add(path);
+                        }
+                    }
+                }
+            }
+
             return Ok(new
             {
                 definition.Name,
@@ -76,6 +98,7 @@ namespace Sonarr.Api.V3.NflMeta
                 Mapped = remote.FullPath != local.FullPath,
                 Visible = visible,
                 Writable = visible && _disk.FolderWritable(local.FullPath),
+                Candidates = candidates,
                 InContainer = inContainer,
                 Mounts = mounts
             });

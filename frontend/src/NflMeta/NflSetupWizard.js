@@ -407,6 +407,7 @@ function DownloadFolderCheck({ client, onResult }) {
     return createAjaxRequest({ url: `/nflmeta/downloadclient/${client.id}/check` }).request
       .done((result) => {
         setCheck(result);
+        setChoice((current) => current || (result.candidates && result.candidates[0]) || '');
         onResult(client.id, result);
       })
       .fail((xhr) => setError(setupErrorMessage(xhr, 'The download folder could not be checked.')));
@@ -472,7 +473,8 @@ function DownloadFolderCheck({ client, onResult }) {
     );
   }
 
-  const options = (check.mounts || []).filter((m) => !m.readOnly);
+  const candidates = check.candidates || [];
+  const roots = (check.mounts || []).filter((m) => !m.readOnly && !candidates.includes(m.path)).map((m) => m.path);
   const where = check.inContainer ?
     <>That path is inside {client.name}&apos;s own container, and Gridironarr cannot see it</> :
     <>Gridironarr cannot find that folder on this computer</>;
@@ -484,28 +486,34 @@ function DownloadFolderCheck({ client, onResult }) {
         {' '}{where}, so finished games could not be imported.
       </p>
       <p>
-        {check.inContainer ?
-          <>Which Gridironarr folder holds that same folder from your server? On Unraid this is the folder you
-            set as Completed downloads (normally /downloads), pointed at the same server folder {client.name} uses
-            for this category.</> :
-          <>Where does Gridironarr see that same folder? Enter its path here.</>}
+        Which folder in Gridironarr is that same folder on your server?
+        {candidates.length ? ' The suggestion below has a matching name.' : ''}
+        {check.inContainer ? <> On Unraid it is inside the Completed downloads folder (normally /downloads).</> : null}
       </p>
       <div className={styles.toolbar}>
-        {options.length ? (
-          <select className={styles.select} value={choice}
+        {candidates.length || roots.length ? (
+          <select className={styles.select} value={candidates.concat(roots).includes(choice) ? choice : ''}
             onChange={(e) => setChoice(e.target.value)}
           >
             <option value="">Choose a folder…</option>
-            {options.map((m) => <option key={m.path} value={m.path}>{m.path}</option>)}
+            {candidates.length ? (
+              <optgroup label="Matching folders">
+                {candidates.map((p) => <option key={p} value={p}>{p}</option>)}
+              </optgroup>
+            ) : null}
+            {roots.length ? (
+              <optgroup label="Mapped folders">
+                {roots.map((p) => <option key={p} value={p}>{p}</option>)}
+              </optgroup>
+            ) : null}
           </select>
-        ) : (
-          <input
-            className={styles.input}
-            value={choice}
-            placeholder="/downloads/complete"
-            onChange={(e) => setChoice(e.target.value)}
-          />
-        )}
+        ) : null}
+        <input
+          className={styles.input}
+          value={choice}
+          placeholder="/downloads/complete/gridironarr"
+          onChange={(e) => setChoice(e.target.value)}
+        />
         <button type="button" className={styles.primary}
           disabled={!choice.startsWith('/') || isSaving} onClick={map}
         >
@@ -514,9 +522,8 @@ function DownloadFolderCheck({ client, onResult }) {
       </div>
       <p style={{ marginBottom: 0 }}>
         {check.inContainer ? (
-          <>If none of these is right, map {client.name}&apos;s folder for this category into Gridironarr (Unraid:
-            Docker → Gridironarr → Edit → Completed downloads) or use a {client.name} category whose folder is
-            already mapped, then reopen this step.</>
+          <>If it is not there, map {client.name}&apos;s folder into Gridironarr (Unraid: Docker → Gridironarr → Edit →
+            Completed downloads) or use a {client.name} category whose folder is already mapped, then reopen this step.</>
         ) : (
           <>Or use a {client.name} category whose folder Gridironarr can already see.</>
         )}
