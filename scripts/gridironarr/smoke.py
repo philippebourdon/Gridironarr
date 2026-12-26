@@ -450,6 +450,16 @@ def main():
         media = lab.api('episodefile/' + str(imported['episodeFileId']))
         assert media['mediaInfo']['resolution'] == '1280x720'
         subprocess.run(['ffmpeg', '-hide_banner', '-v', 'error', '-i', str(destination), '-f', 'null', '-'], check=True)
+        # Grabbing a same-resolution release of a game you have is refused with the reason.
+        cached = next(r for r in lab.api('release?episodeId=' + str(game['id'])) if r['title'] == TITLE)
+        submitted = fixture.state['submitted']
+        try:
+            lab.api('release', {'guid': cached['guid'], 'indexerId': cached['indexerId']})
+            raise AssertionError('Same-resolution grab of an existing recording was accepted')
+        except RuntimeError as error:
+            assert 'HTTP 409' in str(error) and 'Getting release from indexer failed' not in str(error), str(error)[:1500]
+        assert fixture.state['submitted'] == submitted
+        print('Manual grab of a game you already have is refused with the reason shown', flush=True)
         # Rename all: a misnamed recording is listed, then fixed on request.
         assert lab.api('nflmeta/rename')['files'] == 0
         misnamed = destination.with_name('steelers ravens 2025-12-07' + destination.suffix)

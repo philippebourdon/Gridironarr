@@ -161,7 +161,9 @@ namespace Sonarr.Api.V3.Indexers
             catch (ReleaseDownloadException ex)
             {
                 _logger.Error(ex, ex.Message);
-                throw new NzbDroneClientException(HttpStatusCode.Conflict, "Getting release from indexer failed");
+
+                // Show the real reason (for example an NFL recording that already exists).
+                throw new NzbDroneClientException(HttpStatusCode.Conflict, ex.Message.IsNotNullOrWhiteSpace() ? ex.Message : "Getting release from indexer failed");
             }
 
             return release;
