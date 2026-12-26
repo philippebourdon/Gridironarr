@@ -45,7 +45,7 @@ services:
     security_opt:
       - no-new-privileges:true
     ports:
-      - "9191:9191"
+      - "${GRIDIRONARR_HOST_PORT:-9191}:9191"
     volumes:
       - /srv/gridironarr/config:/config
       - /srv/media/NFL:/library
@@ -71,9 +71,14 @@ In SABnzbd, set **Config → Folders → Completed Download Folder** to
 `/downloads/complete` and **Temporary Download Folder** to
 `/downloads/incomplete`.
 
-The port line `"9191:9191"` makes the web UI reachable from your network. To
-allow only the server itself, use `"127.0.0.1:9191:9191"` and reach it with an
-SSH tunnel or a reverse proxy.
+The web interface uses host port 9191 by default. To choose another free port,
+put `GRIDIRONARR_HOST_PORT=9292` in a file named `.env` beside `compose.yaml`.
+Run `docker compose up -d` to apply it, then open `http://<server-ip>:9292`.
+Leave the container port on the right at 9191 so health checks keep working.
+
+The example publishes to your network. For access only from the server,
+use `"127.0.0.1:${GRIDIRONARR_HOST_PORT:-9191}:9191"` and connect through an SSH
+tunnel or reverse proxy.
 
 ## 3. Start it
 
@@ -86,7 +91,7 @@ docker compose ps
 
 Wait until the `gridironarr` service shows `healthy`. The first start creates
 the database and can take a few minutes. Then open
-`http://<server-ip>:9191`.
+`http://<server-ip>:9191` or your chosen host port.
 
 If the container keeps restarting, check the log:
 
@@ -110,6 +115,8 @@ docker run -d --name gridironarr \
   -v /srv/downloads:/downloads \
   ghcr.io/philippebourdon/gridironarr:latest
 ```
+
+For a custom port with `docker run`, replace `-p 9191:9191` with `-p 9292:9191`.
 
 Next: [Set up the download client](download-clients.md), then the
 [setup wizard](setup-wizard.md).

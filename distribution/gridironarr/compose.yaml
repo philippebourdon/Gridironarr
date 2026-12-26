@@ -11,7 +11,7 @@ services:
     security_opt:
       - no-new-privileges:true
     ports:
-      - "127.0.0.1:9191:9191"
+      - "127.0.0.1:${GRIDIRONARR_HOST_PORT:-9191}:9191"
     volumes:
       - type: bind
         source: ${GRIDIRONARR_CONFIG:?Choose a private app data directory}

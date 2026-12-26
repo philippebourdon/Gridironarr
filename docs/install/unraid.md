@@ -100,7 +100,9 @@ the same value. Click the pencil icon next to **Downloads** and change
 The first start creates the database. Open **Docker** and wait until the
 Gridironarr icon shows **started**. With **Advanced View** on, the uptime
 reads **(healthy)** after a minute or two. Then click the icon and choose **WebUI**, or open
-`http://<server-ip>:9191`.
+`http://<server-ip>:9191`. If that port is busy, edit **Web UI port** in the
+container settings, enter a free host port such as `9292`, click **Apply**,
+and open `http://<server-ip>:9292`. Leave the container port at 9191.
 
 Next: [First run and setup wizard](setup-wizard.md).
 

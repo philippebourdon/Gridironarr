@@ -197,7 +197,9 @@ the same value. Click the pencil icon next to <strong>Downloads</strong> and cha
 <p>The first start creates the database. Open <strong>Docker</strong> and wait until the
 Gridironarr icon shows <strong>started</strong>. With <strong>Advanced View</strong> on, the uptime
 reads <strong>(healthy)</strong> after a minute or two. Then click the icon and choose <strong>WebUI</strong>, or open
-<code>http://&lt;server-ip&gt;:9191</code>.</p>
+<code>http://&lt;server-ip&gt;:9191</code>. If that port is busy, edit <strong>Web UI port</strong> in the
+container settings, enter a free host port such as <code>9292</code>, click <strong>Apply</strong>,
+and open <code>http://&lt;server-ip&gt;:9292</code>. Leave the container port at 9191.</p>
 <p>Next: <a href="setup-wizard.html">First run and setup wizard</a>.</p>
 <h2 id="changing-a-mount-later">Changing a mount later</h2>
 <p>Open <strong>Docker → Gridironarr → Edit</strong>, change the path and choose <strong>Apply</strong>.
