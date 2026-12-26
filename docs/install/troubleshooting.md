@@ -89,7 +89,11 @@ permission error on `/config` means the app data folder is not writable by
 
 ## Getting help
 
+Sign in to NFLMeta Community to [report a Gridironarr issue in Ask NFLMeta](https://community.nflmeta.org/session/sso?return_path=%2Fc%2Ffeedback)
+or [request a feature](https://community.nflmeta.org/session/sso?return_path=%2Fc%2Ffeature-requests).
+Include **Gridironarr** in the title.
+
+For a bug report, include what you expected, what happened and how to reproduce it.
 Open **Settings → NFLMeta → Downloads and support**, choose **Refresh
-summary**, then **Download support summary**. The file contains no URLs, paths,
-API keys or logs. Review it, then attach it to a
-[GitHub issue](https://github.com/philippebourdon/Gridironarr/issues).
+summary**, then **Download support summary**. Review the summary before sharing
+details. Keep API keys, private URLs, personal information and raw logs out of community posts.
