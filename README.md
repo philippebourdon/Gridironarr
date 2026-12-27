@@ -5,7 +5,7 @@ NFLMeta schedules, game identities and artwork to organize games by season
 and week with Plex-compatible filenames.
 
 Install with the step-by-step [install guide](docs/install/README.md) for
-Linux x64 with Docker Compose or [Windows x64 Preview 6](docs/install/windows.md).
+Linux x64 with Docker Compose or [Windows x64](docs/install/windows.md).
 Unraid Community Apps is coming soon. A [manual Unraid setup](docs/install/unraid.md) is available now.
 A setup wizard connects NFLMeta, your
 library, SABnzbd or NZBGet, your Usenet indexers and Plex. See the

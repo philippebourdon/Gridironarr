@@ -26,7 +26,7 @@ DESCRIPTIONS = {
     'folders': 'Map downloads, configuration and NFL library folders for Gridironarr. Compare host paths and container paths before importing your first game.',
     'unraid': 'Add Gridironarr manually on Unraid. Configure the Docker image, web port, user permissions and shared paths for your NFL games.',
     'docker': 'Run Gridironarr with Docker Compose on Linux x64. Copy the Compose example and configure your volumes, permissions and web port.',
-    'windows': 'Download and verify the Gridironarr Windows x64 preview. Extract the portable ZIP, choose your port and start the setup wizard.',
+    'windows': 'Download and verify the Gridironarr Windows x64 build. Extract the portable ZIP, choose your port and start the setup wizard.',
     'download-clients': 'Connect SABnzbd or NZBGet to Gridironarr. Set up a dedicated category and make completed games accessible for import.',
     'setup-wizard': 'Walk through the Gridironarr setup wizard with screenshots. Connect your NFLMeta key, download client, indexer and library.',
     'after-setup': 'Follow teams and pick NFL games in Gridironarr. Learn how to search for a matchup and check that it reaches your library.',

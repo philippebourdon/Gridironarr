@@ -93,7 +93,7 @@ The result appears under **Finished downloads folder**.
 ![Finished downloads folder check: SABnzbd saves category gridironarr to /downloads/complete/gridironarr; the folder does not exist yet, SABnzbd creates it with the first download, and Gridironarr can reach it](images/07-setup-download-folder-ok.png)
 
 A green message means the paths line up. "The folder does not exist yet" is
-normal before the first download. Windows Preview 6 advances to indexers after a successful test and save. If you are still on this step, check for folder warnings before choosing **Next**.
+normal before the first download. On Windows, the wizard advances to indexers after a successful test and save. If you are still on this step, check for folder warnings before choosing **Next**.
 
 ### The folder is not visible
 

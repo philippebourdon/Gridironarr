@@ -59,21 +59,21 @@ input[type=checkbox]{margin-right:6px}
 </nav>
 <main><article>
 <h1 id="install-on-windows">Install on Windows</h1>
-<p>Windows x64 0.1.1 Preview 6 is a portable, unsigned build. It includes the .NET runtime. You do not need Docker or a separate .NET installation.</p>
-<p>The 0.1.1 update keeps your existing Preview 6 settings. Exit from the system tray and back up your profile before updating.</p>
+<p>Windows x64 0.1.1 is a portable, unsigned build. It includes the .NET runtime. You do not need Docker or a separate .NET installation.</p>
+<p>The 0.1.1 update keeps your existing settings. Exit from the system tray and back up your profile before updating.</p>
 <h2 id="download-and-verify">Download and verify</h2>
 <ol>
-<li><a href="https://github.com/philippebourdon/Gridironarr/releases/download/windows-v0.1.1-preview.6/Gridironarr-0.1.1-win-x64-preview6.zip">Download Gridironarr for Windows x64 (ZIP)</a> and the <a href="https://github.com/philippebourdon/Gridironarr/releases/download/windows-v0.1.1-preview.6/Gridironarr-0.1.1-win-x64-preview6.zip.sha256">SHA-256 checksum</a>.</li>
+<li><a href="https://github.com/philippebourdon/Gridironarr/releases/download/windows-v0.1.1/Gridironarr-0.1.1-win-x64.zip">Download Gridironarr for Windows x64 (ZIP)</a> and the <a href="https://github.com/philippebourdon/Gridironarr/releases/download/windows-v0.1.1/Gridironarr-0.1.1-win-x64.zip.sha256">SHA-256 checksum</a>.</li>
 <li>Open PowerShell in the download folder and run the command below. Compare the hash with the checksum file. If they differ, stop and download again. Windows may warn about the unsigned publisher. Only run software you trust.</li>
 </ol>
-<pre><code class="language-powershell">Get-FileHash .\Gridironarr-0.1.1-win-x64-preview6.zip -Algorithm SHA256
+<pre><code class="language-powershell">Get-FileHash .\Gridironarr-0.1.1-win-x64.zip -Algorithm SHA256
 </code></pre>
 <h2 id="start-gridironarr">Start Gridironarr</h2>
 <ol>
-<li>Exit any running preview from the system tray. Right-click the ZIP and choose <strong>Extract All</strong>. Use a new, empty folder.</li>
+<li>Exit Gridironarr from the system tray. Right-click the ZIP and choose <strong>Extract All</strong>. Use a new, empty folder.</li>
 <li>Open the extracted folder and double-click <strong>Start Gridironarr.cmd</strong>. Use this launcher each time.</li>
 <li>Choose a <strong>Web port</strong> and click <strong>Start Gridironarr</strong>. Keep 9191 if available or pick a free port. The launcher remembers it.</li>
-<li>If the browser does not open, use the address shown in the launcher on this PC. For example, port 9292 opens at <code>http://localhost:9292</code>. This preview listens only on this computer.</li>
+<li>If the browser does not open, use the address shown in the launcher on this PC. For example, port 9292 opens at <code>http://localhost:9292</code>. Gridironarr listens only on this computer.</li>
 <li>Create a local username and password of at least eight characters. This login is separate from NFLMeta. <a href="https://nflmeta.org/sign-up">Sign up for free</a> and copy <a href="https://nflmeta.org/account">your NFLMeta API key</a> for the wizard.</li>
 </ol>
 <h2 id="choose-your-folders">Choose your folders</h2>
@@ -98,7 +98,7 @@ input[type=checkbox]{margin-right:6px}
 </table>
 <p>Follow <a href="download-clients.html">download client setup</a> and the <a href="setup-wizard.html">setup wizard</a>. Use your Windows folders in place of the container paths in the screenshots. Test and save your download client, add your indexers and optionally connect <a href="plex.html">Plex</a>. Leave Gridironarr running in the tray to monitor games.</p>
 <h2 id="restart-back-up-or-remove">Restart, back up or remove</h2>
-<p>To change the port, exit from the tray and open the launcher again. Restarting Preview 6 keeps your settings. Earlier previews have separate profiles and their settings are not imported automatically.</p>
+<p>To change the port, exit from the tray and open the launcher again. Restarting Gridironarr keeps your settings. Earlier builds have separate profiles and their settings are not imported automatically.</p>
 <p>Exit before backing up the entire <code>%LOCALAPPDATA%\GridironarrPreview-6</code> folder. Keep this backup private because it contains credentials. Extract updates into a new folder and check the release notes for profile changes. To uninstall, exit and remove the extracted application folder. Keep the profile if you want to resume later. Leave your games in place.</p>
 <div class="pager"><a href="docker.html">← Install with Docker Compose</a><a href="download-clients.html">Set up the download client →</a></div>
 <p class="edit">Source: <a href="https://github.com/philippebourdon/Gridironarr/blob/gridironarr/docs/install/windows.md">docs/install/windows.md</a></p>
