@@ -54,7 +54,7 @@ input[type=checkbox]{margin-right:6px}
 <nav class="side">
 <a href="index.html"><img src="../assets/logo-white.png" alt="Gridironarr"></a>
 <p class="tag">Install guide</p>
-<ol><li><a href="index.html" class="on">Overview</a><div class="toc"><a href="#pages-in-this-guide">Pages in this guide</a><a href="#before-you-start">Before you start</a><a href="#manual-setup-on-unraid">Manual setup on Unraid</a><a href="#platform-information">Platform information</a><a href="#about-gridironarr">About Gridironarr</a></div></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html">Unraid (manual setup)</a></li><li><a href="docker.html">Install with Docker Compose</a></li><li><a href="windows.html">Install on Windows</a></li><li><a href="download-clients.html">Set up the download client</a></li><li><a href="setup-wizard.html">First run and setup wizard</a></li><li><a href="after-setup.html">After setup</a></li><li><a href="plex.html">Use NFLMeta for Plex</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
+<ol><li><a href="index.html" class="on">Overview</a><div class="toc"><a href="#pages-in-this-guide">Pages in this guide</a><a href="#before-you-start">Before you start</a><a href="#install-on-unraid">Install on Unraid</a><a href="#platform-information">Platform information</a><a href="#about-gridironarr">About Gridironarr</a></div></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html">Unraid</a></li><li><a href="docker.html">Install with Docker Compose</a></li><li><a href="windows.html">Install on Windows</a></li><li><a href="download-clients.html">Set up the download client</a></li><li><a href="setup-wizard.html">First run and setup wizard</a></li><li><a href="after-setup.html">After setup</a></li><li><a href="plex.html">Use NFLMeta for Plex</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
 
 </nav>
 <main><article>
@@ -63,8 +63,7 @@ input[type=checkbox]{margin-right:6px}
 weeks or single games. Gridironarr finds each game on your Usenet indexers,
 sends it to SABnzbd or NZBGet, then renames and moves the downloaded game file
 into your NFL library with NFLMeta's Plex-ready names.</p>
-<p>Choose Docker on Linux x64 or the portable Windows x64 build.
-Unraid Community Apps is coming soon. You can still set up the container manually on Unraid.
+<p>Choose <a href="unraid.html">Unraid Community Applications</a>, Docker on Linux x64 or the portable Windows x64 build.
 The guide covers folders, download clients and every setup screen.</p>
 <h2 id="pages-in-this-guide">Pages in this guide</h2>
 <ol>
@@ -72,7 +71,7 @@ The guide covers folders, download clients and every setup screen.</p>
 <li><a href="folders.html">How the folders fit together</a>: read this first, it prevents
     almost every import problem</li>
 <li>Choose your platform<ul>
-<li><a href="unraid.html">Unraid (manual setup)</a></li>
+<li><a href="unraid.html">Unraid</a></li>
 <li><a href="docker.html">Docker Compose on Linux x64</a></li>
 <li><a href="windows.html">Windows x64</a></li>
 </ul>
@@ -98,7 +97,7 @@ The guide covers folders, download clients and every setup screen.</p>
 </thead>
 <tbody>
 <tr>
-<td>Unraid 6.12+ (manual setup), Linux x64 with Docker Compose or Windows x64</td>
+<td>Unraid 6.12+, Linux x64 with Docker Compose or Windows x64</td>
 <td>The Windows build runs without Docker.</td>
 </tr>
 <tr>
@@ -135,13 +134,13 @@ matchups, scores and recaps.</p>
 </blockquote>
 <p>Gridironarr never downloads anything until you pick games. Setup can finish
 with nothing picked.</p>
-<h2 id="manual-setup-on-unraid">Manual setup on Unraid</h2>
+<h2 id="install-on-unraid">Install on Unraid</h2>
 <p>If you already run SABnzbd on Unraid with the downloads share mounted at
 <code>/downloads</code>:</p>
 <ol>
 <li>In SABnzbd, add a category named <code>gridironarr</code> with the folder
     <code>gridironarr</code> (Config → Categories).</li>
-<li>Follow the <a href="unraid.html#4-install-the-container">manual container instructions</a>. Set <strong>NFL library</strong> to
+<li>Open <strong>Apps</strong>, search for <strong>Gridironarr</strong> and choose <strong>Install</strong>. Follow the <a href="unraid.html#4-install-the-container">container instructions</a>. Set <strong>NFL library</strong> to
     your NFL folder and <strong>Downloads</strong> to the same share SABnzbd uses
     (<code>/mnt/user/downloads</code>).</li>
 <li>Open the web UI, create your account and follow the six setup steps.</li>

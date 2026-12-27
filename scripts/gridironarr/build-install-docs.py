@@ -22,9 +22,9 @@ SRC = ROOT / 'docs/install'
 OUT = SRC / 'html'
 
 DESCRIPTIONS = {
-    'index': 'Install Gridironarr for your NFL library. Choose Docker, manual Unraid setup or Windows and check your NFLMeta, indexer and download client requirements.',
+    'index': 'Install Gridironarr for your NFL library. Choose Docker, Unraid Community Applications or Windows and check your NFLMeta, indexer and download client requirements.',
     'folders': 'Map downloads, configuration and NFL library folders for Gridironarr. Compare host paths and container paths before importing your first game.',
-    'unraid': 'Add Gridironarr manually on Unraid. Configure the Docker image, web port, user permissions and shared paths for your NFL games.',
+    'unraid': 'Install Gridironarr from the Apps tab in Unraid. Configure the Docker image, web port, user permissions and shared paths for your NFL games.',
     'docker': 'Run Gridironarr with Docker Compose on Linux x64. Copy the Compose example and configure your volumes, permissions and web port.',
     'windows': 'Download and verify the Gridironarr Windows x64 build. Extract the portable ZIP, choose your port and start the setup wizard.',
     'download-clients': 'Connect SABnzbd or NZBGet to Gridironarr. Set up a dedicated category and make completed games accessible for import.',
@@ -63,7 +63,7 @@ def hosted_metadata(out, title):
 PAGES = [
     ('README.md', 'index.html', 'Overview'),
     ('folders.md', 'folders.html', 'How the folders fit together'),
-    ('unraid.md', 'unraid.html', 'Unraid (manual setup)'),
+    ('unraid.md', 'unraid.html', 'Unraid'),
     ('docker.md', 'docker.html', 'Install with Docker Compose'),
     ('windows.md', 'windows.html', 'Install on Windows'),
     ('download-clients.md', 'download-clients.html', 'Set up the download client'),
