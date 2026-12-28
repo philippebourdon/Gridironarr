@@ -129,12 +129,32 @@ namespace Sonarr.Api.V3.NflMeta
             }
         }
 
+        [HttpPost("setup-diagnostics")]
+        public IActionResult StartDiagnostics([FromBody] NflSetupConsent request)
+        {
+            if (request?.ShareSetupDiagnostics == true)
+            {
+                _ = NflSetupDiagnostics.Report(_appFolderInfo.AppDataFolder, "started");
+            }
+
+            return Ok(new { Accepted = request?.ShareSetupDiagnostics == true });
+        }
+
         [HttpPost("connection")]
         public IActionResult Connect([FromBody] NflMetaConnection request)
         {
+            void Report(string milestone)
+            {
+                if (request?.ShareSetupDiagnostics == true)
+                {
+                    _ = NflSetupDiagnostics.Report(_appFolderInfo.AppDataFolder, milestone);
+                }
+            }
+
             var path = Environment.GetEnvironmentVariable("GRIDIRONARR_API_KEY_FILE");
             if (string.IsNullOrWhiteSpace(path))
             {
+                Report("storage_failed");
                 return BadRequest(new { Message = "Live connection storage is not configured on this instance." });
             }
 
@@ -165,22 +185,27 @@ namespace Sonarr.Api.V3.NflMeta
             }
             catch (NflMetaConnectionException ex)
             {
+                Report("connection_failed");
                 return BadRequest(new { Message = ex.Message + " The previous connection was preserved." });
             }
             catch (InvalidDataException)
             {
+                Report("connection_failed");
                 return BadRequest(new { Message = "NFLMeta returned an invalid catalogue. Retry later. The previous connection was preserved." });
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
+                Report("storage_failed");
                 return BadRequest(new { Message = "Could not read or save the NFLMeta key. Check app data permissions and free space." });
             }
             catch (Exception)
             {
+                Report("connection_failed");
                 return BadRequest(new { Message = "Could not verify and save the NFLMeta catalogue. Check your API key and account access. The previous connection was preserved." });
             }
 
             NflMetaCatalogSource.Remember(apiKey.Trim(), catalog);
+            Report("connected");
             return Ok(new { Message = "NFLMeta key verified and saved. Confirm storage to sync seasons." });
         }
 
@@ -231,7 +256,12 @@ namespace Sonarr.Api.V3.NflMeta
         public int QualityProfileId { get; set; }
     }
 
-    public class NflMetaConnection
+    public class NflSetupConsent
+    {
+        public bool ShareSetupDiagnostics { get; set; }
+    }
+
+    public class NflMetaConnection : NflSetupConsent
     {
         public string ApiKey { get; set; }
     }

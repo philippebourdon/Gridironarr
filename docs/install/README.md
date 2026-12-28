@@ -36,7 +36,7 @@ The guide covers folders, download clients and every setup screen.
 | SABnzbd or NZBGet | Running in Docker on the same server is the usual setup. Torrent clients are not supported. |
 | At least one Newznab (Usenet) indexer | With its URL and API key. |
 | A Usenet provider | Configured in SABnzbd or NZBGet. |
-| A free NFLMeta API key | Create an account at [nflmeta.org/sign-up](https://nflmeta.org/sign-up), then copy the key from [your account page](https://nflmeta.org/account). |
+| A free NFLMeta API key | Create an account at [nflmeta.org/sign-up](https://nflmeta.org/sign-up), then copy the key from [your account page](https://nflmeta.org/customer-portal). |
 | Plex Media Server (optional) | With a TV library for NFL games. Gridironarr asks Plex to refresh after each import. Use [NFLMeta for Plex](plex.md) (server 1.43.0 or newer) as that library's agent. |
 | A folder for NFL games | An existing NFL folder, or an empty one if you are starting from scratch. |
 

@@ -38,13 +38,14 @@ image or package. See [backup and rollback](RECOVERY.md).
 ## Network connections
 
 The support summary is generated on the server and downloaded by your browser.
-Sharing is manual. This build disables upstream Sentry crash reporting and
+Sharing that summary is manual. This build disables upstream Sentry crash reporting and
 browser analytics. Local application logs can still contain private information.
 
 | Destination | Purpose and data |
 | --- | --- |
 | `plex.nflmeta.org` | A saved key authenticates catalogue requests. The app can also fetch artwork by its NFLMeta artwork identifier. |
 | `nflmeta.org` | The saved NFLMeta key authenticates paginated games and live scores requests. These count toward API usage. |
+| Optional setup diagnostics at `nflmeta.org` | Off by default. Opting in sends the platform and setup start immediately. While checked, tests can report a verified save, verification failure or storage failure. Each event is attempted once per app data folder, with local marker files and no retries. No key, account ID, device ID, error text or paths are included. Network infrastructure sees the source IP. The report table stores only daily counts by platform and event. |
 | Configured indexers | Searches can send team names, game dates and search filters. RSS and release downloads use the configured provider credentials. |
 | Configured download clients | The app submits selected releases, polls queues and reads completion details, including local paths. |
 | Optional integrations | Notifications, lists, proxies and other services receive the data required by their enabled features. Review each service before enabling it. |

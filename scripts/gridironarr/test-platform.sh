@@ -29,7 +29,7 @@ foreach (var (platform, host, expected) in new[] {
     var agent = (string)getAgent.Invoke(null, null);
     using var request = new HttpRequestMessage();
     request.Headers.UserAgent.ParseAdd(agent);
-    if (agent != "Gridironarr/0.1.1" + (label.Length == 0 ? "" : " (" + label + ")"))
+    if (agent != "Gridironarr/0.1.2" + (label.Length == 0 ? "" : " (" + label + ")"))
         throw new Exception("Unexpected platform token");
     Console.WriteLine("Passed " + agent);
 }

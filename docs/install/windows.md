@@ -1,16 +1,16 @@
 # Install on Windows
 
-Windows x64 0.1.1 is a portable, unsigned build. It includes the .NET runtime. You do not need Docker or a separate .NET installation.
+Windows x64 0.1.2 is a portable, unsigned build. It includes the .NET runtime. You do not need Docker or a separate .NET installation.
 
-The 0.1.1 update keeps your existing settings. Exit from the system tray and back up your profile before updating.
+The 0.1.2 update keeps your existing settings. Exit from the system tray and back up your profile before updating.
 
 ## Download and verify
 
-1. [Download Gridironarr for Windows x64 (ZIP)](https://github.com/philippebourdon/Gridironarr/releases/download/windows-v0.1.1/Gridironarr-0.1.1-win-x64.zip) and the [SHA-256 checksum](https://github.com/philippebourdon/Gridironarr/releases/download/windows-v0.1.1/Gridironarr-0.1.1-win-x64.zip.sha256).
+1. [Download Gridironarr for Windows x64 (ZIP)](https://github.com/philippebourdon/Gridironarr/releases/download/windows-v0.1.2/Gridironarr-0.1.2-win-x64.zip) and the [SHA-256 checksum](https://github.com/philippebourdon/Gridironarr/releases/download/windows-v0.1.2/Gridironarr-0.1.2-win-x64.zip.sha256).
 2. Open PowerShell in the download folder and run the command below. Compare the hash with the checksum file. If they differ, stop and download again. Windows may warn about the unsigned publisher. Only run software you trust.
 
 ```powershell
-Get-FileHash .\Gridironarr-0.1.1-win-x64.zip -Algorithm SHA256
+Get-FileHash .\Gridironarr-0.1.2-win-x64.zip -Algorithm SHA256
 ```
 
 ## Start Gridironarr
@@ -19,7 +19,7 @@ Get-FileHash .\Gridironarr-0.1.1-win-x64.zip -Algorithm SHA256
 2. Open the extracted folder and double-click **Start Gridironarr.cmd**. Use this launcher each time.
 3. Choose a **Web port** and click **Start Gridironarr**. Keep 9191 if available or pick a free port. The launcher remembers it.
 4. If the browser does not open, use the address shown in the launcher on this PC. For example, port 9292 opens at `http://localhost:9292`. Gridironarr listens only on this computer.
-5. Create a local username and password of at least eight characters. This login is separate from NFLMeta. [Sign up for free](https://nflmeta.org/sign-up) and copy [your NFLMeta API key](https://nflmeta.org/account) for the wizard.
+5. Create a local username and password of at least eight characters. This login is separate from NFLMeta. [Sign up for free](https://nflmeta.org/sign-up) and copy [your NFLMeta API key](https://nflmeta.org/customer-portal) for the wizard.
 
 ## Choose your folders
 

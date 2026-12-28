@@ -30,12 +30,16 @@ Gridironarr gets the NFL schedule, results and game names from NFLMeta.
 
 ![Setup step 1, Connect NFLMeta, with the NFLMeta API key field](images/02-setup-nflmeta.png)
 
-1. If you do not have a key yet, click the **i** next to the title. It links
-   to [the NFLMeta sign-up page](https://nflmeta.org/sign-up) and your
-   [account page](https://nflmeta.org/account), where the key appears after your
-   first verified sign-in.
+1. Choose [Create a free NFLMeta account](https://nflmeta.org/sign-up) if needed.
+   After verifying your sign-in, choose [Find my API key](https://nflmeta.org/customer-portal).
+   Older versions have links under the **i** button. Use the customer portal for the key.
 2. Paste the key into **NFLMeta API key**.
 3. Choose **Test and save**.
+
+If available, **Share optional setup diagnostics** starts unchecked. Turning it
+on reports the platform and setup start immediately. While checked, testing
+can report a verified save, a verification failure or a storage failure.
+Uncheck it to stop future reports. Setup works either way.
 
 ![The NFLMeta help panel with the sign-up and account page links](images/03-setup-nflmeta-help.png)
 

@@ -11,7 +11,7 @@ folder and are not part of app data.
 - **Automatic backups:** Gridironarr keeps scheduled backups under
   **System → Backup**. They include settings and the database, but not the
   NFLMeta key file. Keep your key in your password manager; you can copy it
-  again from [your NFLMeta account](https://nflmeta.org/account).
+  again from [your NFLMeta account](https://nflmeta.org/customer-portal).
 - **Full backup:** stop the container, copy the whole app data folder
   (including hidden files), start it again. On Unraid, the Appdata Backup
   plugin does this on a schedule.
