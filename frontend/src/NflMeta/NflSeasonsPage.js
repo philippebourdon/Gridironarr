@@ -4,6 +4,7 @@ import Link from 'Components/Link/Link';
 import PageContent from 'Components/Page/PageContent';
 import PageContentBody from 'Components/Page/PageContentBody';
 import createAjaxRequest from 'Utilities/createAjaxRequest';
+import NflRescanButton from './NflRescanButton';
 import { clientOn, indexerOn } from './NflSetupWizard';
 import NflTeamPicker from './NflTeamPicker';
 import styles from './NflBrowse.css';
@@ -306,6 +307,11 @@ function NflSeasonsPage() {
           >
             Select shown years
           </button>
+          <NflRescanButton
+            library={true}
+            disabled={isLoading || Boolean(renamePreview)}
+            onComplete={load}
+          />
           <button
             type="button"
             className={styles.button}

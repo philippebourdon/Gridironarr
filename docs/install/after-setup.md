@@ -14,6 +14,14 @@ that folder is not mounted.
 If Health shows a message, it usually names the fix. The most common ones are
 in [Troubleshooting](troubleshooting.md).
 
+## Rescan recordings
+
+After adding or removing recordings on disk, open **NFL Seasons** and choose
+**Rescan library** to check every season, regardless of the decade filter.
+To check just one year, open that season and choose **Rescan season**.
+The downloaded counts refresh when the scan finishes. A rescan checks local
+files without starting a release search or changing which games you monitor.
+
 ## Pick games
 
 Open **NFL Seasons**. Every published season has a card.

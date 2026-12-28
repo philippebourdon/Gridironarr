@@ -54,7 +54,7 @@ input[type=checkbox]{margin-right:6px}
 <nav class="side">
 <a href="index.html"><img src="../assets/logo-white.png" alt="Gridironarr"></a>
 <p class="tag">Install guide</p>
-<ol><li><a href="index.html">Overview</a></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html">Unraid</a></li><li><a href="docker.html">Install with Docker Compose</a></li><li><a href="windows.html">Install on Windows</a></li><li><a href="download-clients.html">Set up the download client</a></li><li><a href="setup-wizard.html">First run and setup wizard</a></li><li><a href="after-setup.html" class="on">After setup</a><div class="toc"><a href="#check-that-everything-is-healthy">Check that everything is healthy</a><a href="#pick-games">Pick games</a><a href="#search-for-a-release-yourself">Search for a release yourself</a><a href="#existing-games">Existing games</a><a href="#settings-worth-knowing">Settings worth knowing</a></div></li><li><a href="plex.html">Use NFLMeta for Plex</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
+<ol><li><a href="index.html">Overview</a></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html">Unraid</a></li><li><a href="docker.html">Install with Docker Compose</a></li><li><a href="windows.html">Install on Windows</a></li><li><a href="download-clients.html">Set up the download client</a></li><li><a href="setup-wizard.html">First run and setup wizard</a></li><li><a href="after-setup.html" class="on">After setup</a><div class="toc"><a href="#check-that-everything-is-healthy">Check that everything is healthy</a><a href="#rescan-recordings">Rescan recordings</a><a href="#pick-games">Pick games</a><a href="#search-for-a-release-yourself">Search for a release yourself</a><a href="#existing-games">Existing games</a><a href="#settings-worth-knowing">Settings worth knowing</a></div></li><li><a href="plex.html">Use NFLMeta for Plex</a></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
 
 </nav>
 <main><article>
@@ -68,6 +68,12 @@ with your configuration</strong>.</p>
 that folder is not mounted.</p>
 <p>If Health shows a message, it usually names the fix. The most common ones are
 in <a href="troubleshooting.html">Troubleshooting</a>.</p>
+<h2 id="rescan-recordings">Rescan recordings</h2>
+<p>After adding or removing recordings on disk, open <strong>NFL Seasons</strong> and choose
+<strong>Rescan library</strong> to check every season, regardless of the decade filter.
+To check just one year, open that season and choose <strong>Rescan season</strong>.
+The downloaded counts refresh when the scan finishes. A rescan checks local
+files without starting a release search or changing which games you monitor.</p>
 <h2 id="pick-games">Pick games</h2>
 <p>Open <strong>NFL Seasons</strong>. Every published season has a card.</p>
 <figure><img loading="lazy" alt="NFL Seasons page with a setup-complete notice, decade filters, Rename all and a card for each season" src="../images/12-nfl-seasons.png" /><figcaption>NFL Seasons page with a setup-complete notice, decade filters, Rename all and a card for each season</figcaption></figure>
