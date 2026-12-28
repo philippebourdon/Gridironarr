@@ -122,7 +122,7 @@ before the project describes the full cross-platform matrix as released.
 
 ## Unraid Community Applications
 
-The Community Applications listing is pending publication. The public template
+The Community Applications listing is live. The public template
 was submitted from the
 repository [philippebourdon/PBLabs](https://github.com/philippebourdon/PBLabs)
 (branch `main`). `distribution/unraid-ca/` in
