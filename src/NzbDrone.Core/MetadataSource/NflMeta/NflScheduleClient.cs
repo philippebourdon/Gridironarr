@@ -23,19 +23,19 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
         {
             if (OperatingSystem.IsWindows())
             {
-                return "Gridironarr/0.1.2 (Windows)";
+                return "Gridironarr/0.1.3 (Windows)";
             }
 
             var platform = Environment.GetEnvironmentVariable("GRIDIRONARR_PLATFORM");
             if (string.Equals(platform, "unraid", StringComparison.OrdinalIgnoreCase) ||
                 string.Equals(Environment.GetEnvironmentVariable("HOST_OS"), "Unraid", StringComparison.OrdinalIgnoreCase))
             {
-                return "Gridironarr/0.1.2 (Unraid)";
+                return "Gridironarr/0.1.3 (Unraid)";
             }
 
             return string.Equals(platform, "docker", StringComparison.OrdinalIgnoreCase)
-                ? "Gridironarr/0.1.2 (Docker)"
-                : "Gridironarr/0.1.2";
+                ? "Gridironarr/0.1.3 (Docker)"
+                : "Gridironarr/0.1.3";
         }
 
         public static string ReadKey()

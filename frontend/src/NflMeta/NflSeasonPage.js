@@ -5,6 +5,7 @@ import PageContent from 'Components/Page/PageContent';
 import PageContentBody from 'Components/Page/PageContentBody';
 import createAjaxRequest from 'Utilities/createAjaxRequest';
 import NflGameSearchModal from './NflGameSearchModal';
+import NflRescanButton from './NflRescanButton';
 import styles from './NflBrowse.css';
 
 function request(url, method = 'GET', data) {
@@ -104,6 +105,13 @@ function NflSeasonPage({ match }) {
       <PageContentBody>
         <div className={styles.toolbar}>
           <Link to="/">← All seasons</Link>
+          {season && season.year === year ? (
+            <NflRescanButton
+              key={year}
+              seriesId={season.seriesId}
+              onComplete={load}
+            />
+          ) : null}
           {season ? <Link to={`/series/${season.titleSlug}`}>Files and history</Link> : null}
         </div>
 
