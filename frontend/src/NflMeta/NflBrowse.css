@@ -498,3 +498,35 @@
   font-size: 12px;
   word-break: break-all;
 }
+
+.accountLinks {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 16px 0;
+}
+
+.accountLinks .signup {
+  padding: 10px 16px;
+  border-radius: 5px;
+  background: #146345;
+  color: #fff;
+  font-weight: bold;
+}
+
+.accountLinks .signup:hover,
+.accountLinks .signup:focus {
+  background: #104e37;
+  color: #fff;
+}
+
+.diagnostics {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  margin: 16px 0;
+  color: var(--helpTextColor);
+  font-weight: normal;
+  line-height: 1.5;
+}

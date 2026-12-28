@@ -29,7 +29,7 @@ Scores and recaps are included, so expect spoilers.
   Older servers do not have custom metadata providers.
 - **Plex Web, signed in as the server owner.**
 - **Your NFLMeta API key**, the same one Gridironarr uses. Copy it from
-  [your NFLMeta account page](https://nflmeta.org/account).
+  [your NFLMeta account page](https://nflmeta.org/customer-portal).
 
 Nothing extra runs on your server. There is no NFLMeta container, no Plex
 password or token to share and no port to open. NFLMeta does not browse your

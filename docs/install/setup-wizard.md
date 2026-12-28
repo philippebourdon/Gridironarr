@@ -1,6 +1,8 @@
 # First run and setup wizard
 
-Open Gridironarr in your browser at `http://<server-ip>:9191` (or the host
+**Windows x64** — See [the Windows guide](windows.md) for local paths, launcher settings and backups. Container paths below apply to Docker and Unraid.
+
+On Windows, use the localhost address shown in the launcher. On Docker or Unraid, open Gridironarr in your browser at `http://<server-ip>:9191` (or the host
 port you chose).
 
 ## Create your account
@@ -28,12 +30,16 @@ Gridironarr gets the NFL schedule, results and game names from NFLMeta.
 
 ![Setup step 1, Connect NFLMeta, with the NFLMeta API key field](images/02-setup-nflmeta.png)
 
-1. If you do not have a key yet, click the **i** next to the title. It links
-   to [the NFLMeta sign-up page](https://nflmeta.org/sign-up) and your
-   [account page](https://nflmeta.org/account), where the key appears after your
-   first verified sign-in.
+1. Choose [Create a free NFLMeta account](https://nflmeta.org/sign-up) if needed.
+   After verifying your sign-in, choose [Find my API key](https://nflmeta.org/customer-portal).
+   Older versions have links under the **i** button. Use the customer portal for the key.
 2. Paste the key into **NFLMeta API key**.
 3. Choose **Test and save**.
+
+If available, **Share optional setup diagnostics** starts unchecked. Turning it
+on reports the platform and setup start immediately. While checked, testing
+can report a verified save, a verification failure or a storage failure.
+Uncheck it to stop future reports. Setup works either way.
 
 ![The NFLMeta help panel with the sign-up and account page links](images/03-setup-nflmeta-help.png)
 
@@ -42,22 +48,22 @@ again. To replace it, paste a new key here.
 
 ## 2. Library
 
-Choose the folder for your NFL recordings. This is `/library`, the folder you
-mapped when installing the container.
+Choose the folder for your NFL games. The screenshot shows Docker.
 
 ![Library folder picker listing the folders mounted into the container, /downloads/ and /library/](images/04-setup-library-mounts.png)
 
-1. Click **Library folder**. The list shows only folders mounted into the
-   container. Choose `/library`.
+1. Click **Library folder**.
+   - **Windows** — Choose a writable folder for games such as `D:\NFL`.
+   - **Docker and Unraid** — Choose `/library` from the mounted folders.
 2. Check the message under the field:
-   - **Found N recordings in N NFL season folders**: your existing games
+   - **Games found in NFL season folders**: your existing games
      will show as downloaded after the sync. Files with other names are
-     counted separately; see [Existing recordings](after-setup.md#existing-recordings).
+     counted separately; see [Existing games](after-setup.md#existing-games).
    - **This folder is empty**: fine if you are starting from scratch. If you
-     expected recordings, the wrong server folder is mapped. Fix the
-     **NFL library** path in the container settings and reopen this step.
+     expected games, check your Windows folder selection or correct the
+     **NFL library** mapping in the container settings and reopen this step.
    - A folder inside the container itself, a missing folder or a read-only
-     folder is refused, so recordings cannot be lost on the next update.
+     folder is refused, so games cannot be lost on the next update.
 3. Leave **Quality** at **Any** unless you want to restrict resolutions.
 4. Choose **Confirm and sync seasons**.
 
@@ -91,9 +97,7 @@ The result appears under **Finished downloads folder**.
 ![Finished downloads folder check: SABnzbd saves category gridironarr to /downloads/complete/gridironarr; the folder does not exist yet, SABnzbd creates it with the first download, and Gridironarr can reach it](images/07-setup-download-folder-ok.png)
 
 A green message means the paths line up. "The folder does not exist yet" is
-normal before the first download. In Windows Preview 6, setup opens **Indexers**
-automatically once all enabled download clients have usable folders. You can
-return to **Download client** to review or change settings.
+normal before the first download. On Windows, the wizard advances to indexers after a successful test and save. If you are still on this step, check for folder warnings before choosing **Next**.
 
 ### The folder is not visible
 
@@ -110,7 +114,7 @@ Gridironarr's `/downloads/gridironarr`.
 1. Check that the suggestion is the same folder on your server, or type the
    right path.
 2. Choose **Use this folder**. Gridironarr saves a remote path mapping and
-   checks again. When the check succeeds, setup opens **Indexers**.
+   checks again.
 
 ![Finished downloads folder check after mapping: /downloads/complete/gridironarr/ is /downloads/gridironarr/ in Gridironarr, and Gridironarr can read it](images/08b-setup-download-folder-mapped.png)
 

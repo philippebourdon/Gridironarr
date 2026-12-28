@@ -59,7 +59,8 @@ input[type=checkbox]{margin-right:6px}
 </nav>
 <main><article>
 <h1 id="first-run-and-setup-wizard">First run and setup wizard</h1>
-<p>Open Gridironarr in your browser at <code>http://&lt;server-ip&gt;:9191</code> (or the host
+<p><strong>Windows x64</strong> — See <a href="windows.md">the Windows guide</a> for local paths, launcher settings and backups. Container paths below apply to Docker and Unraid.</p>
+<p>On Windows, use the localhost address shown in the launcher. On Docker or Unraid, open Gridironarr in your browser at <code>http://&lt;server-ip&gt;:9191</code> (or the host
 port you chose).</p>
 <h2 id="create-your-account">Create your account</h2>
 <p>On the first visit, Gridironarr asks you to create the account you will sign
@@ -80,32 +81,37 @@ in the menu at any time.</p>
 <p>Gridironarr gets the NFL schedule, results and game names from NFLMeta.</p>
 <figure><img loading="lazy" alt="Setup step 1, Connect NFLMeta, with the NFLMeta API key field" src="../images/02-setup-nflmeta.png" /><figcaption>Setup step 1, Connect NFLMeta, with the NFLMeta API key field</figcaption></figure>
 <ol>
-<li>If you do not have a key yet, click the <strong>i</strong> next to the title. It links
-    to <a href="https://nflmeta.org/sign-up">the NFLMeta sign-up page</a> and your
-    <a href="https://nflmeta.org/account">account page</a>, where the key appears after your
-    first verified sign-in.</li>
+<li>Choose <a href="https://nflmeta.org/sign-up">Create a free NFLMeta account</a> if needed.
+    After verifying your sign-in, choose <a href="https://nflmeta.org/customer-portal">Find my API key</a>.
+    Older versions have links under the <strong>i</strong> button. Use the customer portal for the key.</li>
 <li>Paste the key into <strong>NFLMeta API key</strong>.</li>
 <li>Choose <strong>Test and save</strong>.</li>
 </ol>
+<p>If available, <strong>Share optional setup diagnostics</strong> starts unchecked. Turning it
+on reports the platform and setup start immediately. While checked, testing
+can report a verified save, a verification failure or a storage failure.
+Uncheck it to stop future reports. Setup works either way.</p>
 <figure><img loading="lazy" alt="The NFLMeta help panel with the sign-up and account page links" src="../images/03-setup-nflmeta-help.png" /><figcaption>The NFLMeta help panel with the sign-up and account page links</figcaption></figure>
 <p>The key is stored in app data (<code>/config/nflmeta-api-key</code>) and never shown
 again. To replace it, paste a new key here.</p>
 <h2 id="2-library">2. Library</h2>
-<p>Choose the folder for your NFL recordings. This is <code>/library</code>, the folder you
-mapped when installing the container.</p>
+<p>Choose the folder for your NFL games. The screenshot shows Docker.</p>
 <figure><img loading="lazy" alt="Library folder picker listing the folders mounted into the container, /downloads/ and /library/" src="../images/04-setup-library-mounts.png" /><figcaption>Library folder picker listing the folders mounted into the container, /downloads/ and /library/</figcaption></figure>
 <ol>
-<li>Click <strong>Library folder</strong>. The list shows only folders mounted into the
-    container. Choose <code>/library</code>.</li>
+<li>Click <strong>Library folder</strong>.<ul>
+<li><strong>Windows</strong> — Choose a writable folder for games such as <code>D:\NFL</code>.</li>
+<li><strong>Docker and Unraid</strong> — Choose <code>/library</code> from the mounted folders.</li>
+</ul>
+</li>
 <li>Check the message under the field:<ul>
-<li><strong>Found N recordings in N NFL season folders</strong>: your existing games
+<li><strong>Games found in NFL season folders</strong>: your existing games
  will show as downloaded after the sync. Files with other names are
- counted separately; see <a href="after-setup.html#existing-recordings">Existing recordings</a>.</li>
+ counted separately; see <a href="after-setup.html#existing-games">Existing games</a>.</li>
 <li><strong>This folder is empty</strong>: fine if you are starting from scratch. If you
- expected recordings, the wrong server folder is mapped. Fix the
- <strong>NFL library</strong> path in the container settings and reopen this step.</li>
+ expected games, check your Windows folder selection or correct the
+ <strong>NFL library</strong> mapping in the container settings and reopen this step.</li>
 <li>A folder inside the container itself, a missing folder or a read-only
- folder is refused, so recordings cannot be lost on the next update.</li>
+ folder is refused, so games cannot be lost on the next update.</li>
 </ul>
 </li>
 <li>Leave <strong>Quality</strong> at <strong>Any</strong> unless you want to restrict resolutions.</li>
@@ -161,9 +167,7 @@ The result appears under <strong>Finished downloads folder</strong>.</p>
 <h3 id="the-folder-is-reachable">The folder is reachable</h3>
 <figure><img loading="lazy" alt="Finished downloads folder check: SABnzbd saves category gridironarr to /downloads/complete/gridironarr; the folder does not exist yet, SABnzbd creates it with the first download, and Gridironarr can reach it" src="../images/07-setup-download-folder-ok.png" /><figcaption>Finished downloads folder check: SABnzbd saves category gridironarr to /downloads/complete/gridironarr; the folder does not exist yet, SABnzbd creates it with the first download, and Gridironarr can reach it</figcaption></figure>
 <p>A green message means the paths line up. "The folder does not exist yet" is
-normal before the first download. In Windows Preview 6, setup opens <strong>Indexers</strong>
-automatically once all enabled download clients have usable folders. You can
-return to <strong>Download client</strong> to review or change settings.</p>
+normal before the first download. On Windows, the wizard advances to indexers after a successful test and save. If you are still on this step, check for folder warnings before choosing <strong>Next</strong>.</p>
 <h3 id="the-folder-is-not-visible">The folder is not visible</h3>
 <p>If the client and Gridironarr see the folder under different paths, the step
 shows an orange message and stays unfinished:</p>
@@ -176,7 +180,7 @@ Gridironarr's <code>/downloads/gridironarr</code>.</p>
 <li>Check that the suggestion is the same folder on your server, or type the
     right path.</li>
 <li>Choose <strong>Use this folder</strong>. Gridironarr saves a remote path mapping and
-    checks again. When the check succeeds, setup opens <strong>Indexers</strong>.</li>
+    checks again.</li>
 </ol>
 <figure><img loading="lazy" alt="Finished downloads folder check after mapping: /downloads/complete/gridironarr/ is /downloads/gridironarr/ in Gridironarr, and Gridironarr can read it" src="../images/08b-setup-download-folder-mapped.png" /><figcaption>Finished downloads folder check after mapping: /downloads/complete/gridironarr/ is /downloads/gridironarr/ in Gridironarr, and Gridironarr can read it</figcaption></figure>
 <p>If there is no suggestion, the folder is not mounted into Gridironarr at all.

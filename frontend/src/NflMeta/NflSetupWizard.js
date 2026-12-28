@@ -708,6 +708,7 @@ function NflSetupWizard() {
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState(null);
 
+  const [shareSetupDiagnostics, setShareSetupDiagnostics] = useState(false);
   const [apiKey, setApiKey] = useState('');
   const [libraryPath, setLibraryPath] = useState('');
   const [libraryCheck, setLibraryCheck] = useState(null);
@@ -841,7 +842,7 @@ function NflSetupWizard() {
   const requiredDone = complete.slice(0, 4).every(Boolean);
   const monitoredGames = state.seasons.reduce((sum, season) => sum + season.monitoredGames, 0);
 
-  const saveKey = () => run(() => request('/nflmeta/connection', 'POST', { apiKey }), 'NFLMeta key verified and saved.');
+  const saveKey = () => run(() => request('/nflmeta/connection', 'POST', { apiKey, shareSetupDiagnostics }), 'NFLMeta key verified and saved.');
 
   const saveLibrary = () => run(() => {
     const existing = state.roots.find((r) => folderKey(r.path, windows) === folderKey(libraryPath.trim(), windows));
@@ -940,17 +941,31 @@ function NflSetupWizard() {
                     rel="noopener noreferrer"
                   >Create a free NFLMeta account</a>.
                   Your key is created after your first verified sign-in. Copy it from your{' '}
-                  <a href="https://nflmeta.org/account" target="_blank"
+                  <a href="https://nflmeta.org/customer-portal" target="_blank"
                     rel="noopener noreferrer"
-                  >NFLMeta account page</a> and paste it here.{' '}
+                  >NFLMeta customer portal</a> and paste it here.{' '}
                   <a href="https://nflmeta.org/gridironarr/docs" target="_blank"
                     rel="noopener noreferrer"
                   >How Gridironarr uses NFLMeta</a>
                 </InfoButton>
               </div>
               <p className={styles.meta}>
-                {state.status.hasApiKey ? state.status.message : 'Gridironarr gets the NFL schedule and game names from NFLMeta. Paste the API key from your NFLMeta account.'}
+                {state.status.hasApiKey ? state.status.message : 'Sign in to NFLMeta, then copy your API key from the customer portal for schedules and game names.'}
               </p>
+              {!state.status.connected && (
+                <div className={styles.accountLinks}>
+                  <a className={styles.signup} href="https://nflmeta.org/sign-up"
+                    target="_blank" rel="noopener noreferrer"
+                  >
+                    Create a free NFLMeta account
+                  </a>
+                  <a href="https://nflmeta.org/customer-portal" target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Find my API key ↗
+                  </a>
+                </div>
+              )}
               <TextInput
                 label="NFLMeta API key"
                 secret={true}
@@ -958,6 +973,24 @@ function NflSetupWizard() {
                 placeholder={state.status.hasApiKey ? 'Saved. Enter a new key to replace it.' : 'Paste your NFLMeta API key'}
                 onChange={setApiKey}
               />
+              <label className={styles.diagnostics}>
+                <input
+                  type="checkbox"
+                  checked={shareSetupDiagnostics}
+                  onChange={(event) => {
+                    const enabled = event.target.checked;
+                    setShareSetupDiagnostics(enabled);
+                    if (enabled) {
+                      Promise.resolve(request('/nflmeta/setup-diagnostics', 'POST', { shareSetupDiagnostics: true })).catch(() => {});
+                    }
+                  }}
+                />
+                <span>
+                  Share optional setup diagnostics with NFLMeta during this visit.
+                  Report your platform and setup start now, then test results while checked.
+                  Once per milestone. No keys, account details or file paths.
+                </span>
+              </label>
               <Actions
                 busy={busy}
                 canSave={Boolean(apiKey.trim() || state.status.hasApiKey)}
