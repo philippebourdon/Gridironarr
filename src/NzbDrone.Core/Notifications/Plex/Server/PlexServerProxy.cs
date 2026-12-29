@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using Newtonsoft.Json.Linq;
 using NLog;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Extensions;
@@ -13,6 +14,7 @@ namespace NzbDrone.Core.Notifications.Plex.Server
 {
     public interface IPlexServerProxy
     {
+        bool RefreshNflGame(PlexServerSettings settings, int section, string game);
         List<PlexSection> GetTvSections(PlexServerSettings settings);
         string Version(PlexServerSettings settings);
         void Update(int sectionId, string path, PlexServerSettings settings);
@@ -58,6 +60,37 @@ namespace NzbDrone.Core.Notifications.Plex.Server
                        .Sections
                        .Where(d => d.Type == "show")
                        .ToList();
+        }
+
+        public static long? MatchGame(string json, string game)
+        {
+            var expected = "tv.plex.agents.custom.clearoak.nflmeta://episode/" + game;
+            var rows = JObject.Parse(json)["MediaContainer"]?["Metadata"] as JArray;
+            var matches = rows?.Where(r => (string)r["type"] == "episode" &&
+                ((string)r["guid"] == expected || (r["Guid"] as JArray)?.Any(g => (string)g["id"] == expected) == true)).ToList();
+            if (matches?.Count == 1 && long.TryParse((string)matches[0]["ratingKey"], out var id) && id > 0)
+            {
+                return id;
+            }
+
+            return null;
+        }
+
+        public bool RefreshNflGame(PlexServerSettings settings, int section, string game)
+        {
+            var lookup = BuildRequest($"library/sections/{section}/all", HttpMethod.Get, settings)
+                .AddQueryParam("type", 4)
+                .AddQueryParam("includeGuids", 1)
+                .AddQueryParam("guid", "tv.plex.agents.custom.clearoak.nflmeta://episode/" + game)
+                .AddQueryParam("X-Plex-Container-Size", 2);
+            var id = MatchGame(ProcessRequest(lookup), game);
+            if (id == null)
+            {
+                return false;
+            }
+
+            ProcessRequest(BuildRequest($"library/metadata/{id}/refresh", HttpMethod.Put, settings));
+            return true;
         }
 
         public void Update(int sectionId, string path, PlexServerSettings settings)

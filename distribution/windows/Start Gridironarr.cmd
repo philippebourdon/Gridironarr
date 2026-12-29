@@ -1,7 +1,7 @@
 @echo off
 setlocal DisableDelayedExpansion
 cd /d "%~dp0"
-set "GRIDIRONARR_REVISION=windows-v0.1.3"
+set "GRIDIRONARR_REVISION=windows-v0.1.4"
 set "Sonarr__Server__BindAddress=localhost"
 set "Sonarr__Log__AnalyticsEnabled=false"
 set "Sonarr__Auth__Method=Forms"
@@ -15,12 +15,12 @@ set "GRIDIRONARR_API_KEY_FILE=%GRIDIRONARR_DATA%\nflmeta-api-key"
 
 if not exist "%GRIDIRONARR_DATA%" mkdir "%GRIDIRONARR_DATA%"
 
-echo Starting Gridironarr 0.1.3...
+echo Starting Gridironarr 0.1.4...
 echo Your settings are stored in:
 echo "%GRIDIRONARR_DATA%"
 echo.
 echo Choose your web port in the Gridironarr window.
 
-start "Gridironarr 0.1.3" "%~dp0Gridironarr.exe" /data="%GRIDIRONARR_DATA%"
+start "Gridironarr 0.1.4" "%~dp0Gridironarr.exe" /data="%GRIDIRONARR_DATA%"
 
 endlocal
