@@ -1,16 +1,16 @@
 # Install on Windows
 
-Windows x64 0.1.3 is a portable, unsigned build. It includes the .NET runtime. You do not need Docker or a separate .NET installation.
+Windows x64 0.1.4 is a portable, unsigned build. It includes the .NET runtime. You do not need Docker or a separate .NET installation.
 
-The 0.1.3 update keeps your existing settings. Exit from the system tray and back up your profile before updating.
+The 0.1.4 update keeps your existing settings. Exit from the system tray and back up your profile before updating.
 
 ## Download and verify
 
-1. [Download Gridironarr for Windows x64 (ZIP)](https://github.com/philippebourdon/Gridironarr/releases/download/windows-v0.1.3/Gridironarr-0.1.3-win-x64.zip) and the [SHA-256 checksum](https://github.com/philippebourdon/Gridironarr/releases/download/windows-v0.1.3/Gridironarr-0.1.3-win-x64.zip.sha256).
+1. [Download Gridironarr for Windows x64 (ZIP)](https://github.com/philippebourdon/Gridironarr/releases/download/windows-v0.1.4/Gridironarr-0.1.4-win-x64.zip) and the [SHA-256 checksum](https://github.com/philippebourdon/Gridironarr/releases/download/windows-v0.1.4/Gridironarr-0.1.4-win-x64.zip.sha256).
 2. Open PowerShell in the download folder and run the command below. Compare the hash with the checksum file. If they differ, stop and download again. Windows may warn about the unsigned publisher. Only run software you trust.
 
 ```powershell
-Get-FileHash .\Gridironarr-0.1.3-win-x64.zip -Algorithm SHA256
+Get-FileHash .\Gridironarr-0.1.4-win-x64.zip -Algorithm SHA256
 ```
 
 ## Start Gridironarr

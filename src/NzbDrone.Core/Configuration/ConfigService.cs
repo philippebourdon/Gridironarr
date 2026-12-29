@@ -80,6 +80,12 @@ namespace NzbDrone.Core.Configuration
             return _repository.Get(key.ToLower()) != null;
         }
 
+        public string NflSpoilerRefreshState
+        {
+            get { return GetValue("NflSpoilerRefreshState", "{}"); }
+            set { SetValue("NflSpoilerRefreshState", value); }
+        }
+
         public string NflLibrary
         {
             get { return GetValue("NflLibrary"); }

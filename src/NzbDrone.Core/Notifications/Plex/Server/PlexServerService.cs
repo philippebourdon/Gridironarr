@@ -22,6 +22,8 @@ namespace NzbDrone.Core.Notifications.Plex.Server
         void UpdateLibrary(Series series, PlexServerSettings settings);
         void UpdateLibrary(IEnumerable<Series> series, PlexServerSettings settings);
         ValidationFailure Test(PlexServerSettings settings);
+        int NflSection(PlexServerSettings settings);
+        bool RefreshNflGame(PlexServerSettings settings, int section, string game);
         PlexNflLibraryCheck CheckNflLibrary(PlexServerSettings settings);
     }
 
@@ -177,6 +179,18 @@ namespace NzbDrone.Core.Notifications.Plex.Server
 
         // Which Plex TV library holds the NFL library root, as Plex sees it? In
         // Docker the two apps usually mount the same folder at different paths.
+        public int NflSection(PlexServerSettings settings)
+        {
+            var mapped = MapRoot(NflLibrary.Load(_configService).Root, settings).FullPath;
+            var matches = GetSections(settings).Where(s => s.Locations.Any(l => l.Path.PathEquals(mapped))).ToList();
+            return matches.Count == 1 ? matches[0].Id : 0;
+        }
+
+        public bool RefreshNflGame(PlexServerSettings settings, int section, string game)
+        {
+            return _plexServerProxy.RefreshNflGame(settings, section, game);
+        }
+
         public PlexNflLibraryCheck CheckNflLibrary(PlexServerSettings settings)
         {
             var root = NflLibrary.Load(_configService)?.Root;

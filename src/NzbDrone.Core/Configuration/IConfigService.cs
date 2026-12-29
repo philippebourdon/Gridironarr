@@ -14,6 +14,7 @@ namespace NzbDrone.Core.Configuration
 
         bool IsDefined(string key);
 
+        string NflSpoilerRefreshState { get; set; }
         string NflLibrary { get; set; }
 
         // Download Client

@@ -16,10 +16,12 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
     public class RefreshNflScheduleService : IExecute<RefreshNflScheduleCommand>
     {
         private readonly ISeriesService _series;
+        private readonly INflSpoilerRefresh _spoilers;
         private readonly IEpisodeRepository _episodes;
 
-        public RefreshNflScheduleService(ISeriesService series, IEpisodeRepository episodes)
+        public RefreshNflScheduleService(ISeriesService series, IEpisodeRepository episodes, INflSpoilerRefresh spoilers)
         {
+            _spoilers = spoilers;
             _series = series;
             _episodes = episodes;
         }
@@ -27,13 +29,14 @@ namespace NzbDrone.Core.MetadataSource.NflMeta
         public void Execute(RefreshNflScheduleCommand message)
         {
             var now = DateTime.UtcNow;
-            if (message.Trigger != CommandTrigger.Manual && !NflSeasonDiscovery.InSeason(now))
+            var key = NflScheduleClient.ReadKey();
+            if (key == null)
             {
                 return;
             }
 
-            var key = NflScheduleClient.ReadKey();
-            if (key == null)
+            _spoilers.Run(key);
+            if (message.Trigger != CommandTrigger.Manual && !NflSeasonDiscovery.InSeason(now))
             {
                 return;
             }
