@@ -4,6 +4,17 @@ cd "$(dirname "$0")/../.."
 # Run build.sh first. Package only build outputs.
 test -x _output/net10.0/linux-x64/Sonarr
 test -f _output/UI/index.html
+# Backend-only builds can leave a previous UI or a test assembly in _output.
+for label in "Rescan library" "Rescan season"; do
+    if ! grep -Fq -- "$label" _output/UI/*.js; then
+        echo "Stale UI: missing $label. Rebuild the frontend before packaging." >&2
+        exit 1
+    fi
+done
+if ! grep -aFq NflSpoilerRefresh _output/net10.0/linux-x64/Sonarr.Core.dll; then
+    echo "Missing Plex refresh support. Rebuild the backend before packaging." >&2
+    exit 1
+fi
 if [[ -e _output/net10.0/linux-x64/SixLabors.ImageSharp.dll ]]; then
     echo "Stale ImageSharp DLL in backend output. Rebuild in a clean directory before packaging." >&2
     exit 1
