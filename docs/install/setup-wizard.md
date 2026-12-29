@@ -194,7 +194,7 @@ Gridironarr saves the path translation.
 If you have no NFL library in Plex yet, create a TV library for the NFL folder
 in Plex first, then reopen this step.
 
-For posters, matchups, scores and recaps in Plex, set that library's agent to
+For posters, matchups and full, spoiler-free or timed summaries in Plex, set that library's agent to
 NFLMeta for Plex. It uses your NFLMeta key; see
 [Use NFLMeta for Plex](plex.md).
 

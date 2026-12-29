@@ -2,9 +2,9 @@
 
 For automatic library refreshes after imports, see [Find your Plex token on any server](setup-wizard.md#find-your-plex-token-on-any-server). The metadata agent below uses your NFLMeta API key.
 
-Gridironarr records and files your games. **NFLMeta for Plex** makes them look
+Gridironarr organizes your game files. **NFLMeta for Plex** makes them look
 like football inside Plex: season posters, week and playoff artwork, matchup
-titles, final scores, game recaps, and player and coach details. Use the two
+titles, optional scores and recaps, and player and coach details. Use the two
 together. Gridironarr already names every game the way NFLMeta for Plex
 expects, so games match without any renaming on your part.
 
@@ -17,10 +17,49 @@ uses the same API key you enter in Gridironarr. See screenshots and details at
 | --- | --- | --- |
 | Show and seasons | Plain folder names | One NFL collection, with a poster for each season |
 | Episodes | Filenames | Matchups such as "Tennessee Titans at Pittsburgh Steelers" |
-| Details | None | Final score, game recap, players and coaches |
+| Details | None | Players, coaches and your choice of game summary |
 | Artwork | Generic or missing | Season, week, game, playoff and Super Bowl artwork |
 
-Scores and recaps are included, so expect spoilers.
+## Choose when to see the result
+
+Already connected? Open [My Plex preferences](https://nflmeta.org/plex/preferences).
+Choose a style, enter the same NFLMeta API key you used for setup and select
+**Save summary style**. Keep your current provider URL. Everyone who uses
+this library sees the same summaries and game artwork.
+
+| Style | What appears in Plex |
+| --- | --- |
+| **Full recap** (default) | The winner, final score and game recap when available. |
+| **Spoiler-free** | The matchup, date, week or playoff round, stadium and network when available. Game artwork hides the score too. |
+| **Automatic** | Spoiler-free until 1, 3, 6, 7 or 14 days after the game ends, then the full recap becomes available. |
+
+For example, a game ending Sunday at 4 p.m. with a six-day delay becomes
+eligible the following Saturday at 4 p.m. The timer starts at completion,
+not kickoff. **Preview after the reveal** only changes the example on the page.
+
+**Refresh existing games once.** In Plex Web, open the NFL library menu and
+choose **Manage Library → Refresh All Metadata**. For just one game, open
+its menu and choose **Refresh Metadata**. A library scan looks for files.
+A metadata refresh updates information about games Plex already knows.
+
+### Automatic refresh with Gridironarr
+
+Use **Gridironarr 0.1.4 or later** with the same NFLMeta key. In
+**Settings → Connect → Plex Media Server**, enable **On File Import** and
+**Update Library** and check the NFL library mapping. Gridironarr periodically
+checks for expired timers and requests a refresh for each matching episode.
+Plex may show the change on the next check, a little after the timer ends.
+
+Without Gridironarr, choose **Refresh Metadata** on the game after the
+delay. Full recap and Spoiler-free never schedule timer refreshes. Normal
+import scans still work with every style.
+
+### Change the artwork
+
+All seven themes are free. In [Plex preferences](https://nflmeta.org/plex/preferences#artwork),
+choose a theme, enter your NFLMeta key and select **Apply artwork theme**.
+Refresh metadata in Plex. If a poster stays unchanged, check for a manually
+locked poster before refreshing it again.
 
 ## What you need
 
@@ -50,7 +89,8 @@ library or receive your videos; Plex only asks it for game information.
    your Gridironarr NFL library (the folder mapped to `/library`). For a new
    library, choose **Create Library → TV Shows** and add that folder. For an
    existing one, choose **Edit Library**. Under **Advanced**, set the agent to
-   **NFLMeta for Plex** and save.
+   **NFLMeta for Plex**, turn on **Use season titles** for week and playoff
+   round names and save.
 5. **Scan.** Choose **Scan Library Files**. Games Gridironarr has already filed
    appear with their artwork and details.
 

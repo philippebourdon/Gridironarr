@@ -208,6 +208,20 @@ Library**. Map the Gridironarr library to the exact Plex library location. Each
 import requests a scan of its season folder. If a game does not appear,
 check the mapping and the logs.
 
+### Game summaries and artwork
+
+[My Plex preferences](https://nflmeta.org/plex/preferences) lets everyone
+sharing a library see the same Full recap, Spoiler-free or Automatic summary.
+Save with the existing NFLMeta key and refresh existing metadata once in Plex.
+All seven themes are free. The provider URL stays the same.
+
+With Automatic, each game has its own delay of 1, 3, 6, 7 or 14 days from
+completion. Gridironarr 0.1.4 or later uses the Plex connection above and
+the same NFLMeta key to refresh matching episodes when their timers expire.
+The other styles leave normal import scans alone and schedule no timer refresh.
+Without Gridironarr, refresh the game manually after the delay.
+See [Plex setup and refresh instructions](../install/plex.md#choose-when-to-see-the-result).
+
 ## Schedules and seasons
 
 From August through February, **Refresh NFL schedule and results** checks every

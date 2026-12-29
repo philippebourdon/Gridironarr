@@ -54,15 +54,15 @@ input[type=checkbox]{margin-right:6px}
 <nav class="side">
 <a href="index.html"><img src="../assets/logo-white.png" alt="Gridironarr"></a>
 <p class="tag">Install guide</p>
-<ol><li><a href="index.html">Overview</a></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html">Unraid</a></li><li><a href="docker.html">Install with Docker Compose</a></li><li><a href="windows.html">Install on Windows</a></li><li><a href="download-clients.html">Set up the download client</a></li><li><a href="setup-wizard.html">First run and setup wizard</a></li><li><a href="after-setup.html">After setup</a></li><li><a href="plex.html" class="on">Use NFLMeta for Plex</a><div class="toc"><a href="#what-you-need">What you need</a><a href="#set-it-up">Set it up</a><a href="#how-it-fits-with-gridironarr">How it fits with Gridironarr</a><a href="#troubleshooting">Troubleshooting</a></div></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
+<ol><li><a href="index.html">Overview</a></li><li><a href="folders.html">How the folders fit together</a></li><li><a href="unraid.html">Unraid</a></li><li><a href="docker.html">Install with Docker Compose</a></li><li><a href="windows.html">Install on Windows</a></li><li><a href="download-clients.html">Set up the download client</a></li><li><a href="setup-wizard.html">First run and setup wizard</a></li><li><a href="after-setup.html">After setup</a></li><li><a href="plex.html" class="on">Use NFLMeta for Plex</a><div class="toc"><a href="#choose-when-to-see-the-result">Choose when to see the result</a><a href="#what-you-need">What you need</a><a href="#set-it-up">Set it up</a><a href="#how-it-fits-with-gridironarr">How it fits with Gridironarr</a><a href="#troubleshooting">Troubleshooting</a></div></li><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="maintenance.html">Update, back up and uninstall</a></li></ol>
 
 </nav>
 <main><article>
 <h1 id="use-nflmeta-for-plex">Use NFLMeta for Plex</h1>
 <p>For automatic library refreshes after imports, see <a href="setup-wizard.html#find-your-plex-token-on-any-server">Find your Plex token on any server</a>. The metadata agent below uses your NFLMeta API key.</p>
-<p>Gridironarr records and files your games. <strong>NFLMeta for Plex</strong> makes them look
+<p>Gridironarr organizes your game files. <strong>NFLMeta for Plex</strong> makes them look
 like football inside Plex: season posters, week and playoff artwork, matchup
-titles, final scores, game recaps, and player and coach details. Use the two
+titles, optional scores and recaps, and player and coach details. Use the two
 together. Gridironarr already names every game the way NFLMeta for Plex
 expects, so games match without any renaming on your part.</p>
 <p>NFLMeta for Plex is a hosted Plex metadata agent made by NFLMeta, the same
@@ -91,7 +91,7 @@ uses the same API key you enter in Gridironarr. See screenshots and details at
 <tr>
 <td>Details</td>
 <td>None</td>
-<td>Final score, game recap, players and coaches</td>
+<td>Players, coaches and your choice of game summary</td>
 </tr>
 <tr>
 <td>Artwork</td>
@@ -100,7 +100,54 @@ uses the same API key you enter in Gridironarr. See screenshots and details at
 </tr>
 </tbody>
 </table>
-<p>Scores and recaps are included, so expect spoilers.</p>
+<h2 id="choose-when-to-see-the-result">Choose when to see the result</h2>
+<p>Already connected? Open <a href="https://nflmeta.org/plex/preferences">My Plex preferences</a>.
+Choose a style, enter the same NFLMeta API key you used for setup and select
+<strong>Save summary style</strong>. Keep your current provider URL. Everyone who uses
+this library sees the same summaries and game artwork.</p>
+<table>
+<thead>
+<tr>
+<th>Style</th>
+<th>What appears in Plex</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Full recap</strong> (default)</td>
+<td>The winner, final score and game recap when available.</td>
+</tr>
+<tr>
+<td><strong>Spoiler-free</strong></td>
+<td>The matchup, date, week or playoff round, stadium and network when available. Game artwork hides the score too.</td>
+</tr>
+<tr>
+<td><strong>Automatic</strong></td>
+<td>Spoiler-free until 1, 3, 6, 7 or 14 days after the game ends, then the full recap becomes available.</td>
+</tr>
+</tbody>
+</table>
+<p>For example, a game ending Sunday at 4 p.m. with a six-day delay becomes
+eligible the following Saturday at 4 p.m. The timer starts at completion,
+not kickoff. <strong>Preview after the reveal</strong> only changes the example on the page.</p>
+<p><strong>Refresh existing games once.</strong> In Plex Web, open the NFL library menu and
+choose <strong>Manage Library → Refresh All Metadata</strong>. For just one game, open
+its menu and choose <strong>Refresh Metadata</strong>. A library scan looks for files.
+A metadata refresh updates information about games Plex already knows.</p>
+<h3 id="automatic-refresh-with-gridironarr">Automatic refresh with Gridironarr</h3>
+<p>Use <strong>Gridironarr 0.1.4 or later</strong> with the same NFLMeta key. In
+<strong>Settings → Connect → Plex Media Server</strong>, enable <strong>On File Import</strong> and
+<strong>Update Library</strong> and check the NFL library mapping. Gridironarr periodically
+checks for expired timers and requests a refresh for each matching episode.
+Plex may show the change on the next check, a little after the timer ends.</p>
+<p>Without Gridironarr, choose <strong>Refresh Metadata</strong> on the game after the
+delay. Full recap and Spoiler-free never schedule timer refreshes. Normal
+import scans still work with every style.</p>
+<h3 id="change-the-artwork">Change the artwork</h3>
+<p>All seven themes are free. In <a href="https://nflmeta.org/plex/preferences#artwork">Plex preferences</a>,
+choose a theme, enter your NFLMeta key and select <strong>Apply artwork theme</strong>.
+Refresh metadata in Plex. If a poster stays unchanged, check for a manually
+locked poster before refreshing it again.</p>
 <h2 id="what-you-need">What you need</h2>
 <ul>
 <li><strong>Plex Media Server 1.43.0 or newer.</strong> This is the server version, not the
@@ -128,7 +175,8 @@ library or receive your videos; Plex only asks it for game information.</p>
     your Gridironarr NFL library (the folder mapped to <code>/library</code>). For a new
     library, choose <strong>Create Library → TV Shows</strong> and add that folder. For an
     existing one, choose <strong>Edit Library</strong>. Under <strong>Advanced</strong>, set the agent to
-    <strong>NFLMeta for Plex</strong> and save.</li>
+    <strong>NFLMeta for Plex</strong>, turn on <strong>Use season titles</strong> for week and playoff
+    round names and save.</li>
 <li><strong>Scan.</strong> Choose <strong>Scan Library Files</strong>. Games Gridironarr has already filed
     appear with their artwork and details.</li>
 </ol>

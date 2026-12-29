@@ -43,7 +43,7 @@ The guide covers folders, download clients and every setup screen.
 > **Watching in Plex?** Set your NFL library's agent to
 > [NFLMeta for Plex](plex.md). It is free with the same NFLMeta key and turns
 > Gridironarr's games into a proper football library with season posters,
-> matchups, scores and recaps.
+> matchups and full, spoiler-free or timed summaries.
 
 Gridironarr never downloads anything until you pick games. Setup can finish
 with nothing picked.
