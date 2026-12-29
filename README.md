@@ -1,8 +1,11 @@
 # Gridironarr — Powered by NFLMeta
 
-Gridironarr is a self-hosted NFL game library manager built on Sonarr. It uses
-NFLMeta schedules, game identities and artwork to organize games by season
-and week with Plex-compatible filenames.
+**Purpose-built for pro football**
+
+Gridironarr is a free, self-hosted NFL game library manager built on Sonarr.
+Follow your team all season or pick a single matchup. Gridironarr uses
+NFLMeta’s schedule to match recordings to games and organize them for Plex
+by NFL season, week and playoff round.
 
 [**Watch the 61-second demo on YouTube**](https://www.youtube.com/watch?v=6_Se0UQ25JM) · See how to follow a team and browse your games in Plex.
 
