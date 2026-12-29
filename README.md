@@ -4,6 +4,10 @@ Gridironarr is a self-hosted NFL game library manager built on Sonarr. It uses
 NFLMeta schedules, game identities and artwork to organize games by season
 and week with Plex-compatible filenames.
 
+[**Watch the 61-second demo on YouTube**](https://www.youtube.com/watch?v=6_Se0UQ25JM) · See how to follow a team and browse your games in Plex.
+
+<a href="https://www.youtube.com/watch?v=6_Se0UQ25JM"><img src="https://i.ytimg.com/vi/6_Se0UQ25JM/maxresdefault.jpg" width="560" alt="Watch the Gridironarr and NFLMeta for Plex demo on YouTube" /></a>
+
 Install with the step-by-step [install guide](docs/install/README.md) for
 [Unraid Community Applications](docs/install/unraid.md), Linux x64 with Docker Compose or [Windows x64](docs/install/windows.md).
 A setup wizard connects NFLMeta, your
