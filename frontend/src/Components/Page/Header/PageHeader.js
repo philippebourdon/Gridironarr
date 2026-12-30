@@ -6,6 +6,7 @@ import Link from 'Components/Link/Link';
 import { icons } from 'Helpers/Props';
 import KeyboardShortcutsModal from './KeyboardShortcutsModal';
 import PageHeaderActionsMenu from './PageHeaderActionsMenu';
+import ThemeGallery from './ThemeGallery';
 import styles from './PageHeader.css';
 
 class PageHeader extends Component {
@@ -71,6 +72,7 @@ class PageHeader extends Component {
         </div>
 
         <div className={styles.right}>
+          <ThemeGallery />
 
           <PageHeaderActionsMenu
             onKeyboardShortcutsPress={this.onOpenKeyboardShortcutsModal}

@@ -4,7 +4,7 @@
   align-items: center;
   flex: 0 0 auto;
   height: $headerHeight;
-  background-color: #101c19;
+  background-color: var(--packHeader, #101c19);
   color: var(--white);
 }
 
@@ -33,6 +33,7 @@
 }
 
 .right {
+  align-items: center;
   display: flex;
   justify-content: flex-end;
   flex-grow: 1;
@@ -68,6 +69,7 @@
   }
 
   .right {
+  align-items: center;
     flex: 0 0 auto;
   }
 

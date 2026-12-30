@@ -21,6 +21,7 @@ import Profiles from 'Settings/Profiles/Profiles';
 import QualityConnector from 'Settings/Quality/QualityConnector';
 import Settings from 'Settings/Settings';
 import TagSettings from 'Settings/Tags/TagSettings';
+import Themes from 'Settings/Themes/Themes';
 import UISettingsConnector from 'Settings/UI/UISettingsConnector';
 import BackupsConnector from 'System/Backup/BackupsConnector';
 import LogsTableConnector from 'System/Events/LogsTableConnector';
@@ -127,6 +128,8 @@ function AppRoutes() {
       <Route path="/settings/tags" component={TagSettings} />
 
       <Route path="/settings/general" component={GeneralSettingsConnector} />
+
+      <Route path="/settings/themes" component={Themes} />
 
       <Route path="/settings/ui" component={UISettingsConnector} />
 

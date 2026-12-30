@@ -5,7 +5,7 @@ cd "$(dirname "$0")/../.."
 test -x _output/net10.0/linux-x64/Sonarr
 test -f _output/UI/index.html
 # Backend-only builds can leave a previous UI or a test assembly in _output.
-for label in "Rescan library" "Rescan season"; do
+for label in "Rescan library" "Rescan season" "Save theme" "/settings/themes"; do
     if ! grep -Fq -- "$label" _output/UI/*.js; then
         echo "Stale UI: missing $label. Rebuild the frontend before packaging." >&2
         exit 1

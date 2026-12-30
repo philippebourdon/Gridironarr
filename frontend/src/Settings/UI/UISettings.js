@@ -12,6 +12,7 @@ import PageContentBody from 'Components/Page/PageContentBody';
 import { inputTypes, kinds } from 'Helpers/Props';
 import SettingsToolbarConnector from 'Settings/SettingsToolbarConnector';
 import themes from 'Styles/Themes';
+import { packs } from 'Styles/Themes/packs';
 import titleCase from 'Utilities/String/titleCase';
 import translate from 'Utilities/String/translate';
 
@@ -74,7 +75,7 @@ class UISettings extends Component {
     } = this.props;
 
     const themeOptions = Object.keys(themes)
-      .map((theme) => ({ key: theme, value: titleCase(theme) }));
+      .map((theme) => ({ key: theme, value: packs.find((pack) => pack.id === theme)?.name || titleCase(theme) }));
 
     return (
       <PageContent title={translate('UiSettings')}>

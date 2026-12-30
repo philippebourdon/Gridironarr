@@ -124,6 +124,14 @@ function Settings() {
           {translate('GeneralSettingsSummary')}
         </div>
 
+        <Link className={styles.link} to="/settings/themes">
+          Themes
+        </Link>
+
+        <div className={styles.summary}>
+          Preview and save a theme for Gridironarr
+        </div>
+
         <Link
           className={styles.link}
           to="/settings/ui"
