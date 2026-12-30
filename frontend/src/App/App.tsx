@@ -22,10 +22,11 @@ function App({ store, history }: AppProps) {
       <QueryClientProvider client={queryClient}>
         <Provider store={store}>
           <ConnectedRouter history={history}>
-            <ApplyTheme />
-            <PageConnector>
-              <AppRoutes />
-            </PageConnector>
+            <ApplyTheme>
+              <PageConnector>
+                <AppRoutes />
+              </PageConnector>
+            </ApplyTheme>
           </ConnectedRouter>
         </Provider>
       </QueryClientProvider>

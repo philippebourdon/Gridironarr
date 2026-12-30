@@ -224,3 +224,11 @@ kickoff times. Games without a verified kickoff are all-day entries.
 **Settings → NFLMeta → Downloads and support** shows enabled indexers, clients,
 storage status and whether completed handling is on. Check **System → Status**
 for details and see [support](SUPPORT.md) before sharing a diagnostic file.
+
+## Interface themes
+
+In **Settings → Themes**, select a pack to preview it throughout Gridironarr.
+Use **Save theme** to apply it for everyone using this instance or **Cancel**
+to return to the saved choice. **Auto** follows each device's light or dark
+setting. The Themes shortcut in the header also opens the preview gallery.
+Plex artwork is configured separately in NFLMeta.

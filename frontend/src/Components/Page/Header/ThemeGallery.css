@@ -1,0 +1,87 @@
+.controls {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+
+  & button {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  & button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  & > button {
+    padding: 4px 9px;
+    border-radius: 5px;
+    font-weight: bold;
+  }
+
+  & > button[aria-label] {
+    font-size: 24px;
+  }
+
+  & > button:hover {
+    background: rgb(255 255 255 / 15%);
+  }
+}
+
+.gallery {
+  margin: auto;
+  padding: 24px;
+  width: min(1120px, 95vw);
+  max-height: 93dvh;
+  border: 1px solid #394249;
+  border-radius: 16px;
+  background: #101519;
+  color: #f6fbff;
+
+  &::backdrop {
+    background: rgb(3 8 12 / 78%);
+  }
+
+  & a {
+    color: #94dfff;
+  }
+
+  & p {
+    margin: 0 0 20px;
+    color: #c6ced4;
+  }
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  & h2 {
+    margin: 0;
+    font-size: 26px;
+  }
+
+  & button {
+    font-size: 26px;
+  }
+}
+
+.controls .reset {
+  margin-top: 16px;
+  color: #fff;
+  text-decoration: underline;
+}
+
+@media (max-width: 550px) {
+  .gallery {
+    padding: 14px;
+  }
+
+  .controls > button {
+    padding: 2px 4px;
+    font-size: 12px;
+  }
+}

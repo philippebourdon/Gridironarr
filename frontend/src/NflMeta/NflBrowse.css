@@ -530,3 +530,55 @@
   font-weight: normal;
   line-height: 1.5;
 }
+
+html[data-pack] {
+  accent-color: var(--sonarrBlue);
+
+  & .card,
+  & .panel,
+  & .week,
+  & .button,
+  & .chip {
+    border-radius: var(--packRadius);
+  }
+
+  & .card {
+    padding: 16px;
+    background-image: linear-gradient(90deg, var(--cardBackgroundColor) 24%, transparent 90%), var(--packArt);
+    background-position: top right;
+    background-size: 100% 60px, 120px 60px;
+    background-repeat: no-repeat;
+  }
+
+  & .cardHeader {
+    margin-bottom: 18px;
+
+    & input {
+      width: 18px;
+      height: 18px;
+      box-shadow: 0 0 0 3px var(--cardBackgroundColor);
+    }
+  }
+
+  & .year {
+    font-weight: normal;
+    font-size: 28px;
+    font-family: var(--packFont), Roboto, sans-serif;
+    line-height: 1.2;
+  }
+
+  & .barDownloaded {
+    background: var(--packSecondary);
+  }
+
+  & .card:hover,
+  & .button:hover,
+  & .chip:hover {
+    border-color: var(--sonarrBlue);
+  }
+
+  & :focus-visible {
+    outline: 2px solid var(--sonarrBlue);
+    outline-offset: 2px;
+  }
+}

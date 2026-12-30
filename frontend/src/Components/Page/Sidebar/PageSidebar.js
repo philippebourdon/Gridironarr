@@ -121,6 +121,10 @@ const links = [
         to: '/settings/general'
       },
       {
+        title: () => 'Themes',
+        to: '/settings/themes'
+      },
+      {
         title: () => translate('Ui'),
         to: '/settings/ui'
       }
