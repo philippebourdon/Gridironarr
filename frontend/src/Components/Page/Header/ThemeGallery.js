@@ -26,7 +26,7 @@ function ThemeGallery() {
         <button aria-label="Previous theme" onClick={() => preview((current + packs.length - 1) % packs.length)}>‹</button>
       )}
       <button title="Browse theme packs" onClick={() => dialog.current.showModal()}>
-        {choices[current]?.name || 'Themes'}
+        {choices[current]?.label || choices[current]?.name || 'Themes'}
       </button>
       {current >= 0 && current < packs.length && (
         <button aria-label="Next theme" onClick={() => preview((current + 1) % packs.length)}>›</button>

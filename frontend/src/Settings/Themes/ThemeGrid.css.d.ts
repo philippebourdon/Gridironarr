@@ -3,6 +3,8 @@
 interface CssExports {
   'cover': string;
   'grid': string;
+  'intro': string;
+  'section': string;
   'strip': string;
 }
 export const cssExports: CssExports;

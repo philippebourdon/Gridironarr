@@ -29,7 +29,7 @@ function Themes() {
           <div className={styles.actions}>
             <span aria-live="polite">
               {changed ? 'Previewing ' : 'Saved theme · '}
-              <strong>{choices[selected]?.name || 'Auto'}</strong>
+              <strong>{choices[selected]?.label || choices[selected]?.name || 'Auto'}</strong>
             </span>
             {changed && <button disabled={isSaving} onClick={() => preview(saved)}>Cancel</button>}
             <button

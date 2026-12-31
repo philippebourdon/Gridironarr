@@ -1,3 +1,23 @@
+.section {
+  & h3 {
+    margin: 32px 0 2px;
+    font-size: 18px;
+  }
+
+  & h4 {
+    margin: 20px 0 10px;
+    color: var(--helpTextColor);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 13px;
+  }
+}
+
+.intro p {
+  margin: 0;
+  color: var(--helpTextColor);
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(225px, 100%), 1fr));
@@ -28,6 +48,14 @@
     max-width: 75%;
     text-wrap: balance;
     text-shadow: 0 1px 4px var(--paper), 0 1px 7px var(--paper);
+  }
+
+  & small {
+    display: block;
+    margin-top: 4px;
+    font: bold 12px/1 Roboto, sans-serif;
+    letter-spacing: 0.12em;
+    opacity: 0.85;
   }
 
   &::before {
