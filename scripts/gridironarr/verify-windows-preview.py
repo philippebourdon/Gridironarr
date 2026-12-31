@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 def verify(archive):
-    number = "6" if re.fullmatch(r"Gridironarr-0[.]1[.][345]-win-x64[.]zip", archive.name) else re.search(r"-preview([1-9][0-9]*)[.]zip$", archive.name).group(1)
+    number = "6" if re.fullmatch(r"Gridironarr-0[.]1[.][3-9]-win-x64[.]zip", archive.name) else re.search(r"-preview([1-9][0-9]*)[.]zip$", archive.name).group(1)
     with zipfile.ZipFile(archive) as package:
         assert package.testzip() is None
         assert len(package.namelist()) == len(set(package.namelist()))
