@@ -23,7 +23,7 @@ const teams = [
   ['DAL', 'Dallas', 'NFC East', true, ['#003594', '#003594', '#5F6B71', '#003594', '#041E42'], ['#041E42', '#869397', '#003594']],
   ['NYG', 'New York', 'NFC East', false, ['#0B2265', '#A71930', '#A5ACAF', '#A71930', '#0B2265'], ['#0B2265', '#A71930', '#A5ACAF']],
   ['PHI', 'Philadelphia', 'NFC East', false, ['#004C54', '#ACC0C6', '#4CB648', '#00676F', '#00353A'], ['#004C54', '#A5ACAF', '#ACC0C6']],
-  ['WAS', 'Washington', 'NFC East', false, ['#5A1414', '#FFB612', '#E08A8A', '#8B1E1E', '#5A1414'], ['#5A1414', '#FFB612', '#FFFFFF']],
+  ['WAS', 'Washington', 'NFC East', false, ['#5A1414', '#FFB612', '#E08A8A', '#8B1E1E', '#5A1414'], ['#9E2A2B', '#FFB612', '#FFFFFF']],
   ['CHI', 'Chicago', 'NFC North', false, ['#0B162A', '#C83803', '#9FB3D9', '#C83803', '#0B162A'], ['#0B162A', '#C83803', '#FFFFFF']],
   ['DET', 'Detroit', 'NFC North', true, ['#0076B6', '#0076B6', '#5F6870', '#0068A1', '#005A8C'], ['#0076B6', '#B0B7BC', '#000000']],
   ['GB', 'Green Bay', 'NFC North', false, ['#203731', '#FFB612', '#8FC2A8', '#2E6B4F', '#203731'], ['#203731', '#FFB612', '#FFFFFF']],
