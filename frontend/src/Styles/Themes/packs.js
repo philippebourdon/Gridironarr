@@ -1,3 +1,5 @@
+import { teamDesigns } from './teamPacks';
+
 // Name, lettering, canvas, surface, ink, highlight, secondary, solid action, light mode.
 const designs = [
   ['Afterglow', 'anton', '#150f28', '#251940', '#fff4ee', '#ff89b2', '#ffbc63', '#a62261'],
@@ -43,17 +45,15 @@ function artwork(id, a, b, bg) {
   return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">${art[id]}</svg>`)}")`;
 }
 
-export const packs = designs.map(([name, font, page, card, ink, accent, secondary, action, light]) => {
-  const id = name.toLowerCase().replace(/ /g, '');
+function build({ id, name, label, group, font, page, card, ink, accent, secondary, action, header, light, art }) {
   const mix = (percent) => `color-mix(in srgb, ${ink} ${percent}%, ${card})`;
   const line = mix(22);
   const hover = mix(10);
 
   return {
-    id, name, light,
+    id, name, label: label || name, group, light,
     colors: {
-      packArt: artwork(id, accent, secondary, card),
-      packFont: font, packNav: accent, packSecondary: secondary, packHeader: light ? ink : page,
+      packArt: art, packFont: font, packNav: accent, packSecondary: secondary, packHeader: header,
       packRadius: ['graduate', 'anton', 'barlow-condensed'].includes(font) ? '3px' : '14px',
       pageBackground: page, pageFooterBackground: page, pageHeaderBackgroundColor: card,
       textColor: ink, defaultColor: ink, helpTextColor: mix(75), disabledColor: mix(64),
@@ -75,7 +75,29 @@ export const packs = designs.map(([name, font, page, card, ink, accent, secondar
       seriesBackgroundColor: page, seasonBackgroundColor: card, episodesBackgroundColor: card
     }
   };
+}
+
+const studioPacks = designs.map(([name, font, page, card, ink, accent, secondary, action, light]) => {
+  const id = name.toLowerCase().replace(/ /g, '');
+
+  return build({
+    id, name, group: 'Theme packs', font, page, card, ink, accent, secondary, action, light,
+    header: light ? ink : page,
+    art: artwork(id, accent, secondary, card)
+  });
 });
+
+const teamPacks = teamDesigns.map((team) => build({
+  ...team,
+  id: `team-${team.code.toLowerCase()}`,
+  group: team.division,
+  art: team.art()
+}));
+
+export const packs = [...studioPacks, ...teamPacks];
+
+// Ordered sections for the theme grid: the studio packs, then each division.
+export const groups = [...new Set(packs.map(({ group }) => group))];
 
 export const defaults = [
   { id: 'auto', name: 'Auto' },
