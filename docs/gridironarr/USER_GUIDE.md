@@ -245,4 +245,7 @@ In **Settings → Themes**, select a pack to preview it throughout Gridironarr.
 Use **Save theme** to apply it for everyone using this instance or **Cancel**
 to return to the saved choice. **Auto** follows each device's light or dark
 setting. The Themes shortcut in the header also opens the preview gallery.
+Below the 12 theme packs, **Team colors** offers a theme for each of the 32
+teams, grouped by division. Each one is inspired by the team's colors and uses
+no logos.
 Plex artwork is configured separately in NFLMeta.
