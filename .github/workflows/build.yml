@@ -1,20 +1,9 @@
 name: Build
 
+# Hosted CI is off for Gridironarr. Run checks locally; start manually only if
+# the owner asks for a hosted run.
 on:
-  push:
-    branches:
-      - gridironarr
-      - develop
-      - main
-    paths-ignore:
-      - "src/Sonarr.Api.*/openapi.json"
-  pull_request:
-    branches:
-      - gridironarr
-      - develop
-    paths-ignore:
-      - "src/NzbDrone.Core/Localization/Core/**"
-      - "src/Sonarr.Api.*/openapi.json"
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}

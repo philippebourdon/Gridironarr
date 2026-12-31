@@ -1,9 +1,8 @@
 name: Gridironarr Release
 
+# Releases are built and published locally. Start manually only if the owner
+# asks for a hosted release run.
 on:
-  push:
-    tags:
-      - 'v*.*.*'
   workflow_dispatch:
     inputs:
       tag:
